@@ -316,9 +316,6 @@ export default {
     'Picture in picture': 'Bild-in-Bild',
     PictureInPictureDesc:
       'After enabling this, switching streaming to the background enters Android picture-in-picture and keeps the video visible.',
-    'Native portrait mode': 'Nativer Hochformatmodus',
-    NativePortraitModeDesc:
-      'After enabling this, native streaming uses a portrait page with video on top and virtual buttons below.',
     'Ultra low latency decoding': 'Ultra-Low-Latency-Dekodierung',
     UltraLowLatencyDecoderDesc:
       'Aktiviert Ultra-Low-Latency-Dekodierung. Diese Funktion funktioniert nicht auf allen Android-Geräten. Bei schwarzem Bildschirm oder anderen Problemen diese Option deaktivieren.',

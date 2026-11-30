@@ -296,8 +296,6 @@ export default {
     compatibleWarn: '互換性の問題がある可能性があります।',
     'Picture in picture': 'PIPモード',
     PictureInPictureDesc: 'バックグラウンドで小窓表示',
-    'Native portrait mode': '縦向きモード',
-    NativePortraitModeDesc: '縦画面ストリーミングを使用',
     'Ultra low latency decoding': '超低遅延デコード',
     UltraLowLatencyDecoderDesc:
       '超低遅延デコードを有効にします。この機能はすべてのAndroid端末で動作するわけではありません。黒画面などの問題が発生した場合はこのオプションを無効にしてください。',

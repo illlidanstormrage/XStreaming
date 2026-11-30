@@ -294,8 +294,6 @@ export default {
     compatibleWarn: '호환성 문제가 있을 수 있습니다.',
     'Picture in picture': 'PIP 모드',
     PictureInPictureDesc: '백그라운드에서 작은 화면으로 표시',
-    'Native portrait mode': '세로 모드',
-    NativePortraitModeDesc: '세로 화면 스트리밍 사용',
     'Ultra low latency decoding': '초저지연 디코딩',
     UltraLowLatencyDecoderDesc:
       '초저지연 디코딩을 활성화합니다. 이 기능은 모든 Android 기기에서 작동하지 않습니다. 검은 화면 등 문제가 발생하면 이 옵션을 끄세요.',

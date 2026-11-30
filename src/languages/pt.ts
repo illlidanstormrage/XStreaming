@@ -322,9 +322,6 @@ export default {
     'Picture in picture': 'Picture-in-picture',
     PictureInPictureDesc:
       'Ao ativar esta opção, colocar o streaming em segundo plano abrirá o modo picture-in-picture do Android, mantendo o vídeo visível.',
-    'Native portrait mode': 'Modo retrato nativo',
-    NativePortraitModeDesc:
-      'Ao ativar esta opção, o streaming será exibido no modo retrato, com o vídeo na parte superior e os botões virtuais abaixo.',
     'Ultra low latency decoding': 'Reduzir atraso do vídeo',
     UltraLowLatencyDecoderDesc:
       'Ativa uma forma de processamento que reduz o atraso entre o envio e a exibição da imagem. Esse recurso não funciona em todos os dispositivos Android. Desative-o se aparecer uma tela preta ou ocorrerem outros problemas.',

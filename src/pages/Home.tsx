@@ -515,13 +515,9 @@ function HomeScreen({navigation, route}) {
     const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
 
     const padOnly = pendingPadOnlyRef.current === true;
-    const routeName =
-      padOnly || !settings.native_portrait_mode
-        ? 'NativeStream'
-        : 'NativePortraitStream';
 
     navigation.navigate({
-      name: routeName,
+      name: 'NativeStream',
       params: {
         sessionId,
         settings,

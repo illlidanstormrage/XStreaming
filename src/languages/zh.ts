@@ -321,9 +321,6 @@ export default {
       '该游戏在第三方串流应用上存在兼容性问题，建议从官方途径游玩此游戏。',
     'Picture in picture': '画中画',
     PictureInPictureDesc: '开启后串流时切到后台会进入安卓画中画并保持画面显示',
-    'Native portrait mode': '原生竖屏模式',
-    NativePortraitModeDesc:
-      '开启后原生串流使用竖屏页面，上方显示视频，下方显示虚拟按键',
     'Ultra low latency decoding': '超低延迟解码',
     UltraLowLatencyDecoderDesc:
       '开启超低延迟解码，注意该功能不使用所有安卓设备，如出现黑屏等异常请关闭此选项',

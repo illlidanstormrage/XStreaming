@@ -303,8 +303,6 @@ export default {
     compatibleWarn: 'इस गेम में कुछ समस्याएं हो सकती हैं।',
     'Picture in picture': 'पिक्चर इन पिक्चर',
     PictureInPictureDesc: 'गेम को छोटी विंडो में चलाएं।',
-    'Native portrait mode': 'पोर्ट्रेट मोड',
-    NativePortraitModeDesc: 'खड़ी स्क्रीन में गेम खेलें।',
     'Ultra low latency decoding': 'अल्ट्रा लो लेटेंसी डिकोडिंग',
     UltraLowLatencyDecoderDesc:
       'अल्ट्रा लो लेटेंसी डिकोडिंग चालू करें। यह सुविधा सभी Android डिवाइस पर काम नहीं करती है। काली स्क्रीन या अन्य समस्या होने पर इस विकल्प को बंद करें।',

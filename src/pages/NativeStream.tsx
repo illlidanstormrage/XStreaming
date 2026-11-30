@@ -11,8 +11,6 @@ import {
   Platform,
   Vibration,
   AppState,
-  StatusBar,
-  useWindowDimensions,
 } from 'react-native';
 import {IconButton} from 'react-native-paper';
 import {RTCView, MediaStream, RTCRtpReceiver} from 'react-native-webrtc';
@@ -45,9 +43,6 @@ import screenshot from '../utils/screenshot';
 import RTCFsrView from '../components/RTCFsrView';
 import RTCFrameGenView from '../components/RTCFrameGenView';
 import NativeTouchOverlay from '../components/NativeTouchOverlay';
-import PortraitVirtualGamepad, {
-  PortraitGamepadControl,
-} from '../components/PortraitVirtualGamepad';
 import type {PointerWireData} from '../webrtc/Channel/Input';
 import {
   normalizeMacroLoopIntervalMs,
@@ -217,13 +212,11 @@ const gpState = createGamepadState(0);
 type NativeStreamScreenProps = {
   navigation: any;
   route: any;
-  portraitMode?: boolean;
 };
 
 export function NativeStreamScreenBase({
   navigation,
   route,
-  portraitMode = false,
 }: NativeStreamScreenProps) {
   if (route?.params?.params) {
     route = {
@@ -237,7 +230,6 @@ export function NativeStreamScreenBase({
   const {t} = useTranslation();
   const padOnlyRef = React.useRef<boolean>(route?.params?.padOnly === true);
   const padOnly = padOnlyRef.current;
-  const {width: screenWidth} = useWindowDimensions();
   const authentication = useSelector((state: any) => state.authentication);
   const streamingTokens = useSelector((state: any) => state.streamingTokens);
   const webToken = useSelector((state: any) => state.webToken);
@@ -257,8 +249,6 @@ export function NativeStreamScreenBase({
   const [editorProfile, setEditorProfile] = React.useState('');
   const [gamepadLayoutVersion, setGamepadLayoutVersion] = React.useState(0);
   const [audioGain, setAudioGain] = React.useState(padOnly ? 0 : 1);
-  const [portraitGamepadEditing, setPortraitGamepadEditing] =
-    React.useState(false);
   const [openMicro, setOpenMicro] = React.useState(false);
   const [isInPictureInPicture, setIsInPictureInPicture] = React.useState(false);
   const isInPictureInPictureRef = React.useRef(false);
@@ -466,10 +456,6 @@ export function NativeStreamScreenBase({
     });
 
     const handleDeviceOrientationChange = (orientation: string) => {
-      if (portraitMode) {
-        return;
-      }
-
       if (orientation === 'LANDSCAPE-LEFT') {
         Orientation.lockToLandscapeLeft();
       } else if (orientation === 'LANDSCAPE-RIGHT') {
@@ -477,16 +463,10 @@ export function NativeStreamScreenBase({
       }
     };
 
-    if (!portraitMode) {
-      Orientation.addDeviceOrientationListener(handleDeviceOrientationChange);
-    }
+    Orientation.addDeviceOrientationListener(handleDeviceOrientationChange);
 
     orientationLockTimer.current = setTimeout(() => {
-      if (portraitMode) {
-        Orientation.lockToPortrait();
-      } else {
-        Orientation.lockToLandscape();
-      }
+      Orientation.lockToLandscape();
 
       orientationLayoutTimer.current = setTimeout(() => {}, 100);
     }, 500);
@@ -494,11 +474,9 @@ export function NativeStreamScreenBase({
     return () => {
       isActive = false;
       clearOrientationTimers();
-      if (!portraitMode) {
-        Orientation.removeDeviceOrientationListener(
-          handleDeviceOrientationChange,
-        );
-      }
+      Orientation.removeDeviceOrientationListener(
+        handleDeviceOrientationChange,
+      );
 
       if (shouldRestoreOrientationRef.current) {
         applyScreenOrientation(returnOrientationRef.current);
@@ -509,7 +487,6 @@ export function NativeStreamScreenBase({
     };
   }, [
     clearOrientationTimers,
-    portraitMode,
     route.params?.sessionId,
     route.params?.streamType,
   ]);
@@ -953,11 +930,7 @@ export function NativeStreamScreenBase({
       }
     };
 
-    if (portraitMode) {
-      FullScreenManager.immersiveModeOff();
-    } else {
-      FullScreenManager.immersiveModeOn();
-    }
+    FullScreenManager.immersiveModeOn();
 
     const stopVibrate = () => {
       GamepadManager.vibrate(10, 0, 0, 0, 0, 3);
@@ -1030,7 +1003,6 @@ export function NativeStreamScreenBase({
       async state => {
         if (
           !Platform.isTV &&
-          !portraitMode &&
           state === 'background' &&
           isConnected.current &&
           _settings.picture_in_picture &&
@@ -1061,7 +1033,7 @@ export function NativeStreamScreenBase({
           );
           macroSequenceTimersRef.current = [];
           closeSystemKeyboardModal();
-        } else if (!portraitMode) {
+        } else {
           Orientation.lockToLandscape();
         }
       },
@@ -1164,7 +1136,6 @@ export function NativeStreamScreenBase({
 
           if (
             keyName === 'Menu' &&
-            !portraitMode &&
             !isInPictureInPictureRef.current &&
             !menuLongPressTimer.current
           ) {
@@ -1373,34 +1344,6 @@ export function NativeStreamScreenBase({
     // Back action
     const beforeRemoveListener = navigation.addListener('beforeRemove', e => {
       stopVibrate();
-      if (portraitMode && e.data.action.type === 'GO_BACK') {
-        e.preventDefault();
-        Alert.alert(t('Warning'), t('Exit stream?'), [
-          {
-            text: t('Cancel'),
-            style: 'cancel',
-          },
-          {
-            text: t('Confirm'),
-            style: 'destructive',
-            onPress: async () => {
-              const _streamApi =
-                route.params?.streamType === 'cloud'
-                  ? xCloudApiRef.current
-                  : xHomeApiRef.current;
-              isRequestExit.current = true;
-              setLoading(true);
-              setLoadingText(t('Disconnecting...'));
-              setIsExiting(true);
-              webrtcClient && webrtcClient.close();
-              markOrientationForRestore();
-              await waitStopStream(_streamApi);
-              finishStreamExit();
-            },
-          },
-        ]);
-        return;
-      }
       if (Platform.isTV) {
         if (e.data.action.type !== 'GO_BACK') {
           navigation.dispatch(e.data.action);
@@ -1564,14 +1507,11 @@ export function NativeStreamScreenBase({
             }
           }
           PipManager?.setAutoPipEnabled?.(
-            !padOnly &&
-              !Platform.isTV &&
-              !portraitMode &&
-              !!_settings.picture_in_picture,
+            !padOnly && !Platform.isTV && !!_settings.picture_in_picture,
           );
 
           // Alway show virtual gamepad
-          if (padOnly || portraitMode || _settings.show_virtual_gamead) {
+          if (padOnly || _settings.show_virtual_gamead) {
             setShowVirtualGamepad(true);
           }
 
@@ -2152,7 +2092,6 @@ export function NativeStreamScreenBase({
     waitStopStream,
     supportedSystemUis,
     scheduleReconnect,
-    portraitMode,
     padOnly,
     setManualLeftThumbPressed,
     syncAutoSprint,
@@ -2808,27 +2747,6 @@ export function NativeStreamScreenBase({
     setShowGamepadEditor(false);
   };
 
-  const savePortraitGamepadLayout = React.useCallback(
-    (layout: PortraitGamepadControl[]) => {
-      const nextSettings = {
-        ...getSettings(),
-        native_portrait_gamepad_layout: layout,
-      };
-      saveSettings(nextSettings);
-      setSettings(nextSettings);
-    },
-    [],
-  );
-
-  const resetPortraitGamepadLayout = React.useCallback(() => {
-    const nextSettings = {
-      ...getSettings(),
-      native_portrait_gamepad_layout: [],
-    };
-    saveSettings(nextSettings);
-    setSettings(nextSettings);
-  }, []);
-
   const showNativeOptionsDialog = React.useCallback(
     async (
       items: Array<{
@@ -2860,7 +2778,7 @@ export function NativeStreamScreenBase({
     if (optionsDialogOpenRef.current) {
       return;
     }
-    if (portraitMode || isInPictureInPicture) {
+    if (isInPictureInPicture) {
       handleCloseModal();
       return;
     }
@@ -3111,7 +3029,6 @@ export function NativeStreamScreenBase({
     isInPictureInPicture,
     openMicro,
     openSendTextDialog,
-    portraitMode,
     requestExit,
     pureStreamExit,
     route.params?.streamType,
@@ -3131,9 +3048,6 @@ export function NativeStreamScreenBase({
   }, [openOptionsModal, showModal]);
 
   const renderVirtualGamepad = () => {
-    if (portraitMode) {
-      return null;
-    }
     if (isInPictureInPicture || !showVirtualGamepad) {
       return null;
     }
@@ -3164,7 +3078,6 @@ export function NativeStreamScreenBase({
   const renderPerformancePanel = () => {
     if (
       !padOnly &&
-      !portraitMode &&
       showPerformance &&
       !isInPictureInPicture &&
       connectState === CONNECTED
@@ -3181,7 +3094,7 @@ export function NativeStreamScreenBase({
   };
 
   const renderMenu = () => {
-    if (!portraitMode && settings.show_menu && !isInPictureInPicture) {
+    if (settings.show_menu && !isInPictureInPicture) {
       return (
         <View style={styles.quickMenu}>
           <IconButton
@@ -3243,11 +3156,6 @@ export function NativeStreamScreenBase({
   const loadingPosterUrl =
     typeof route.params?.postUrl === 'string' ? route.params.postUrl : '';
   const showLoadingPoster = !padOnly && loading && !!loadingPosterUrl;
-  const portraitSafeTop =
-    portraitMode && Platform.OS === 'android'
-      ? StatusBar.currentHeight || 0
-      : 0;
-  const portraitVideoHeight = Math.round((screenWidth * 9) / 16);
 
   const renderStreamPlayer = (containerStyle: any, playerStyle: any) => {
     if (padOnly) {
@@ -3321,123 +3229,6 @@ export function NativeStreamScreenBase({
     );
   };
 
-  const renderPortraitVirtualGamepad = () => {
-    if (!portraitMode || connectState !== CONNECTED) {
-      return null;
-    }
-
-    return (
-      <PortraitVirtualGamepad
-        layout={settings.native_portrait_gamepad_layout}
-        opacity={settings.virtual_gamepad_opacity ?? 0.7}
-        editing={portraitGamepadEditing}
-        onEditingChange={setPortraitGamepadEditing}
-        onLayoutChange={savePortraitGamepadLayout}
-        onResetDefault={resetPortraitGamepadLayout}
-        onPressIn={handleButtonPressIn}
-        onPressOut={handleButtonPressOut}
-        onStickMove={handleStickMove}
-      />
-    );
-  };
-
-  const confirmPortraitExit = () => {
-    Alert.alert(t('Warning'), t('Exit stream?'), [
-      {
-        text: t('Cancel'),
-        style: 'cancel',
-      },
-      {
-        text: t('Confirm'),
-        style: 'destructive',
-        onPress: () => requestExit(false),
-      },
-    ]);
-  };
-
-  if (portraitMode) {
-    return (
-      <View style={styles.portraitContainer}>
-        {showLoadingPoster && (
-          <View style={styles.loadingPosterContainer} pointerEvents="none">
-            <Image
-              source={{uri: loadingPosterUrl}}
-              style={styles.loadingPosterBackdrop}
-              resizeMode="cover"
-              blurRadius={8}
-            />
-            <Image
-              source={{uri: loadingPosterUrl}}
-              style={styles.loadingPoster}
-              resizeMode="contain"
-            />
-            <View style={styles.loadingPosterMask} />
-          </View>
-        )}
-
-        {loading && (
-          <Spinner
-            loading={true}
-            text={loadingText}
-            textStyle={
-              showLoadingPoster ? styles.loadingSpinnerText : undefined
-            }
-            cancelable={true}
-            closeCb={() => {
-              setLoading(false);
-              confirmPortraitExit();
-            }}
-          />
-        )}
-
-        <View
-          style={[
-            styles.portraitVideoFrame,
-            {
-              height: portraitVideoHeight,
-              marginTop: portraitSafeTop,
-            },
-          ]}>
-          {renderStreamPlayer(
-            styles.portraitPlayerContainer,
-            styles.portraitPlayer,
-          )}
-        </View>
-
-        <View style={styles.portraitControls}>
-          {renderPortraitVirtualGamepad()}
-        </View>
-
-        {playtimeReminder.visible && (
-          <View style={styles.playtimeReminderBanner} pointerEvents="box-none">
-            <View style={styles.playtimeReminderCard}>
-              <Text style={styles.playtimeReminderIcon}>⚠️</Text>
-              <View style={styles.playtimeReminderTextWrap}>
-                <Text style={styles.playtimeReminderTitle}>
-                  {t('Session limit warning')}
-                </Text>
-                <Text style={styles.playtimeReminderMessage}>
-                  {t(
-                    '{{min}} minutes remaining in this session. Save your progress soon!',
-                    {min: playtimeReminder.minutes},
-                  )}
-                </Text>
-              </View>
-              <IconButton
-                icon="close"
-                size={18}
-                iconColor="#fff"
-                onPress={() =>
-                  setPlaytimeReminder(prev => ({...prev, visible: false}))
-                }
-              />
-            </View>
-          </View>
-        )}
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       {showLoadingPoster && !isInPictureInPicture && (
@@ -3479,7 +3270,7 @@ export function NativeStreamScreenBase({
       {renderVirtualGamepad()}
 
       <VirtualGamepadEditor
-        visible={!portraitMode && showGamepadEditor && !isInPictureInPicture}
+        visible={showGamepadEditor && !isInPictureInPicture}
         profileName={editorProfile || getActiveProfileName()}
         onSave={handleSaveGamepadLayout}
         onCancel={() => setShowGamepadEditor(false)}
@@ -3554,28 +3345,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     backgroundColor: 'black',
-  },
-  portraitContainer: {
-    flex: 1,
-    backgroundColor: 'black',
-  },
-  portraitVideoFrame: {
-    width: '100%',
-    backgroundColor: 'black',
-  },
-  portraitPlayerContainer: {
-    flex: 1,
-    width: '100%',
-    backgroundColor: 'black',
-  },
-  portraitPlayer: {
-    flex: 1,
-    width: '100%',
-    backgroundColor: 'black',
-  },
-  portraitControls: {
-    flex: 1,
-    backgroundColor: '#050505',
   },
   quickMenu: {
     position: 'absolute',

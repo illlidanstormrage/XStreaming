@@ -417,10 +417,6 @@ function TitleDetail({ navigation, route }) {
     const usbController = await UsbRumbleManager.getUsbController();
     const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
 
-    const routeName = settings.native_portrait_mode
-      ? 'NativePortraitStream'
-      : 'NativeStream';
-
     let postUrl = '';
     if (titleItem.Image_Poster && titleItem.Image_Poster.URL) {
       postUrl = `https:${titleItem.Image_Poster.URL}`;
@@ -433,7 +429,7 @@ function TitleDetail({ navigation, route }) {
       'Xbox Cloud Gaming';
 
     navigation.navigate({
-      name: routeName,
+      name: 'NativeStream',
       params: {
         sessionId: titleId,
         settings,

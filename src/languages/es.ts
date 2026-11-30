@@ -264,8 +264,6 @@ export default {
     compatibleWarn: 'Puede haber problemas de compatibilidad.',
     'Picture in picture': 'Imagen en imagen (PiP)',
     PictureInPictureDesc: 'Ejecuta el juego en una ventana pequeña.',
-    'Native portrait mode': 'Modo vertical',
-    NativePortraitModeDesc: 'Juega con la pantalla en vertical.',
     'Ultra low latency decoding': 'Decodificación de latencia ultrabaja',
     UltraLowLatencyDecoderDesc:
       'Activa la decodificación de latencia ultrabaja. Esta función no funciona en todos los dispositivos Android. Desactiva esta opción si aparece una pantalla negra u otros problemas.',

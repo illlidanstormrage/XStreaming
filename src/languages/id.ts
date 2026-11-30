@@ -336,9 +336,6 @@ export default {
     'Picture in picture': 'Mode Gambar-dalam-Gambar (PiP)',
     PictureInPictureDesc:
       'Saat diaktifkan, streaming akan beralih ke jendela kecil mengambang saat aplikasi diminimalkan sehingga game tetap dapat dipantau.',
-    'Native portrait mode': 'Mode potret native',
-    NativePortraitModeDesc:
-      'Saat diaktifkan, mode render native akan menggunakan tampilan potret (layar tegak) dengan video di atas dan tombol virtual di bawah.',
     'Ultra low latency decoding': 'Dekoding latensi ultra rendah',
     UltraLowLatencyDecoderDesc:
       'Aktifkan mode dekoding berlatensi ultra rendah. Fitur ini mungkin tidak kompatibel di sebagian perangkat Android. Nonaktifkan jika layar menjadi hitam atau berkedip.',
