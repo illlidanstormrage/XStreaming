@@ -223,7 +223,6 @@ export default {
     AudioSettings: 'Audio',
     XcloudSettings: 'Cloud-Gaming',
     XchomeSettings: 'Konsolenstreaming',
-    SensorSettings: 'Sensor',
     TurnServerSettings: 'TURN-Server',
     Custom: 'Benutzerdefiniert',
     Size: 'Größe',
@@ -321,20 +320,6 @@ export default {
       'XStreaming needs permission to install unknown apps. Grant it in system settings, then tap auto install again.',
     AutoInstallFailed:
       'Automatic download and installation failed. Try manual download.',
-    gyroTitle: 'Enable gyroscope',
-    gyroDesc:
-      'Force using the device/controller gyroscope to simulate the right stick.',
-    gyroTips: 'Controller gyroscope only supports Android 12+',
-    gyroTypeTitle: 'Gyroscope trigger type',
-    gyroTypeDesc: 'Set gyroscope trigger to LT/LB press or global.',
-    'LT press': 'LT Press',
-    'LB press': 'LB Press',
-    'LT/LB press': 'LT or LB press',
-    Global: 'Global',
-    gyroSenTitleX: 'Gyroscope X-axis sensitivity',
-    gyroSenDescX: 'Adjust gyroscope X-axis sensitivity',
-    gyroSenTitleY: 'Gyroscope Y-axis sensitivity',
-    gyroSenDescY: 'Adjust gyroscope Y-axis sensitivity',
     byorg:
       'This is an owned game, not an XGPU library game. To play it, make sure you have purchased it.',
     compatibleWarn:
@@ -350,17 +335,9 @@ export default {
       'Aktiviert Ultra-Low-Latency-Dekodierung. Diese Funktion funktioniert nicht auf allen Android-Geräten. Bei schwarzem Bildschirm oder anderen Problemen diese Option deaktivieren.',
     'Exit stream?': 'Streaming beenden?',
     Device: 'Gerät',
-    Controller: 'Controller',
     show_menu_title: 'Show quick menu',
     show_menu_desc:
       'Always show the quick menu at the bottom right of the streaming page.',
-    sensorInvertTitle: 'Invert gyroscope simulated stick',
-    sensorInvertDesc:
-      'On some devices, gyroscope direction is opposite to actual movement. Invert it here.',
-    x_axies: 'X axis',
-    y_axies: 'Y axis',
-    all_axies: 'All axes',
-    xy_axies: 'X/Y tauschen',
     DualSense_adaptive_trigger_left: 'Set DualSense left trigger',
     DualSense_adaptive_trigger_left_desc:
       'Set the DualSense left trigger to resistance/trigger/automatic rifle trigger. To enable this, turn on Android override driver in Settings and connect the DualSense controller by cable.',
@@ -431,7 +408,6 @@ export default {
     Controllers: 'Controller',
     Name: 'Name',
     Rumble: 'Vibration',
-    Sensor: 'Sensor',
     Details: 'Details',
     'Clear Cache': 'Cache leeren',
     'Clear XStreaming Cache Data(Keep login data)':

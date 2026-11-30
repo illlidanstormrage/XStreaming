@@ -228,7 +228,6 @@ export default {
     AudioSettings: 'Áudio',
     XcloudSettings: 'xCloud',
     XchomeSettings: 'Streaming do console',
-    SensorSettings: 'Sensor',
     TurnServerSettings: 'Servidor intermediário',
     Custom: 'Personalizado',
     Size: 'Tamanho',
@@ -327,22 +326,6 @@ export default {
       'O XStreaming precisa de permissão para instalar apps desconhecidos. Conceda essa permissão nas configurações do sistema e toque novamente em Instalação automática.',
     AutoInstallFailed:
       'Falha no download ou na instalação automática. Tente fazer o download manualmente.',
-    gyroTitle: 'Ativar giroscópio',
-    gyroDesc:
-      'Usar o giroscópio do dispositivo ou controle para simular o analógico direito.',
-    gyroTips:
-      'O giroscópio do controle é compatível apenas com Android 12 ou superior.',
-    gyroTypeTitle: 'Como ativar o giroscópio',
-    gyroTypeDesc:
-      'Escolha se o giroscópio será ativado ao pressionar LT/LB ou se ficará sempre ativo.',
-    'LT press': 'Pressionar LT',
-    'LB press': 'Pressionar LB',
-    'LT/LB press': 'Pressionar LT ou LB',
-    Global: 'Sempre ativo',
-    gyroSenTitleX: 'Sensibilidade do eixo X do giroscópio',
-    gyroSenDescX: 'Ajustar a sensibilidade do movimento horizontal',
-    gyroSenTitleY: 'Sensibilidade do eixo Y do giroscópio',
-    gyroSenDescY: 'Ajustar a sensibilidade do movimento vertical',
     byorg:
       'Este é um jogo que você possui, não um jogo da biblioteca XGPU. Para jogá-lo, certifique-se de que você comprou o jogo.',
     compatibleWarn:
@@ -358,17 +341,9 @@ export default {
       'Ativa uma forma de processamento que reduz o atraso entre o envio e a exibição da imagem. Esse recurso não funciona em todos os dispositivos Android. Desative-o se aparecer uma tela preta ou ocorrerem outros problemas.',
     'Exit stream?': 'Sair do streaming?',
     Device: 'Dispositivo',
-    Controller: 'Controle',
     show_menu_title: 'Mostrar menu rápido',
     show_menu_desc:
       'Sempre mostrar o menu rápido no canto inferior direito da tela de streaming.',
-    sensorInvertTitle: 'Inverter movimento do giroscópio',
-    sensorInvertDesc:
-      'Em alguns dispositivos, o movimento do giroscópio pode ficar invertido. Use esta opção para corrigir a direção.',
-    x_axies: 'Eixo X',
-    y_axies: 'Eixo Y',
-    all_axies: 'Todos os eixos',
-    xy_axies: 'Trocar X/Y',
     DualSense_adaptive_trigger_left:
       'Configurar gatilho esquerdo do DualSense',
     DualSense_adaptive_trigger_left_desc:
@@ -446,7 +421,6 @@ export default {
     Controllers: 'Controles',
     Name: 'Nome',
     Rumble: 'Vibração',
-    Sensor: 'Sensor',
     Details: 'Detalhes',
     'Clear Cache': 'Limpar cache',
     'Clear XStreaming Cache Data(Keep login data)':

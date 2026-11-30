@@ -37,7 +37,6 @@ import vgamepad from '../common/settings/vgamepad';
 import audio from '../common/settings/audio';
 import xcloud from '../common/settings/xcloud';
 import xhome from '../common/settings/xhome';
-import sensor from '../common/settings/sensor';
 import server from '../common/settings/server';
 import others from '../common/settings/others';
 
@@ -294,7 +293,6 @@ function SettingsScreen({navigation}) {
 
     list.push(buildSection('audio', `🔊 ${t('AudioSettings')}`, audio));
     list.push(buildSection('xhome', t('XchomeSettings'), xhome));
-    list.push(buildSection('sensor', t('SensorSettings'), sensor));
 
     list.push({
       key: 'dualsense',

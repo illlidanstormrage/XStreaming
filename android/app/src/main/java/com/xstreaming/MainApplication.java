@@ -57,8 +57,6 @@ public class MainApplication extends Application implements ReactApplication {
             packages.add(new PipPackage());
             packages.add(new UsbRumblePackage());
             packages.add(new BatteryPackage());
-            packages.add(new SensorPackage());
-            packages.add(new GamepadSensorPackage());
             packages.add(new AnalogStickPackage());
             packages.add(new ButtonViewPackage());
             packages.add(new AudioSettingPackage());

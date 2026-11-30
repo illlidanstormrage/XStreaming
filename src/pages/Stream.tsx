@@ -76,8 +76,6 @@ const {
   GamepadManager,
   SdlGamepadManager,
   UsbRumbleManager,
-  SensorModule,
-  GamepadSensorModule,
   PipManager,
 } = NativeModules;
 
@@ -166,11 +164,9 @@ function StreamScreen({navigation, route}: any) {
   const timer = React.useRef<any>(undefined);
   const isRightstickMoving = React.useRef(false);
   const physicalRightStick = React.useRef({x: 0, y: 0});
-  const gyroStick = React.useRef({x: 0, y: 0});
   const isTriggerWork = React.useRef(false);
 
   const usbGpEventListener = React.useRef<any>(undefined);
-  const sensorEventListener = React.useRef<any>(undefined);
   const appStateSubscription = React.useRef<any>(undefined);
   const pipEventListener = React.useRef<any>(undefined);
   const isConnected = React.useRef(false);
@@ -704,14 +700,8 @@ function StreamScreen({navigation, route}: any) {
             isRightstickMoving.current = false;
           }
 
-          gpState.RightThumbXAxis = Math.max(
-            -1,
-            Math.min(1, Number((normRx + gyroStick.current.x).toFixed(3))),
-          );
-          gpState.RightThumbYAxis = Math.max(
-            -1,
-            Math.min(1, Number((normRy + gyroStick.current.y).toFixed(3))),
-          );
+          gpState.RightThumbXAxis = normRx;
+          gpState.RightThumbYAxis = normRy;
         },
       );
 
@@ -757,90 +747,6 @@ function StreamScreen({navigation, route}: any) {
       timer.current = setInterval(() => {
         postData2Webview('gamepad', gpState);
       }, 1000 / _settings.polling_rate);
-    }
-
-    if (_settings.sensor) {
-      const sensorManager =
-        _settings.sensor === 2 ? GamepadSensorModule : SensorModule;
-
-      sensorManager.startSensor(
-        _settings.sensor_sensitivity_x,
-        _settings.sensor_sensitivity_y,
-      );
-
-      sensorEventListener.current = eventEmitter.addListener(
-        'SensorData',
-        params => {
-          const {x, y} = params;
-
-          let stickX = x / 32767;
-          let stickY = y / 32767;
-
-          const scaleX =
-            _settings.sensor_sensitivity_x > 10000
-              ? _settings.sensor_sensitivity_x / 10000
-              : 1;
-
-          const scaleY =
-            _settings.sensor_sensitivity_y > 10000
-              ? _settings.sensor_sensitivity_y / 10000
-              : 1;
-
-          switch (_settings.sensor_invert) {
-            case 1: // x
-              stickX = -stickX;
-              break;
-            case 2: // y
-              stickY = -stickY;
-              break;
-            case 3: // All
-              stickX = -stickX;
-              stickY = -stickY;
-              break;
-            case 4: // x <-> y
-              const temp = stickX;
-              stickX = stickY;
-              stickY = temp;
-              break;
-            default:
-              break;
-          }
-
-          let isGyroTriggerActive = false;
-          if (_settings.sensor_type === 1) {
-            isGyroTriggerActive = gpState.LeftTrigger >= _settings.dead_zone;
-          } else if (_settings.sensor_type === 2) {
-            isGyroTriggerActive = gpState.LeftShoulder > 0;
-          } else if (_settings.sensor_type === 3) {
-            isGyroTriggerActive =
-              gpState.LeftTrigger >= _settings.dead_zone ||
-              gpState.LeftShoulder > 0;
-          } else if (_settings.sensor_type === 4) {
-            isGyroTriggerActive = true;
-          }
-
-          if (isGyroTriggerActive) {
-            gyroStick.current = {
-              x: Number((stickX * scaleX).toFixed(3)),
-              y: Number((stickY * scaleY).toFixed(3)),
-            };
-          } else {
-            gyroStick.current = {x: 0, y: 0};
-          }
-
-          const baseStickX = physicalRightStick.current.x;
-          const baseStickY = physicalRightStick.current.y;
-
-          gpState.RightThumbXAxis = Math.max(
-            -1,
-            Math.min(1, Number((baseStickX + gyroStick.current.x).toFixed(3))),
-          );
-          gpState.RightThumbYAxis = Math.max(
-            -1,
-            Math.min(1, Number((baseStickY + gyroStick.current.y).toFixed(3))),
-          );
-        },
-      );
     }
 
     navigation.addListener('beforeRemove', e => {
@@ -960,7 +866,6 @@ function StreamScreen({navigation, route}: any) {
       dpUpEventListener.current && dpUpEventListener.current.remove();
       stickEventListener.current && stickEventListener.current.remove();
       triggerEventListener.current && triggerEventListener.current.remove();
-      sensorEventListener.current && sensorEventListener.current.remove();
       appStateSubscription.current && appStateSubscription.current.remove();
       pipEventListener.current && pipEventListener.current.remove();
       timer.current && clearInterval(timer.current);
@@ -968,8 +873,6 @@ function StreamScreen({navigation, route}: any) {
       GamepadManager.setCurrentScreen('');
       resumeGamepadNavigation();
       SdlGamepadManager?.stopController?.();
-      SensorModule.stopSensor();
-      GamepadSensorModule.stopSensor();
     };
   }, [
     route.params?.sessionId,
@@ -1774,11 +1677,11 @@ function StreamScreen({navigation, route}: any) {
       }
       gpState.RightThumbXAxis = Math.max(
         -1,
-        Math.min(1, Number((vx + gyroStick.current.x).toFixed(3))),
+        Math.min(1, Number(vx.toFixed(3))),
       );
       gpState.RightThumbYAxis = Math.max(
         -1,
-        Math.min(1, Number((vy + gyroStick.current.y).toFixed(3))),
+        Math.min(1, Number(vy.toFixed(3))),
       );
     } else {
       gpState.LeftThumbXAxis = Number(leveledX);
@@ -1812,10 +1715,6 @@ function StreamScreen({navigation, route}: any) {
     setShowVirtualGamepad(false);
     postData2Webview('disconnect', {});
     setShowModal(false);
-    if (settings.sensor) {
-      SensorModule.stopSensor();
-      GamepadSensorModule.stopSensor();
-    }
   };
 
   const background = {

@@ -195,12 +195,6 @@ function DeviceInfosScreen({navigation}: any) {
                   </View>
                   <View style={styles.deviceRow}>
                     <Text variant="labelMedium" style={{color: mutedColor}}>
-                      {t('Sensor')}
-                    </Text>
-                    <Text variant="bodyMedium">{t(dev.sensor)}</Text>
-                  </View>
-                  <View style={styles.deviceRow}>
-                    <Text variant="labelMedium" style={{color: mutedColor}}>
                       {t('Details')}
                     </Text>
                     <Text

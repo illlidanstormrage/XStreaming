@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
-import android.hardware.Sensor;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Vibrator;
@@ -190,19 +189,6 @@ public class FullScreenManager extends ReactContextBaseJavaModule {
                     WritableMap obj = Arguments.createMap();
 
                     obj.putString("name", dev.getName());
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        String sensor = "";
-                        if (dev.getSensorManager().getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null) {
-                            sensor = " + Accelerator";
-                        }
-                        if(dev.getSensorManager().getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null) {
-                            sensor = " + Gyroscope";
-                        }
-                        obj.putString("sensor", sensor);
-                    } else {
-                        obj.putString("sensor", "lowThanAndroid12");
-                    }
 
                     String vid = dev.getVendorId()+"_"+dev.getProductId()
                             +"\t    ["+String.format("%04x", dev.getVendorId())+"_"+String.format("%04x", dev.getProductId())+"]";

@@ -243,7 +243,6 @@ export default {
     AudioSettings: 'Audio',
     XcloudSettings: 'Cloud Gaming',
     XchomeSettings: 'Streaming Konsol',
-    SensorSettings: 'Sensor & Giroskop',
     TurnServerSettings: 'Server TURN',
     Custom: 'Kustom',
     Size: 'Ukuran',
@@ -341,20 +340,6 @@ export default {
       'XStreaming memerlukan izin untuk memasang aplikasi dari sumber tidak dikenal. Aktifkan izin di Pengaturan Sistem, lalu ketuk pasang otomatis kembali.',
     AutoInstallFailed:
       'Proses unduh atau pemasangan otomatis gagal. Silakan unduh paket secara manual.',
-    gyroTitle: 'Aktifkan giroskop',
-    gyroDesc:
-      'Gunakan sensor giroskop perangkat/kontroler untuk mengontrol pergerakan bidikan stick kanan (aiming).',
-    gyroTips: 'Sensor giroskop pada kontroler fisik hanya didukung pada Android 12+',
-    gyroTypeTitle: 'Metode pemicu giroskop',
-    gyroTypeDesc: 'Pilih apakah giroskop aktif saat menekan LT/LB atau selalu aktif (global).',
-    'LT press': 'Tekan LT',
-    'LB press': 'Tekan LB',
-    'LT/LB press': 'Tekan LT atau LB',
-    Global: 'Selalu aktif (Global)',
-    gyroSenTitleX: 'Sensitivitas sumbu X giroskop',
-    gyroSenDescX: 'Sesuaikan sensitivitas horizontal (sumbu X) pergerakan giroskop',
-    gyroSenTitleY: 'Sensitivitas sumbu Y giroskop',
-    gyroSenDescY: 'Sesuaikan sensitivitas vertikal (sumbu Y) pergerakan giroskop',
     byorg:
       'Game ini adalah game milik pribadi, bukan bagian dari katalog langganan XGPU. Pastikan Anda telah membeli game ini di akun Anda.',
     compatibleWarn:
@@ -370,17 +355,9 @@ export default {
       'Aktifkan mode dekoding berlatensi ultra rendah. Fitur ini mungkin tidak kompatibel di sebagian perangkat Android. Nonaktifkan jika layar menjadi hitam atau berkedip.',
     'Exit stream?': 'Keluar dari sesi streaming?',
     Device: 'Perangkat',
-    Controller: 'Kontroler',
     show_menu_title: 'Tampilkan menu cepat',
     show_menu_desc:
       'Selalu tampilkan tombol menu cepat mengambang di pojok kanan bawah layar saat streaming.',
-    sensorInvertTitle: 'Balik arah giroskop',
-    sensorInvertDesc:
-      'Pada sebagian perangkat, arah sensor giroskop mungkin terbalik dari gerakan fisik. Balik sumbu di sini jika diperlukan.',
-    x_axies: 'Sumbu X',
-    y_axies: 'Sumbu Y',
-    all_axies: 'Semua sumbu',
-    xy_axies: 'Tukar sumbu X/Y',
     DualSense_adaptive_trigger_left: 'Pemicu adaptif kiri DualSense',
     DualSense_adaptive_trigger_left_desc:
       'Atur pemicu kiri DualSense ke mode hambatan, klik pemicu, atau senapan otomatis. Untuk mengaktifkan, hidupkan opsi driver pengganti Android di Pengaturan dan sambungkan DualSense dengan kabel USB.',
@@ -467,7 +444,6 @@ export default {
     Controllers: 'Kontroler terhubung',
     Name: 'Nama',
     Rumble: 'Getaran',
-    Sensor: 'Sensor',
     Details: 'Detail',
     'Clear Cache': 'Hapus Cache',
     'Clear XStreaming Cache Data(Keep login data)':
