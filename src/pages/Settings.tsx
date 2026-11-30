@@ -8,15 +8,19 @@ import {
   ToastAndroid,
   Platform,
 } from 'react-native';
-import {Text, useTheme} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import Spinner from '../components/Spinner';
 import {getSettings, resetSettings} from '../store/settingStore';
 import SettingItem from '../components/SettingItem';
+import SettingsSectionHeader from '../components/SettingsSectionHeader';
 import {useSelector} from 'react-redux';
 import RNRestart from 'react-native-restart';
 import CookieManager from '@react-native-cookies/cookies';
 import {useTranslation} from 'react-i18next';
-import {useGamepadNavigation, useGamepadActiveState} from '../utils/useGamepadNavigation';
+import {
+  useGamepadNavigation,
+  useGamepadActiveState,
+} from '../utils/useGamepadNavigation';
 import GamepadFooterHints from '../components/GamepadFooterHints';
 import {debugFactory} from '../utils/debug';
 import {clearStreamToken} from '../store/streamTokenStore';
@@ -43,9 +47,45 @@ const {UsbRumbleManager} = NativeModules;
 
 const log = debugFactory('SettingsScreen');
 
+const COLLAPSED_SECTIONS_KEY = 'ui.settings.collapsed_sections';
+
+type SettingsSectionItem = {
+  key: string;
+  title: string;
+  description?: string;
+  onPress: () => void;
+};
+
+type SettingsSection = {
+  key: string;
+  title: string;
+  items: SettingsSectionItem[];
+};
+
+const readCollapsedSections = (): string[] => {
+  try {
+    const raw = storage.getString(COLLAPSED_SECTIONS_KEY);
+    if (!raw) {
+      return [];
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter(item => typeof item === 'string');
+  } catch (e) {
+    return [];
+  }
+};
+
+const writeCollapsedSections = (sections: string[]) => {
+  try {
+    storage.set(COLLAPSED_SECTIONS_KEY, JSON.stringify(sections));
+  } catch (e) {}
+};
+
 function SettingsScreen({navigation}) {
   const {t, i18n} = useTranslation();
-  const theme = useTheme();
   const authentication = useSelector((state: any) => state.authentication);
 
   const [isGamepadActive, setIsGamepadActive] = useGamepadActiveState();
@@ -53,12 +93,26 @@ function SettingsScreen({navigation}) {
   const scrollViewRef = React.useRef<ScrollView>(null);
 
   const currentLanguage = i18n.language;
-  const titleTextStyle = React.useMemo(
-    () => [styles.titleText, {color: theme.colors.primary}],
-    [theme.colors.primary],
-  );
 
   const [loading, setLoading] = React.useState(false);
+  const [collapsedSections, setCollapsedSections] = React.useState<string[]>(
+    readCollapsedSections,
+  );
+
+  const collapsedSectionSet = React.useMemo(
+    () => new Set(collapsedSections),
+    [collapsedSections],
+  );
+
+  const toggleSection = React.useCallback((key: string) => {
+    setCollapsedSections(prev => {
+      const next = prev.includes(key)
+        ? prev.filter(item => item !== key)
+        : [...prev, key];
+      writeCollapsedSections(next);
+      return next;
+    });
+  }, []);
 
   const sisuToken = authentication._tokenStore.getSisuToken();
   const userToken = authentication._tokenStore.getUserToken();
@@ -80,7 +134,7 @@ function SettingsScreen({navigation}) {
     isAuthed = true;
   }
 
-  const handleClearCache = () => {
+  const handleClearCache = React.useCallback(() => {
     clearXcloudData();
     clearConsolesData();
     clearServerData();
@@ -89,173 +143,300 @@ function SettingsScreen({navigation}) {
     setTimeout(() => {
       RNRestart.restart();
     }, 1000);
-  };
+  }, [t]);
 
-  const handleItemPress = async (id: any) => {
-    if (id === 'logout') {
-      Alert.alert(t('Warning'), t('Do you want to logout?'), [
-        {
-          text: t('Cancel'),
-          style: 'cancel',
-        },
-        {
-          text: t('Confirm'),
-          style: 'default',
-          onPress: () => {
-            setLoading(true);
-            clearStreamToken();
-            clearWebToken();
-            clearXcloudData();
-            clearConsolesData();
-            clearServerData();
-            authentication._tokenStore.clear();
-            CookieManager.clearAll();
-            try {
-              storage.delete('user.account_tier');
-              storage.delete('user.account_tier_owner');
-              storage.delete('user.gamertag');
-              storage.delete('user.gamerpic');
-            } catch {}
-            setTimeout(() => {
-              RNRestart.restart();
-            }, 1000);
+  const handleItemPress = React.useCallback(
+    async (id: any) => {
+      if (id === 'logout') {
+        Alert.alert(t('Warning'), t('Do you want to logout?'), [
+          {
+            text: t('Cancel'),
+            style: 'cancel',
           },
-        },
-      ]);
-    } else if (id === 'maping') {
-      const settings = getSettings();
-      const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
-      const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
-      if (isUsbMode) {
-        Alert.alert(
-          t(
-            'After replacing the Android controller driver, controller button mapping is temporarily not supported',
-          ),
-        );
-        return;
-      }
-      if (settings.gamepad_kernal === 'Web') {
-        navigation.navigate('GameMap');
+          {
+            text: t('Confirm'),
+            style: 'default',
+            onPress: () => {
+              setLoading(true);
+              clearStreamToken();
+              clearWebToken();
+              clearXcloudData();
+              clearConsolesData();
+              clearServerData();
+              authentication._tokenStore.clear();
+              CookieManager.clearAll();
+              try {
+                storage.delete('user.account_tier');
+                storage.delete('user.account_tier_owner');
+                storage.delete('user.gamertag');
+                storage.delete('user.gamerpic');
+              } catch {}
+              setTimeout(() => {
+                RNRestart.restart();
+              }, 1000);
+            },
+          },
+        ]);
+      } else if (id === 'maping') {
+        const settings = getSettings();
+        const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
+        const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
+        if (isUsbMode) {
+          Alert.alert(
+            t(
+              'After replacing the Android controller driver, controller button mapping is temporarily not supported',
+            ),
+          );
+          return;
+        }
+        if (settings.gamepad_kernal === 'Web') {
+          navigation.navigate('GameMap');
+        } else {
+          navigation.navigate('NativeGameMap');
+        }
+      } else if (id === 'debug') {
+        navigation.navigate('Debug');
       } else {
-        navigation.navigate('NativeGameMap');
+        navigation.navigate('SettingDetail', {
+          id,
+        });
       }
-    } else if (id === 'debug') {
-      navigation.navigate('Debug');
-    } else {
-      navigation.navigate('SettingDetail', {
-        id,
-      });
-    }
-  };
+    },
+    [authentication, navigation, t],
+  );
 
-  const settingActions = React.useMemo(() => {
-    const list: (() => void)[] = [];
-    // bases
-    bases.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    // xcloud
-    xcloud.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    // display
-    display.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    list.push(() => {
-      const settings = getSettings();
-      if (
-        settings.render_engine === 'native' ||
-        settings.render_engine === 'nano'
-      ) {
-        Alert.alert(
-          t('Display settings is not working in native render engine.'),
-        );
-        return;
-      }
-      navigation.navigate('Display');
-    });
-    // gamepad
-    gamepad.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    list.push(() => {
-      navigation.navigate('GamepadTest');
-    });
-    // vgamepad
-    vgamepad.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    list.push(() => {
-      navigation.navigate('VirtualGamepadSettings');
-    });
-    list.push(() => {
-      navigation.navigate('HoldButtons');
-    });
-    list.push(() => {
-      navigation.navigate('VirtualMacroSettings');
-    });
-    // audio
-    audio.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    // xhome
-    xhome.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    // sensor
-    sensor.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
-    });
-    // dualsense
-    list.push(() =>
-      navigation.navigate({
-        name: 'Ds5',
-        params: {
-          type: 'left',
-        },
-      }),
+  const buildSection = React.useCallback(
+    (key: string, title: string, metas: any[]): SettingsSection => ({
+      key,
+      title,
+      items: metas.map(meta => ({
+        key: meta.name,
+        title: meta.title,
+        description: meta.description,
+        onPress: () => handleItemPress(meta.name),
+      })),
+    }),
+    [handleItemPress],
+  );
+
+  const sections: SettingsSection[] = React.useMemo(() => {
+    const list: SettingsSection[] = [];
+
+    list.push(buildSection('bases', `⚙️ ${t('BasesSettings')}`, bases));
+    list.push(buildSection('xcloud', `☁️ ${t('XcloudSettings')}`, xcloud));
+
+    const displaySection = buildSection(
+      'display',
+      `🖥️ ${t('DisplaySettings')}`,
+      display.filter(
+        meta => !Platform.isTV || meta.name !== 'picture_in_picture',
+      ),
     );
-    list.push(() =>
-      navigation.navigate({
-        name: 'Ds5',
-        params: {
-          type: 'right',
-        },
-      }),
+    displaySection.items.push({
+      key: 'display_custom',
+      title: t('Display'),
+      description: t('Set parameters such as screen clarity and saturation'),
+      onPress: () => {
+        const settings = getSettings();
+        if (
+          settings.render_engine === 'native' ||
+          settings.render_engine === 'nano'
+        ) {
+          Alert.alert(
+            t('Display settings is not working in native render engine.'),
+          );
+          return;
+        }
+        navigation.navigate('Display');
+      },
+    });
+    list.push(displaySection);
+
+    const gamepadSection = buildSection(
+      'gamepad',
+      `🎮 ${t('GamepadSettings')}`,
+      gamepad,
     );
-    // server
-    server.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
+    gamepadSection.items.push({
+      key: 'gamepad_test',
+      title: t('GamepadTestTitle'),
+      description: t('GamepadTestDescription'),
+      onPress: () => navigation.navigate('GamepadTest'),
     });
-    list.push(() => navigation.navigate('Server'));
-    // others
-    others.forEach(meta => {
-      list.push(() => handleItemPress(meta.name));
+    list.push(gamepadSection);
+
+    const vgamepadSection = buildSection(
+      'vgamepad',
+      `🧩 ${t('vGamepadSettings')}`,
+      vgamepad,
+    );
+    vgamepadSection.items.push(
+      {
+        key: 'vgamepad_custom',
+        title: t('Customize virtual buttons'),
+        description: t('Customize buttons of virtual gamepad'),
+        onPress: () => navigation.navigate('VirtualGamepadSettings'),
+      },
+      {
+        key: 'vgamepad_hold',
+        title: t('Auto toggle hold buttons'),
+        description: t('Select what buttons become toggle holdable'),
+        onPress: () => navigation.navigate('HoldButtons'),
+      },
+      {
+        key: 'vgamepad_macro',
+        title: t('Virtual macro settings'),
+        description: t('Enable macro button and edit its action sequence'),
+        onPress: () => navigation.navigate('VirtualMacroSettings'),
+      },
+    );
+    list.push(vgamepadSection);
+
+    list.push(buildSection('audio', `🔊 ${t('AudioSettings')}`, audio));
+    list.push(buildSection('xhome', t('XchomeSettings'), xhome));
+    list.push(buildSection('sensor', t('SensorSettings'), sensor));
+
+    list.push({
+      key: 'dualsense',
+      title: t('DualSense'),
+      items: [
+        {
+          key: 'ds5_left',
+          title: t('DualSense_adaptive_trigger_left'),
+          description: t('DualSense_adaptive_trigger_left_desc'),
+          onPress: () =>
+            navigation.navigate({
+              name: 'Ds5',
+              params: {
+                type: 'left',
+              },
+            }),
+        },
+        {
+          key: 'ds5_right',
+          title: t('DualSense_adaptive_trigger_right'),
+          description: t('DualSense_adaptive_trigger_right_desc'),
+          onPress: () =>
+            navigation.navigate({
+              name: 'Ds5',
+              params: {
+                type: 'right',
+              },
+            }),
+        },
+      ],
     });
-    list.push(() => handleClearCache());
-    list.push(() => navigation.navigate('Transfer'));
-    list.push(() => navigation.navigate('DeviceInfos'));
-    list.push(() => {
-      if (currentLanguage === 'zh' || currentLanguage === 'zht') {
-        navigation.navigate('AboutZh');
-      } else {
-        navigation.navigate('About');
-      }
+
+    const serverSection = buildSection(
+      'server',
+      `🌐 ${t('TurnServerSettings')}`,
+      server,
+    );
+    serverSection.items.push({
+      key: 'turn_server',
+      title: t('TURN server'),
+      description: t('Custom TURN server'),
+      onPress: () => navigation.navigate('Server'),
+    });
+    list.push(serverSection);
+
+    const othersSection = buildSection('others', t('Others'), others);
+    othersSection.items.push({
+      key: 'clear_cache',
+      title: t('Clear Cache'),
+      description: t('Clear XStreaming Cache Data(Keep login data)'),
+      onPress: handleClearCache,
+    });
+    othersSection.items.push({
+      key: 'transfer',
+      title: t('ConfigTransfer'),
+      description: t('ConfigTransferDescription'),
+      onPress: () => navigation.navigate('Transfer'),
+    });
+    othersSection.items.push({
+      key: 'device_infos',
+      title: t('Device testing'),
+      description: t('Testing current device and controller'),
+      onPress: () => navigation.navigate('DeviceInfos'),
+    });
+    othersSection.items.push({
+      key: 'about',
+      title: t('About'),
+      description: t('About XStreaming'),
+      onPress: () => {
+        if (currentLanguage === 'zh' || currentLanguage === 'zht') {
+          navigation.navigate('AboutZh');
+        } else {
+          navigation.navigate('About');
+        }
+      },
     });
     if (currentLanguage === 'zh' || currentLanguage === 'zht') {
-      list.push(() => navigation.navigate('Feedback'));
+      othersSection.items.push({
+        key: 'feedback',
+        title: '支持及交流',
+        description: '支持开发或交流使用心得',
+        onPress: () => navigation.navigate('Feedback'),
+      });
     }
     if (__DEV__) {
-      list.push(() => handleItemPress('debug'));
+      othersSection.items.push({
+        key: 'debug',
+        title: 'DEBUG',
+        description: 'Enter debug',
+        onPress: () => handleItemPress('debug'),
+      });
     }
-    list.push(() => navigation.navigate('History'));
-    list.push(() => navigation.navigate('Thanks'));
+    othersSection.items.push(
+      {
+        key: 'history',
+        title: t('HistoryTitle'),
+        description: t('HistoryDesc'),
+        onPress: () => navigation.navigate('History'),
+      },
+      {
+        key: 'thanks',
+        title: t('Thanks'),
+        onPress: () => navigation.navigate('Thanks'),
+      },
+    );
     if (isAuthed) {
-      list.push(() => handleItemPress('logout'));
+      othersSection.items.push({
+        key: 'logout',
+        title: t('Logout'),
+        description: user ? `${t('Current user')}: ${user}` : undefined,
+        onPress: () => handleItemPress('logout'),
+      });
     }
+    list.push(othersSection);
+
     return list;
-  }, [navigation, currentLanguage, isAuthed, t]);
+  }, [
+    buildSection,
+    currentLanguage,
+    handleClearCache,
+    handleItemPress,
+    isAuthed,
+    navigation,
+    t,
+    user,
+  ]);
+
+  const settingActions = React.useMemo(
+    () =>
+      sections.flatMap(section =>
+        collapsedSectionSet.has(section.key)
+          ? []
+          : section.items.map(item => item.onPress),
+      ),
+    [sections, collapsedSectionSet],
+  );
+
+  React.useEffect(() => {
+    setFocusedIndex(prev =>
+      Math.min(prev, Math.max(0, settingActions.length - 1)),
+    );
+  }, [settingActions.length]);
 
   useGamepadNavigation({
     onUp: () => {
@@ -274,7 +455,9 @@ function SettingsScreen({navigation}) {
     },
   });
 
-  const itemLayouts = React.useRef<Record<number, {y: number; height: number}>>({});
+  const itemLayouts = React.useRef<Record<number, {y: number; height: number}>>(
+    {},
+  );
   const scrollViewHeight = React.useRef<number>(0);
 
   const scrollToFocused = React.useCallback((index: number) => {
@@ -297,18 +480,13 @@ function SettingsScreen({navigation}) {
   }, [navigation]);
 
   let itemIndexCounter = 0;
-  const renderItem = (
-    title: string,
-    description: string | undefined,
-    onPress: () => void,
-    key?: any,
-  ) => {
+  const renderItem = (item: SettingsSectionItem) => {
     const index = itemIndexCounter++;
     const isFocused =
       (isGamepadActive || Platform.isTV) && focusedIndex === index;
     return (
       <View
-        key={key ?? index}
+        key={item.key}
         onLayout={e => {
           const l = e.nativeEvent.layout;
           itemLayouts.current[index] = {y: l.y, height: l.height};
@@ -317,10 +495,10 @@ function SettingsScreen({navigation}) {
           }
         }}>
         <SettingItem
-          title={title}
-          description={description}
+          title={item.title}
+          description={item.description}
           isFocused={isFocused}
-          onPress={onPress}
+          onPress={item.onPress}
         />
       </View>
     );
@@ -330,7 +508,9 @@ function SettingsScreen({navigation}) {
     <View
       style={styles.container}
       onTouchStart={() => {
-        if (!Platform.isTV) setIsGamepadActive(false);
+        if (!Platform.isTV) {
+          setIsGamepadActive(false);
+        }
       }}>
       <Spinner loading={loading} text={t('Loading...')} />
 
@@ -343,340 +523,21 @@ function SettingsScreen({navigation}) {
         contentContainerStyle={{
           paddingBottom: isGamepadActive || Platform.isTV ? 160 : 20,
         }}>
-        <React.Fragment key="bases">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              ⚙️ {t('BasesSettings')}
-            </Text>
-          </View>
+        {sections.map(section => {
+          const collapsed = collapsedSectionSet.has(section.key);
+          return (
+            <React.Fragment key={section.key}>
+              <SettingsSectionHeader
+                sectionKey={section.key}
+                title={section.title}
+                collapsed={collapsed}
+                onToggle={toggleSection}
+              />
 
-          {bases.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="xcloud">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              ☁️ {t('XcloudSettings')}
-            </Text>
-          </View>
-
-          {xcloud.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="display">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              🖥️ {t('DisplaySettings')}
-            </Text>
-          </View>
-
-          {display
-            .filter(meta => !Platform.isTV || meta.name !== 'picture_in_picture')
-            .map((meta, idx) =>
-              renderItem(
-                meta.title,
-                meta.description,
-                () => handleItemPress(meta.name),
-                meta.name || idx,
-              ),
-            )}
-
-          {renderItem(
-            t('Display'),
-            t('Set parameters such as screen clarity and saturation'),
-            () => {
-              const settings = getSettings();
-              if (
-                settings.render_engine === 'native' ||
-                settings.render_engine === 'nano'
-              ) {
-                Alert.alert(
-                  t('Display settings is not working in native render engine.'),
-                );
-                return;
-              }
-              navigation.navigate('Display');
-            },
-            'display_custom',
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="gamepad">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              🎮 {t('GamepadSettings')}
-            </Text>
-          </View>
-
-          {gamepad.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-
-          {renderItem(
-            t('GamepadTestTitle'),
-            t('GamepadTestDescription'),
-            () => {
-              navigation.navigate('GamepadTest');
-            },
-            'gamepad_test',
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="vgamepad">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              🧩 {t('vGamepadSettings')}
-            </Text>
-          </View>
-
-          {vgamepad.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-
-          {renderItem(
-            t('Customize virtual buttons'),
-            t('Customize buttons of virtual gamepad'),
-            () => {
-              navigation.navigate('VirtualGamepadSettings');
-            },
-            'vgamepad_custom',
-          )}
-
-          {renderItem(
-            t('Auto toggle hold buttons'),
-            t('Select what buttons become toggle holdable'),
-            () => {
-              navigation.navigate('HoldButtons');
-            },
-            'vgamepad_hold',
-          )}
-
-          {renderItem(
-            t('Virtual macro settings'),
-            t('Enable macro button and edit its action sequence'),
-            () => {
-              navigation.navigate('VirtualMacroSettings');
-            },
-            'vgamepad_macro',
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="audio">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              🔊 {t('AudioSettings')}
-            </Text>
-          </View>
-
-          {audio.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="xhome">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              {t('XchomeSettings')}
-            </Text>
-          </View>
-
-          {xhome.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="sensor">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              {t('SensorSettings')}
-            </Text>
-          </View>
-
-          {sensor.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="dualsense">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              {t('DualSense')}
-            </Text>
-          </View>
-
-          {renderItem(
-            t('DualSense_adaptive_trigger_left'),
-            `${t('DualSense_adaptive_trigger_left_desc')}`,
-            () =>
-              navigation.navigate({
-                name: 'Ds5',
-                params: {
-                  type: 'left',
-                },
-              }),
-            'ds5_left',
-          )}
-
-          {renderItem(
-            t('DualSense_adaptive_trigger_right'),
-            `${t('DualSense_adaptive_trigger_right_desc')}`,
-            () =>
-              navigation.navigate({
-                name: 'Ds5',
-                params: {
-                  type: 'right',
-                },
-              }),
-            'ds5_right',
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="server">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              🌐 {t('TurnServerSettings')}
-            </Text>
-          </View>
-
-          {server.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-          {renderItem(
-            t('TURN server'),
-            t('Custom TURN server'),
-            () => navigation.navigate('Server'),
-            'turn_server',
-          )}
-        </React.Fragment>
-
-        <React.Fragment key="others">
-          <View style={styles.contentTitle}>
-            <Text variant="titleLarge" style={titleTextStyle}>
-              {t('Others')}
-            </Text>
-          </View>
-
-          {others.map((meta, idx) =>
-            renderItem(
-              meta.title,
-              meta.description,
-              () => handleItemPress(meta.name),
-              meta.name || idx,
-            ),
-          )}
-
-          {renderItem(
-            t('Clear Cache'),
-            t('Clear XStreaming Cache Data(Keep login data)'),
-            () => handleClearCache(),
-            'clear_cache',
-          )}
-
-          {renderItem(
-            t('ConfigTransfer'),
-            t('ConfigTransferDescription'),
-            () => navigation.navigate('Transfer'),
-            'transfer',
-          )}
-
-          {renderItem(
-            t('Device testing'),
-            t('Testing current device and controller'),
-            () => navigation.navigate('DeviceInfos'),
-            'device_infos',
-          )}
-
-          {renderItem(
-            t('About'),
-            `${t('About XStreaming')}`,
-            () => {
-              if (currentLanguage === 'zh' || currentLanguage === 'zht') {
-                navigation.navigate('AboutZh');
-              } else {
-                navigation.navigate('About');
-              }
-            },
-            'about',
-          )}
-
-          {(currentLanguage === 'zh' || currentLanguage === 'zht') &&
-            renderItem(
-              '支持及交流',
-              '支持开发或交流使用心得',
-              () => navigation.navigate('Feedback'),
-              'feedback',
-            )}
-
-          {__DEV__ &&
-            renderItem(
-              'DEBUG',
-              'Enter debug',
-              () => handleItemPress('debug'),
-              'debug',
-            )}
-
-          {renderItem(
-            t('HistoryTitle'),
-            `${t('HistoryDesc')}`,
-            () => navigation.navigate('History'),
-            'history',
-          )}
-
-          {renderItem(t('Thanks'), undefined, () => navigation.navigate('Thanks'), 'thanks')}
-
-          {isAuthed
-            ? renderItem(
-                t('Logout'),
-                user ? `${t('Current user')}: ${user}` : undefined,
-                () => handleItemPress('logout'),
-                'logout',
-              )
-            : null}
-        </React.Fragment>
+              {!collapsed && section.items.map(item => renderItem(item))}
+            </React.Fragment>
+          );
+        })}
 
         <View style={styles.version}>
           <Text style={styles.versionText} variant="titleMedium">
@@ -705,13 +566,6 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  contentTitle: {
-    padding: 15,
-    paddingBottom: 0,
-  },
-  titleText: {
-    color: '#fff',
   },
   version: {
     paddingTop: 20,
