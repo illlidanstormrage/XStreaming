@@ -68,17 +68,6 @@ const gamepad = [
     ],
   },
   {
-    name: 'vibration_mode',
-    type: 'radio',
-    title: t('Vibration mode'),
-    description: `${t('Native: Use native gamepad kernal to vibrate')}
-${t("Device: Use Phone/Pad's vibrate")}`,
-    data: [
-      {value: 'Native', text: t('Native')},
-      {value: 'Device', text: t('Device')},
-    ],
-  },
-  {
     name: 'bind_usb_device',
     type: 'radio',
     title: t('Override native Xbox gamepad support'),

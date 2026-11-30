@@ -101,15 +101,11 @@ export default {
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       '화면 비율을 선택하세요. 전체 화면은 늘리기 또는 확장을 선택하세요.',
     'Aspect ratio': '화면 비율',
-    'Native: Use native gamepad kernal to vibrate':
-      '네이티브: 시스템 커널 진동 사용',
-    "Device: Use Phone/Pad's vibrate": '기기: 휴대폰 진동 사용',
     Stretch: '늘리기',
     Zoom: '확장',
     'Gamepad kernal': '게임패드 커널',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       '게임 중 진동 여부를 설정합니다.',
-    'Vibration mode': '진동 모드',
     'Vibration intensity': '진동 세기',
     'Config vibration intensity of controller': '컨트롤러 진동 세기 설정',
     'Joystick dead zone': '조이스틱 데드존',

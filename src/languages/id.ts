@@ -121,16 +121,11 @@ export default {
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       'Pilih rasio aspek video. Untuk memenuhi layar penuh, pilih Rentangkan (Stretch) atau Perbesar (Zoom). Jika layar fisik perangkat bukan 16:9, gambar mungkin terlihat sedikit terdistorsi atau terpotong.',
     'Aspect ratio': 'Pertahankan rasio aspek (16:9)',
-    'Native: Use native gamepad kernal to vibrate':
-      'Native: Gunakan kernel kontroler bawaan Android untuk getaran',
-    "Device: Use Phone/Pad's vibrate":
-      'Perangkat: Gunakan getaran ponsel/tablet. Gunakan pengalihan getaran untuk kontroler eksternal.',
     Stretch: 'Rentangkan (Stretch)',
     Zoom: 'Perbesar (Zoom)',
     'Gamepad kernal': 'Kernel kontroler',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'Jika kontroler Anda mendukung fitur getar, Anda dapat mengatur apakah getaran aktif saat bermain game',
-    'Vibration mode': 'Mode getaran',
     'Vibration intensity': 'Intensitas getaran',
     'Config vibration intensity of controller':
       'Sesuaikan kekuatan getaran pada kontroler',

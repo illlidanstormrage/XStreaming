@@ -121,16 +121,11 @@ export default {
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       '选择视频流格式，如果你需要画面全屏,请选择拉伸或缩放，如果你的物理显示器不是16:9，会导致画面不协调或展示不全',
     'Aspect ratio': '保持长宽比(16:9)',
-    'Native: Use native gamepad kernal to vibrate':
-      'Native: 使用安卓原生手柄内核震动',
-    "Device: Use Phone/Pad's vibrate":
-      'Device: 使用手机或平板机身震动，如需手柄震动，请配合震动重定向使用',
     Stretch: '拉伸',
     Zoom: '缩放',
     'Gamepad kernal': '手柄内核',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       '如果手柄支持震动，可以设置游戏中是否震动。',
-    'Vibration mode': '震动模式',
     'Vibration intensity': '震动强度',
     'Config vibration intensity of controller': '调节控制器震动强度',
     'Joystick dead zone': '摇杆中心死区',

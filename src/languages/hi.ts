@@ -103,15 +103,11 @@ export default {
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       'वीडियो का आकार चुनें। फुलस्क्रीन के लिए स्ट्रेच या ज़ूम चुनें।',
     'Aspect ratio': 'पहलू अनुपात',
-    'Native: Use native gamepad kernal to vibrate':
-      'नेटिव: कंट्रोलर कंपन के लिए सिस्टम का उपयोग करें',
-    "Device: Use Phone/Pad's vibrate": 'डिवाइस: फोन के कंपन का उपयोग करें',
     Stretch: 'स्ट्रेच',
     Zoom: 'ज़ूम',
     'Gamepad kernal': 'गेमपै드 कर्नेल',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'गेम के दौरान कंट्रोलर कंपन को नियंत्रित करें।',
-    'Vibration mode': 'कंपन मोड',
     'Vibration intensity': 'कंपन की तीव्रता',
     'Config vibration intensity of controller':
       'कंट्रोलर कंपन की तीव्रता सेट करें',

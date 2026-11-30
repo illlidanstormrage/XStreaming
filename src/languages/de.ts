@@ -102,16 +102,11 @@ export default {
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       'Select the video aspect ratio. To fill the screen, choose Stretch or Zoom. If your physical display is not 16:9, the image may be distorted or cropped.',
     'Aspect ratio': 'Seitenverhältnis beibehalten (16:9)',
-    'Native: Use native gamepad kernal to vibrate':
-      'Native: use Android native gamepad kernel for vibration',
-    "Device: Use Phone/Pad's vibrate":
-      'Device: use phone/tablet vibration. Use vibration redirection for controller vibration.',
     Stretch: 'Strecken',
     Zoom: 'Zoomen',
     'Gamepad kernal': 'Gamepad-Kernel',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'Wenn dein Controller Vibration unterstützt, kannst du festlegen, ob er im Spiel vibriert.',
-    'Vibration mode': 'Vibrationsmodus',
     'Vibration intensity': 'Vibrationsstärke',
     'Config vibration intensity of controller':
       'Adjust controller vibration intensity',

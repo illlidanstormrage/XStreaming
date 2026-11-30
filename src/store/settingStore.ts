@@ -48,7 +48,6 @@ export type Settings = {
   performance_style: boolean;
   performance_opacity: number;
   vibration: boolean;
-  vibration_mode: string;
   native_touch: boolean;
   bind_usb_device: boolean;
   rumble_intensity: number;
@@ -118,7 +117,6 @@ const defaultSettings: Settings = {
   performance_style: true,
   performance_opacity: 0.7,
   vibration: true,
-  vibration_mode: 'Native',
   native_touch: false,
   bind_usb_device: false,
   rumble_intensity: 3,

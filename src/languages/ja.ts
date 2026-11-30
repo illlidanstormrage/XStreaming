@@ -102,15 +102,11 @@ export default {
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       '画面比率を選択。全画面は「引き伸ばし」か「ズーム」を選択।',
     'Aspect ratio': 'アスペクト比',
-    'Native: Use native gamepad kernal to vibrate':
-      'ネイティブ: システムの振動を使用',
-    "Device: Use Phone/Pad's vibrate": 'デバイス: スマホの振動を使用',
     Stretch: '引き伸ばし',
     Zoom: 'ズーム',
     'Gamepad kernal': 'ゲームパッドカーネル',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'ゲーム中の振動設定।',
-    'Vibration mode': '振動モード',
     'Vibration intensity': '振動の強さ',
     'Config vibration intensity of controller': '振動の強さを設定',
     'Joystick dead zone': 'デッドゾーン',
