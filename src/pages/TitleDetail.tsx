@@ -54,12 +54,9 @@ const getGames = () => {
   return cachedGames;
 };
 
-const { UsbRumbleManager, FullScreenManager, ShortcutManager } = NativeModules;
+const { UsbRumbleManager, ShortcutManager } = NativeModules;
 
 const log = debugFactory('TitleDetailScreen');
-
-const warnTitles: any = [];
-const webviewTitles: any = [];
 
 const STORE_GAMEPAD_INJECTED_JS = `
 (function() {
@@ -420,42 +417,9 @@ function TitleDetail({ navigation, route }) {
     const usbController = await UsbRumbleManager.getUsbController();
     const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
 
-    const webviewVersion = FullScreenManager.getWebViewVersion();
-    const deviceInfos = FullScreenManager.getDeviceInfos();
-    let isLagecy = false;
-    if (webviewVersion) {
-      const verArr = webviewVersion.split('.');
-      const mainVer = verArr[0];
-
-      // webview version is below 91
-      if (deviceInfos.androidVer < 12 && mainVer < 91) {
-        isLagecy = true;
-      }
-    }
-
-    let routeName = 'Stream';
-    if (settings.render_engine === 'native') {
-      routeName = settings.native_portrait_mode
-        ? 'NativePortraitStream'
-        : 'NativeStream';
-    } else if (settings.render_engine === 'nano') {
-      routeName = 'NativeStream';
-    }
-
-    // Lagecy user force to native stream
-    if (isLagecy && routeName === 'Stream') {
-      routeName = settings.native_portrait_mode
-        ? 'NativePortraitStream'
-        : 'NativeStream';
-    }
-
-    // Below titles use webview stream
-    if (
-      routeName !== 'NanoStream' &&
-      (warnTitles.indexOf(titleId) > -1 || webviewTitles.indexOf(titleId) > -1)
-    ) {
-      routeName = 'Stream';
-    }
+    const routeName = settings.native_portrait_mode
+      ? 'NativePortraitStream'
+      : 'NativeStream';
 
     let postUrl = '';
     if (titleItem.Image_Poster && titleItem.Image_Poster.URL) {
@@ -990,14 +954,6 @@ function TitleDetail({ navigation, route }) {
                   </HelperText>
                 </View>
               )}
-
-              {warnTitles.indexOf(titleItem.titleId) > -1 ? (
-                <View style={styles.tagsWrap}>
-                  <HelperText type="error" visible={true}>
-                    {t('compatibleWarn')}
-                  </HelperText>
-                </View>
-              ) : null}
 
               {titleItem.LocalizedCategories && (
                 <View style={styles.tagsWrap}>

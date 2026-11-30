@@ -72,12 +72,10 @@ const gamepad = [
     type: 'radio',
     title: t('Vibration mode'),
     description: `${t('Native: Use native gamepad kernal to vibrate')}
-${t("Device: Use Phone/Pad's vibrate")}
-${t('Webview: Use Chromium kernal to vibrate')}`,
+${t("Device: Use Phone/Pad's vibrate")}`,
     data: [
       {value: 'Native', text: t('Native')},
       {value: 'Device', text: t('Device')},
-      {value: 'Webview', text: t('Webview')},
     ],
   },
   {

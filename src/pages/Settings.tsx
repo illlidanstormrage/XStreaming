@@ -231,24 +231,6 @@ function SettingsScreen({navigation}) {
         meta => !Platform.isTV || meta.name !== 'picture_in_picture',
       ),
     );
-    displaySection.items.push({
-      key: 'display_custom',
-      title: t('Display'),
-      description: t('Set parameters such as screen clarity and saturation'),
-      onPress: () => {
-        const settings = getSettings();
-        if (
-          settings.render_engine === 'native' ||
-          settings.render_engine === 'nano'
-        ) {
-          Alert.alert(
-            t('Display settings is not working in native render engine.'),
-          );
-          return;
-        }
-        navigation.navigate('Display');
-      },
-    });
     list.push(displaySection);
 
     const gamepadSection = buildSection(

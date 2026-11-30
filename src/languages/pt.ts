@@ -104,23 +104,17 @@ export default {
     'Video stream format': 'Formato do vídeo',
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       'Selecione como o vídeo será exibido. Para preencher a tela, escolha Esticar ou Zoom. Se sua tela não tiver proporção 16:9, a imagem poderá ficar distorcida ou cortada.',
-    'In Native mode, only scaling can be set for the rendering engine.':
-      'No modo de renderização nativo, apenas o tamanho da imagem pode ser ajustado.',
     'Aspect ratio': 'Manter proporção (16:9)',
     'Native: Use native gamepad kernal to vibrate':
       'Nativo: usa o sistema do Android para controlar a vibração do controle.',
     "Device: Use Phone/Pad's vibrate":
       'Dispositivo: usa a vibração do celular ou tablet. Use o redirecionamento de vibração para fazer o controle vibrar.',
-    'Webview: Use Chromium kernal to vibrate':
-      'WebView: usa o sistema do Chromium para controlar a vibração.',
     Stretch: 'Esticar',
     Zoom: 'Zoom',
     'Gamepad kernal': 'Sistema de controle',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'Se o controle for compatível com vibração, você poderá escolher se ele vibrará durante o jogo.',
     'Vibration mode': 'Modo de vibração',
-    'By default, the WebView kernel is used for vibration. If the controller does not vibrate, try using the native vibration mode':
-      'Por padrão, o sistema WebView é usado para controlar a vibração. Se o controle não vibrar, tente usar o modo nativo.',
     'Vibration intensity': 'Intensidade da vibração',
     'Config vibration intensity of controller':
       'Ajustar a intensidade da vibração do controle',
@@ -165,10 +159,6 @@ export default {
     'Config opacity of virtual gamepad':
       'Configurar a transparência do controle virtual',
     'Display settings': 'Configurações de imagem',
-    'Set parameters such as screen clarity and saturation':
-      'Ajustar opções como nitidez, brilho, contraste e saturação.',
-    'Display settings is not working in native render engine.':
-      'As configurações de imagem não funcionam no modo de renderização nativo.',
     'Override native Xbox gamepad support':
       'Substituir o suporte padrão do controle Xbox',
     bind_usb_device_description:
@@ -248,7 +238,6 @@ export default {
     Auto: 'Automático',
     bitrate: 'Qualidade da transmissão',
     Language: 'Idioma',
-    Display: 'Tela',
     Gamepad: 'Controle',
     Others: 'Outros',
     RTT: 'Latência',
@@ -382,12 +371,6 @@ export default {
       'Não foi possível estabelecer a conexão remota. Verifique sua conexão com a internet e as configurações do roteador. Se o problema continuar, tente usar o app oficial do Xbox.',
     'Reconnected failed':
       'A rede mudou e não foi possível reconectar. Conecte-se novamente e tente outra vez.',
-    Nano: 'Nano (experimental)',
-    renderEngineTitle: 'Motor de processamento de vídeo',
-    renderEngineDesc:
-      'Escolha o sistema usado para processar e exibir o vídeo do streaming.',
-    renderEngineTips:
-      '\nNative: usa o sistema nativo do Android para reproduzir o vídeo. Geralmente oferece menor consumo de recursos e melhor compatibilidade (recomendado).\n\nNano: usa um sistema próprio e mais simples para reproduzir o vídeo. Pode ser útil se você tiver problemas com o modo Native.\n\nWebView: usa o sistema WebView do Android para reproduzir o vídeo e requer WebView 91 ou posterior.\n\nCada opção funciona melhor em diferentes dispositivos. Escolha a que apresentar melhor desempenho no seu aparelho.',
     'Open Microphone': 'Abrir microfone',
     'Close Microphone': 'Fechar microfone',
     'Device testing': 'Teste do dispositivo',

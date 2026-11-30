@@ -48,7 +48,7 @@ import Spinner from '../components/Spinner';
 
 const log = debugFactory('HomeScreen');
 
-const {UsbRumbleManager, FullScreenManager} = NativeModules;
+const {UsbRumbleManager} = NativeModules;
 
 const MSAL = 'msal';
 
@@ -164,29 +164,9 @@ function HomeScreen({navigation, route}) {
       setIsConnected(state.isConnected);
     });
 
-    // Defer heavy synchronous native calls so they don't block the initial render frame
-    const timer = setTimeout(() => {
-      try {
-        const _settings = getSettings();
-        const webviewVersion = FullScreenManager?.getWebViewVersion?.();
-        const deviceInfos = FullScreenManager?.getDeviceInfos?.();
-        if (webviewVersion && deviceInfos) {
-          const verArr = webviewVersion.split('.');
-          const mainVer = parseInt(verArr[0], 10);
-          if (deviceInfos.androidVer < 12 && mainVer < 91) {
-            _settings.render_engine = 'native';
-            saveSettings(_settings);
-          }
-        }
-      } catch (err) {
-        log.warn('Device info check error:', err);
-      }
-    }, 500);
-
     return () => {
       subscription?.remove();
       unsubscribeNet();
-      clearTimeout(timer);
     };
   }, []);
 
@@ -534,46 +514,11 @@ function HomeScreen({navigation, route}) {
     const usbController = await UsbRumbleManager.getUsbController();
     const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
 
-    const webviewVersion = FullScreenManager.getWebViewVersion();
-    const deviceInfos = FullScreenManager.getDeviceInfos();
-
-    let isLagecy = false;
-    if (webviewVersion) {
-      const verArr = webviewVersion.split('.');
-      const mainVer = verArr[0];
-
-      // webview version is below 91
-      if (deviceInfos.androidVer < 12 && mainVer < 91) {
-        isLagecy = true;
-      }
-    }
-
-    let routeName = 'Stream';
-    if (settings.render_engine === 'native') {
-      routeName = settings.native_portrait_mode
-        ? 'NativePortraitStream'
-        : 'NativeStream';
-    } else if (settings.render_engine === 'nano') {
-      routeName = 'NanoStream';
-    }
-
     const padOnly = pendingPadOnlyRef.current === true;
-    if (padOnly && routeName !== 'NativeStream') {
-      if (settings.render_engine !== 'native') {
-        ToastAndroid.show(
-          t('Pad mode needs the native render engine, switched automatically'),
-          ToastAndroid.LONG,
-        );
-      }
-      routeName = 'NativeStream';
-    }
-
-    // Lagecy user force to native stream
-    if (isLagecy && routeName === 'Stream') {
-      routeName = settings.native_portrait_mode
-        ? 'NativePortraitStream'
-        : 'NativeStream';
-    }
+    const routeName =
+      padOnly || !settings.native_portrait_mode
+        ? 'NativeStream'
+        : 'NativePortraitStream';
 
     navigation.navigate({
       name: routeName,

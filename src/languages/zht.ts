@@ -100,23 +100,17 @@ export default {
     'Video stream format': '畫面比例',
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       '選擇視頻流格式，如果你需要畫面全屏，請選擇拉伸或縮放，如果你的物理顯示器不是16:9，會導致畫面不協調或展示不全',
-    'In Native mode, only scaling can be set for the rendering engine.':
-      '在 Native 模式渲染引擎下，只能設定縮放和16:9。',
     'Aspect ratio': '保持長寬比(16:9)',
     'Native: Use native gamepad kernal to vibrate':
       'Native: 使用安卓原生手柄內核振動',
     "Device: Use Phone/Pad's vibrate":
       'Device: 使用手機或平板機身振動，如需手柄振動，請配合振動重定向使用',
-    'Webview: Use Chromium kernal to vibrate':
-      'Webview: 使用內置Chromium內核振動',
     Stretch: '拉伸',
     Zoom: '縮放',
     'Gamepad kernal': '手柄內核',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       '如果手柄支持振動，可以設置遊戲中是否振動。',
     'Vibration mode': '振動模式',
-    'By default, the WebView kernel is used for vibration. If the controller does not vibrate, try using the native vibration mode':
-      '預設使用WebView內核振動，如出現手柄不振動，可以嘗試使用native振動模式',
     'Vibration intensity': '振動強度',
     'Config vibration intensity of controller': '調節控制器振動強度',
     'Joystick dead zone': '搖桿死區',
@@ -159,10 +153,6 @@ export default {
       '選擇手柄驅動內核，在 Web 內核下你將無法使用虛擬手柄',
     'Config opacity of virtual gamepad': '設置虛擬按鍵透明度',
     'Display settings': '畫面設置',
-    'Set parameters such as screen clarity and saturation':
-      '設置畫面清晰度、飽和度等參數',
-    'Display settings is not working in native render engine.':
-      'Native渲染引擎下无法设置画面',
     'Override native Xbox gamepad support': '覆寫原生 Xbox 手把支援',
     bind_usb_device_description:
       '強制 XStreaming 的 USB 驅動接管所有受支援的 Xbox 手柄',
@@ -236,7 +226,6 @@ export default {
     Auto: '自動',
     bitrate: '碼率',
     Language: '語言',
-    Display: '畫面',
     Gamepad: '手柄',
     Others: '其他',
     RTT: '延遲',
@@ -353,11 +342,6 @@ export default {
     'NAT failed':
       'NAT失敗，如果你正在嘗試遠端串流，請確認已正確設定路由器並完成連接埠轉發。如果仍無法解決遠端串流，請使用官方 Xbox 應用。',
     'Reconnected failed': '網絡發生了變化，重連失敗，請重新連接',
-    Nano: 'Nano (實驗性)',
-    renderEngineTitle: '渲染引擎',
-    renderEngineDesc: '你可以選擇 Native/Nano/Webview 渲染引擎來播放影片串流。',
-    renderEngineTips:
-      '\nNative: 無需依賴系統 Webview，使用原生渲染，具備更低的功耗及更高的相容性(推薦)。\n\nNano: 使用自研 Native 引擎，只提供最基礎的功能，供 Native 使用過程出現異常的使用者使用。\n\nWebview: 使用系統 Webview 播放影片串流，需要 Webview 版本 91 以上。\n\n不同的渲染引擎各有優缺點，請根據裝置實際效果選用。',
     'Open Microphone': '開啟麥克風',
     'Close Microphone': '關閉麥克風',
     'Device testing': '設備測試',
@@ -517,8 +501,6 @@ export default {
     'Estimated wait: < 1 min': '預計等待: < 1 分鐘',
     'No queue': '無需排隊',
     'Pad mode': '手柄模式',
-    'Pad mode needs the native render engine, switched automatically':
-      '純手柄模式需要 native 渲染引擎，已自動切換',
     'Start mode': '啟動模式',
     'Choose how this session starts. It only applies this time.':
       '選擇本次串流的啟動方式，只對這一次生效。',

@@ -100,22 +100,16 @@ export default {
     'Video stream format': '비디오 형식',
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       '화면 비율을 선택하세요. 전체 화면은 늘리기 또는 확장을 선택하세요.',
-    'In Native mode, only scaling can be set for the rendering engine.':
-      '네이티브 모드에서는 스케일링만 설정 가능합니다.',
     'Aspect ratio': '화면 비율',
     'Native: Use native gamepad kernal to vibrate':
       '네이티브: 시스템 커널 진동 사용',
     "Device: Use Phone/Pad's vibrate": '기기: 휴대폰 진동 사용',
-    'Webview: Use Chromium kernal to vibrate':
-      'Webview: 브라우저 커널 진동 사용',
     Stretch: '늘리기',
     Zoom: '확장',
     'Gamepad kernal': '게임패드 커널',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       '게임 중 진동 여부를 설정합니다.',
     'Vibration mode': '진동 모드',
-    'By default, the WebView kernel is used for vibration. If the controller does not vibrate, try using the native vibration mode':
-      '진동이 작동하지 않으면 네이티브 모드를 시도하세요.',
     'Vibration intensity': '진동 세기',
     'Config vibration intensity of controller': '컨트롤러 진동 세기 설정',
     'Joystick dead zone': '조이스틱 데드존',
@@ -157,10 +151,6 @@ export default {
       '웹 커널에서는 가상 패드를 사용할 수 없습니다.',
     'Config opacity of virtual gamepad': '가상 패드 투명도',
     'Display settings': '디스플레이 설정',
-    'Set parameters such as screen clarity and saturation':
-      '화면 선명도 및 채도 설정',
-    'Display settings is not working in native render engine.':
-      '네이티브 엔진에서는 작동하지 않습니다.',
     'Override native Xbox gamepad support': '네이티브 패드 지원 오버라이드',
     bind_usb_device_description: 'USB 컨트롤러를 직접 제어하도록 설정합니다.',
     bind_usb_device_tips: '유선 연결 컨트롤러 전용입니다.',
@@ -228,7 +218,6 @@ export default {
     Auto: '자동',
     bitrate: '비트레이트',
     Language: '언어',
-    Display: '디스플레이',
     Gamepad: '게임패드',
     Others: '기타',
     RTT: 'RTT',
@@ -340,11 +329,6 @@ export default {
     'Streaming is closed': '스트리밍 종료',
     'NAT failed': 'NAT 실패. 라우터 설정을 확인하세요.',
     'Reconnected failed': '재연결 실패',
-    Nano: 'Nano (실험용)',
-    renderEngineTitle: '렌더링 엔진',
-    renderEngineDesc: 'Native/Nano/WebView 렌더링 엔진을 선택하세요.',
-    renderEngineTips:
-      '\nNative: 시스템 WebView에 의존하지 않고 네이티브 렌더링을 사용하며 전력 소모가 더 낮고 호환성이 더 좋습니다(권장).\n\nNano: 자체 개발한 네이티브 엔진을 사용하며, Native 사용 중 문제가 발생한 사용자에게 가장 기본적인 기능만 제공합니다.\n\nWebView: 시스템 WebView를 사용해 동영상 스트림을 재생하며 WebView 91 이상이 필요합니다.\n\n각 렌더링 엔진에는 장단점이 있습니다. 실제 기기 성능에 맞게 선택하세요.',
     'Open Microphone': '마이크 켜기',
     'Close Microphone': '마이크 끄기',
     'Device testing': '기기 테스트',

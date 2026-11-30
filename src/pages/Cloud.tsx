@@ -1695,7 +1695,7 @@ function CloudScreen({navigation, route}: any) {
       const activeToken = effectiveXCloudToken || streamingTokens.xCloudToken;
       if (!activeToken) return;
 
-      if (settings.render_engine === 'web' && FullScreenManager) {
+      if (FullScreenManager) {
         FullScreenManager.immersiveMode();
       }
 
@@ -1705,12 +1705,7 @@ function CloudScreen({navigation, route}: any) {
         activeToken.getDefaultRegion().baseUri
       }/v5/sessions/cloud/play`;
 
-      const streamPage =
-        settings.render_engine === 'web'
-          ? 'Stream'
-          : settings.render_engine === 'native'
-          ? 'NativeStream'
-          : 'NanoStream';
+      const streamPage = 'NativeStream';
 
       const gameTitle =
         titleItem?.ProductTitle ||

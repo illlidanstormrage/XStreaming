@@ -120,23 +120,17 @@ export default {
     'Video stream format': 'Rasio aspek video',
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       'Pilih rasio aspek video. Untuk memenuhi layar penuh, pilih Rentangkan (Stretch) atau Perbesar (Zoom). Jika layar fisik perangkat bukan 16:9, gambar mungkin terlihat sedikit terdistorsi atau terpotong.',
-    'In Native mode, only scaling can be set for the rendering engine.':
-      'Pada mode render Native, hanya opsi penskalaan dan 16:9 yang dapat diatur.',
     'Aspect ratio': 'Pertahankan rasio aspek (16:9)',
     'Native: Use native gamepad kernal to vibrate':
       'Native: Gunakan kernel kontroler bawaan Android untuk getaran',
     "Device: Use Phone/Pad's vibrate":
       'Perangkat: Gunakan getaran ponsel/tablet. Gunakan pengalihan getaran untuk kontroler eksternal.',
-    'Webview: Use Chromium kernal to vibrate':
-      'WebView: Gunakan kernel Chromium untuk getaran',
     Stretch: 'Rentangkan (Stretch)',
     Zoom: 'Perbesar (Zoom)',
     'Gamepad kernal': 'Kernel kontroler',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'Jika kontroler Anda mendukung fitur getar, Anda dapat mengatur apakah getaran aktif saat bermain game',
     'Vibration mode': 'Mode getaran',
-    'By default, the WebView kernel is used for vibration. If the controller does not vibrate, try using the native vibration mode':
-      'Secara default, kernel WebView digunakan untuk getaran. Jika kontroler tidak bergetar, coba ganti ke mode getaran native',
     'Vibration intensity': 'Intensitas getaran',
     'Config vibration intensity of controller':
       'Sesuaikan kekuatan getaran pada kontroler',
@@ -180,10 +174,6 @@ export default {
       'Pilih kernel kontroler. Kontroler virtual tidak dapat digunakan pada kernel Web.',
     'Config opacity of virtual gamepad': 'Atur tingkat transparansi tombol virtual',
     'Display settings': 'Pengaturan tampilan',
-    'Set parameters such as screen clarity and saturation':
-      'Sesuaikan parameter visual seperti kejernihan layar dan saturasi warna',
-    'Display settings is not working in native render engine.':
-      'Pengaturan tampilan visual tidak berlaku pada mesin render Native.',
     'Override native Xbox gamepad support':
       'Gantikan driver kontroler bawaan Android',
     bind_usb_device_description:
@@ -263,7 +253,6 @@ export default {
     Auto: 'Otomatis',
     bitrate: 'bitrate',
     Language: 'Bahasa',
-    Display: 'Tampilan',
     Gamepad: 'Kontroler',
     Others: 'Lainnya',
     RTT: 'RTT',
@@ -408,12 +397,6 @@ export default {
       'Negosiasi koneksi NAT gagal. Jika menggunakan streaming jarak jauh, pastikan router Anda mendukung UPnP atau telah dikonfigurasi port forwarding. Jika tetap bermasalah, gunakan aplikasi resmi Xbox.',
     'Reconnected failed':
       'Jaringan terputus atau beralih dan gagal menyambung kembali. Silakan hubungkan ulang sesi streaming.',
-    Nano: 'Nano (Eksperimental)',
-    renderEngineTitle: 'Mesin render video',
-    renderEngineDesc:
-      'Pilih mesin render Native, Nano, atau WebView untuk memproses tampilan streaming game.',
-    renderEngineTips:
-      '\nNative: Menggunakan decoder native mandiri tanpa bergantung pada WebView sistem, lebih hemat daya dan kompatibilitas optimal (sangat disarankan).\n\nNano: Mesin kustom berbasis Rust dengan konsumsi sumber daya minimal, alternatif terbaik jika mengalami kendala pada mode Native.\n\nWebView: Menggunakan komponen WebView sistem Android untuk menampilkan video (memerlukan WebView versi 91 ke atas).\n\nSetiap mesin render memiliki karakteristik tersendiri. Pilih yang paling lancar di perangkat Anda.',
     'Open Microphone': 'Nyalakan Mikrofon',
     'Close Microphone': 'Matikan Mikrofon',
     'Device testing': 'Pengujian perangkat',

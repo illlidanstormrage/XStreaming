@@ -29,7 +29,6 @@ export type Settings = {
   locale: string;
   locale_follow_system: boolean;
   resolution: number;
-  render_engine: 'web' | 'native' | 'nano';
   xhome_bitrate_mode: string;
   xhome_bitrate: number | string;
   xcloud_bitrate_mode: string;
@@ -76,7 +75,6 @@ export type Settings = {
   gamepad_maping: Record<string, number> | null;
   native_gamepad_maping: Record<string, number> | null;
   polling_rate: number;
-  display_options: DisplayOptions;
   fsr_display_options: DisplayOptions;
   hold_buttons: [];
   ipv6: boolean;
@@ -103,7 +101,6 @@ const defaultSettings: Settings = {
   locale: 'en',
   locale_follow_system: true,
   resolution: 720,
-  render_engine: 'native',
   xhome_bitrate_mode: 'auto',
   xhome_bitrate: 20,
   xcloud_bitrate_mode: 'auto',
@@ -157,12 +154,6 @@ const defaultSettings: Settings = {
   server_url: '',
   server_username: '',
   server_credential: '',
-  display_options: {
-    sharpness: 5,
-    saturation: 100,
-    contrast: 100,
-    brightness: 100,
-  },
   fsr_display_options: {
     sharpness: 2,
     saturation: 5,

@@ -45,7 +45,6 @@ XStreaming是一款开源的Xbox/云游戏串流移动端客户端，借鉴了[G
 - AMD FidelityFX super resolution v1 [FSR 1]
 - 基于lsfg的帧生成，骁龙设备实现30fps -> 60fps, 60fps -> 120fps的体验
 - 支持外接、蓝牙、虚拟手柄，支持手柄振动
-- 支持Webview/Native双渲染模式切换
 - 支持手柄按键映射
 - 支持Android TV
 - 免代理云游戏
@@ -57,7 +56,7 @@ XStreaming是一款开源的Xbox/云游戏串流移动端客户端，借鉴了[G
 
 
 ## 兼容性
-XStreaming v2新增了双渲染内核机制，已兼容webview低于91的设备，如果串流界面出现白屏或无响应的情况，请在`设置 - 渲染引擎 - 选择Native`，即可用安卓原生渲染引擎播放视频流。
+串流统一使用安卓原生渲染引擎，不再依赖系统 WebView 版本。
 
 ## 关于帧生成
 `XStreaming`帧生成基于[LSFG-Android](https://github.com/FrankBarretta/LSFG-Android)，需要使用正版`Lossless.dll`导入后方可使用完整的帧生成功能，本项目不会提供`Lossless.dll`文件，请支持正版LSFG并获取正版`Lossless.dll`。

@@ -51,7 +51,6 @@ The outstanding open-source project [LunarNX](https://github.com/thinkzhou/Lunar
 - Support controller rumble
 - Support Android TV
 - Support rumble on xCloud without any proxy in some regions
-- Dual render engines
 - Archivements system
 - IPv6
 
@@ -63,7 +62,7 @@ The outstanding open-source project [LunarNX](https://github.com/thinkzhou/Lunar
 
 ## Compatibility
 
-XStreaming v2 introduces a dual-rendering engine mechanism, ensuring compatibility with devices running WebView versions below 91. If the streaming interface displays a blank screen or becomes unresponsive, navigate to `Settings > Rendering Engine > Select Native` to switch to the Android native rendering engine for video playback.
+XStreaming plays the stream with the Android native rendering engine, so it does not depend on the system WebView version.
 
 ## Local Development
 

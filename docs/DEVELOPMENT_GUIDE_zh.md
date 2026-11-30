@@ -11,10 +11,10 @@
 | 维度 | 选型 |
 | --- | --- |
 | 框架 | React Native 0.72.14 + React 18.2（**旧架构**，`newArchEnabled=false`） |
-| 语言 | TypeScript（149 个 ts/tsx）+ Java（93 个）+ Rust（`nano-rs`） |
+| 语言 | TypeScript（143 个 ts/tsx）+ Java（87 个） |
 | UI | react-native-paper 5.x（MD3）+ react-navigation 6 + react-native-vector-icons |
 | 状态 | redux 5（手写 reducer，**没有** redux-toolkit）+ MMKV 持久化 |
-| 串流 | react-native-webrtc 124（native 引擎）/ WebView + 预构建前端包（web 引擎）/ Rust `webrtc` crate（nano 引擎） |
+| 串流 | react-native-webrtc 124 + 自研 GL/FSR 渲染 |
 | 构建 | Gradle 8.0.1 + AGP（由 RN gradle 插件锁版本）、Kotlin 1.8.10、CMake、NDK 23.1.7779620 |
 | 系统要求 | minSdk 26 / targetSdk 34 |
 | 协议 | AGPL v3，二次开发/分发必须同样开源 |
@@ -37,7 +37,7 @@ src/
 │   ├── usbGamepadMaping.ts
 │   ├── virtualgp.ts      # 虚拟手柄布局常量
 │   └── svg.ts            # 内联 SVG 字符串
-├── components/           # 复用组件（VirtualGamepad / NanoStreamView / PerfPanel / SessionReportModal …）
+├── components/           # 复用组件（VirtualGamepad / PerfPanel / SessionReportModal …）
 ├── pages/                # 33 个页面，一个文件一屏
 ├── store/                # redux store + 8 个 MMKV 持久化 store
 ├── tokens/               # 各阶段 token 对象（User/Sisu/Device/Xsts/Msal/Streaming）
@@ -57,52 +57,33 @@ android/app/src/main/java/com/xstreaming/   # 自研原生层
 ├── GamepadManager / input/              # 物理手柄读取、按键包封装
 ├── UsbRumbleManager                     # USB / 蓝牙手柄震动
 ├── AudioSettingModule                   # 立体声、低延迟解码开关
-├── NanoStreamView + nano/NanoRustBridge # nano 引擎的 Surface 与 JNI 桥
-├── gl/VideoProcessingGLSurfaceView      # native 引擎的 GL 渲染 + FSR
+├── gl/VideoProcessingGLSurfaceView      # GL 渲染 + FSR
 ├── fsr/                                 # FSR1 shader 管线
 ├── framegen/LsfgRuntime                 # 帧生成（需要正版 Lossless.dll）
 ├── touchcontrols/                       # 虚拟摇杆/按钮的原生 View
 ├── recording/ screenshot/               # 录屏、截图
 └── webrtc/LowLatencyVideoDecoderFactory # 低延迟硬解工厂
 
-nano-rs/src/            # Rust 原生串流内核
-├── backend.rs          # AndroidSessionConfig / NanoSessionHandle（JNI 入口）
-├── session.rs          # 会话状态机（Idle→Preparing→…→Connected）
-├── signaling.rs transport.rs protocol.rs
-├── channels/           # input / chat / control / message
-├── audio_sink.rs video_sink.rs stats.rs
-└── android.rs          # JNI 绑定
-
 third-party/sdl/        # 预编译 libSDL2.so（只有 arm64-v8a / armeabi-v7a）
 patches/                # patch-package 补丁，改了 node_modules 必须在这里落地
-tools/                  # WebView 91 的 apk（老设备兼容测试用）
 titles.json             # xCloud 标题白名单，运行时从 jsDelivr 拉取
 
 android/app/src/main/assets/
-├── stream/             # web 引擎的预构建前端（Vite 产物，index.html + 4 份 js）
 └── fsr/                # FSR shader 资源
 ```
 
-> `assets/stream` 是**编译产物，源码不在本仓库**。web 引擎的播放/输入逻辑要改，只能换包（或去上游 web 客户端仓库改）；本仓库能控制的是通过 `injectedJavaScriptObject` 注入的 `settings` 和 `postMessage` 消息。
-
 ---
 
-## 3. 三个渲染引擎（最重要的心智模型）
+## 3. 串流播放实现（只有 Native）
 
-同一套页面逻辑，三种播放实现，由设置项 `render_engine` 决定，`Home.tsx` / `Cloud.tsx` / `TitleDetail.tsx` 各自路由：
+串流画面只由一套 Native 实现承担，不再有可切换的渲染引擎。`Home.tsx` / `Cloud.tsx` / `TitleDetail.tsx` 根据 `native_portrait_mode` 路由到 `NativeStream`（横屏）或 `NativePortraitStream`（竖屏）；Pad 模式（只用手柄）固定走 `NativeStream`。
 
-| 引擎 | 值 | 路由 | 播放实现 | 适用 |
-| --- | --- | --- | --- | --- |
-| WebView | `web` | `Stream` | `react-native-webview` 加载 `assets/stream/index.html`（Vite 预构建的 web 客户端），设置经 `injectedJavaScriptObject` 注入、按键经 `postMessage` 下发 | WebView ≥ 91，兼容性最好，可调 Display 参数 |
-| Native | `native` | `NativeStream` / `NativePortraitStream` | `src/webrtc`（react-native-webrtc）+ `RTCFsrVideoView`（GL + FSR） | 低延迟、支持 FSR / 帧生成 |
-| Nano | `nano` | `NanoStream` | `nano-rs`（Rust webrtc）+ `NanoStreamView`（原生 Surface） | 新引擎，最低开销 |
+播放链路：`src/webrtc`（react-native-webrtc）收流 → `LowLatencyVideoDecoderFactory` 低延迟硬解 → `RTCFsrVideoView` / `VideoProcessingGLSurfaceView`（GL + FSR1）上屏。
 
 要点：
 
-- **`src/webrtc` 只服务 native 引擎**：4 条数据通道、手柄驱动、包格式都在这里；web 引擎的同类逻辑在预构建包里，JS 侧只负责消息桥（`Stream.tsx` 的 `handleWebviewMessage` / `postWebviewMessage`）。
-- **改公共行为要三处对齐**：手柄映射、统计上报、震动这类跨引擎逻辑，`Stream.tsx`（消息桥）、`NativeStream.tsx`（JS 通道）、`NanoStream.tsx`（Rust 通道）都要过一遍（三者各 1.3k～3.7k 行）。
-- 老设备兜底：`Home.tsx` 会检测 WebView < 91 且 Android < 12 时强制走 native。
-- `web` 引擎下 "显示"（Display）设置页才有意义，native/nano 下点进去会提示不支持。
+- **`src/webrtc` 是唯一的串流实现**：4 条数据通道、手柄驱动、按键包格式都在这里，`NativeStream.tsx` 负责 UI 与 JS 侧通道。
+- FSR、帧生成、录屏、截图、竖屏、Pad 模式都挂在这条链路上，改动时只需关注 `NativeStream.tsx` 与 `src/webrtc`。
 - x86_64（模拟器）没有 `libSDL2.so`，SDL 手柄库加载失败会回退到 Android 输入桥，不影响启动。
 
 ### 串流链路（按调用顺序）
@@ -119,7 +100,7 @@ Home.tsx / Cloud.tsx / TitleDetail.tsx
        → waitState()                // 轮询会话状态
        → 取 configuration / 交换 SDP offer & answer / 交换 ICE candidate
        → 建立 4 条 DataChannel: input, chat, control, message
-       → 播放：web / native / nano 三选一
+       → 播放：NativeStream / NativePortraitStream
        → webrtc/Packet 打包按键 → InputChannel.send()
 ```
 
@@ -195,21 +176,13 @@ public class FooPackage implements ReactPackage {
 packages.add(new FooPackage());
 ```
 
-自定义 View 走 `ViewManager` + `requireNativeComponent`（参考 `NanoStreamView.tsx` + `NanoStreamViewManager`）。
+自定义 View 走 `ViewManager` + `requireNativeComponent`（参考 `RTCFsrView.tsx` + `RTCFsrVideoViewPackage`）。
 
 ### 5.2 已有原生能力（避免重复造）
 
 Module：`XalManager`、`FullScreenManager`、`GamepadManager`、`UsbRumbleManager`、`BatteryModule`、`GamepadSensorModule`、`AudioSettingModule`、`UpdateManager`、`NativeInputDialog`、`ConfigTransferModule`、`FrameGenAssetModule`、`ShortcutManager`、`GameRecorder`、`Screenshot`、`SensorPackage`。
-ViewManager：`AnalogStick`、`ButtonView`、`RTCFsrVideoView`、`NanoStream`（Surface）。
+ViewManager：`AnalogStick`、`ButtonView`、`RTCFsrVideoView`。
 Service：`UsbDriverService`（USB 手柄权限）。
-
-### 5.3 Rust（nano-rs）
-
-- crate 名 `nano-rs`/`nano_rs`，`crate-type = ["rlib", "cdylib"]`，产物 `libnano_rs.so`。
-- 构建由 Gradle 任务 `syncNanoRustJniLibs` 驱动（挂在 `preBuild` 上）：按 `reactNativeArchitectures` 逐 ABI 调 `cargo build --target <triple> --release`，把 `.so` 拷进 `app/build/generated/nanoJniLibs/<abi>/`。输入文件没变时 Gradle 会跳过，第一次编译 webrtc 依赖约 3～6 分钟，之后增量。
-- ABI ↔ triple：`armeabi-v7a → armv7-linux-androideabi`、`arm64-v8a → aarch64-linux-android`、`x86_64 → x86_64-linux-android`。
-- JNI 入口 `backend.rs`（`AndroidSessionConfig` / `NanoSessionHandle::start/send_gamepad_frame/stop`），Java 侧 `nano/NanoRustBridge.java`。库加载失败被 try/catch 兜住（`NATIVE_AVAILABLE=false`），所以 nano 不可用时 App 仍能启动，只是不能走 nano 引擎 —— 排查时**不要只看"没崩"就以为加载成功**。
-- 依赖 `webrtc 0.17.2` / `tokio` / `reqwest(rustls)`，改 Cargo 依赖后注意 vendored 编译会明显变慢。
 
 ---
 
@@ -247,7 +220,7 @@ yarn android    # 终端 B：编译 devDebug + 安装 + 启动
 | 目的 | 手段 |
 | --- | --- |
 | 看业务日志 | `adb logcat -s ReactNativeJS`，日志带 namespace |
-| 看原生/解码日志 | `adb logcat` 后过滤 `nano_rs` / `lsfg` / `SDL2` / `webrtc` 关键字 |
+| 看原生/解码日志 | `adb logcat` 后过滤 `lsfg` / `SDL2` / `webrtc` 关键字 |
 | 调试页 | 设置 → 进入调试（token 打印、震动、音频轨、WebView 调试） |
 | 性能面板 | 设置里开 `show_performance`，串流页显示帧率/码率/丢包 |
 | 会话报告 | `SessionReportModal`（`show_session_report`） |
@@ -263,7 +236,7 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 
 - 不要提交 `android/local.properties`、keystore、`*.log`。
 - `gradle.properties` 里带着 release 签名口令（历史遗留），改动时不要把真实密钥提交上来。
-- `nano-rs/target/`、`android/app/build/`、`android/app/.cxx/`、`.gradle/` 都是构建产物。
+- `android/app/build/`、`android/app/.cxx/`、`.gradle/` 都是构建产物。
 
 ---
 
@@ -274,8 +247,7 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 | 首页主机列表 | `pages/Home.tsx`、`components/ConsoleItem.tsx`、`store/consolesStore.ts` |
 | 云游戏库（最大文件，4.5k 行） | `pages/Cloud.tsx`、`xCloud/index.ts`、`xCloud/ownedLibrary.ts` |
 | 登录流程 | `pages/Login.tsx`、`Authentication.ts`、`MsalAuthentication.ts`、`xal/*`、`tokens/*` |
-| 串流画面（三选一） | `pages/Stream.tsx` / `pages/NativeStream.tsx` / `pages/NanoStream.tsx` |
-| web 引擎前端（预构建包） | `android/app/src/main/assets/stream/`（无源码，只能整体替换） |
+| 串流画面 | `pages/NativeStream.tsx` / `pages/NativePortraitStream.tsx`、`components/RTCFsrView.tsx` |
 | 画面处理（FSR） | `gl/VideoProcessingGLSurfaceView.java`、`fsr/*`、`components/RTCFsrView.tsx` |
 | 帧生成（LSFG） | `framegen/LsfgRuntime.java`、`cpp/lsfg_vendor/*`、`FrameGenAssetModule`、设置项 `smart_frame_generation` |
 | 物理手柄/震动 | `GamepadManager.java`、`UsbRumbleManager`、`input/*`、`common/usbGamepadMaping.ts` |
@@ -293,12 +265,11 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 
 1. **红屏 "Unable to load script"** —— Metro 没跑或 `adb reverse` 丢了。先 `yarn start`，再 `adb reverse tcp:8081 tcp:8081`。
 2. **改了 `node_modules` 但在别人机器上不生效** —— 忘了 `patch-package`。
-3. **改完 Rust 行为没变化** —— `syncNanoRustJniLibs` 的 `inputs` 只匹配 `Cargo.toml/Cargo.lock/build.rs/src/**/*.rs`，改了别的文件（比如新增子目录外的文件）要 `./gradlew --rerun-tasks :app:syncNanoRustJniLibs`，或直接删 `nano-rs/target`。
-4. **模拟器能跑、真机白屏（或反过来）** —— ABI 不匹配。`reactNativeArchitectures` 默认只有 `armeabi-v7a,arm64-v8a`，模拟器要显式加 `x86_64`。
-5. **设置项改了没生效** —— 检查是不是漏了 `defaultSettings`，或者当前渲染引擎下该设置本来就不生效（Display 系列只在 `web`）。
-6. **音量/震动/立体声不对** —— `saveSettings` 里同步给原生的那几个调用被绕过了（直接改 MMKV 就会这样）。
-7. **`git pull` 后所有文件显示被修改** —— 换行符被 `core.autocrlf=true` 改写，改回 `false` 再 `git checkout -- .`。
-8. **帧生成没有效果** —— 需要正版 `Lossless.dll`（项目不提供），并且必须走 native 引擎 + 设备支持 Vulkan。
+3. **模拟器能跑、真机白屏（或反过来）** —— ABI 不匹配。`reactNativeArchitectures` 默认只有 `armeabi-v7a,arm64-v8a`，模拟器要显式加 `x86_64`。
+4. **设置项改了没生效** —— 检查是不是漏了 `defaultSettings`。
+5. **音量/震动/立体声不对** —— `saveSettings` 里同步给原生的那几个调用被绕过了（直接改 MMKV 就会这样）。
+6. **`git pull` 后所有文件显示被修改** —— 换行符被 `core.autocrlf=true` 改写，改回 `false` 再 `git checkout -- .`。
+7. **帧生成没有效果** —— 需要正版 `Lossless.dll`（项目不提供），并且设备需支持 Vulkan。
 
 ---
 
@@ -307,5 +278,5 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 1. 先跑通 `yarn start` + `yarn android`，能进登录页。
 2. 从**设置页**入手（纯 JS、有类型、有现成模板）：加一个开关，体会 i18n + store + 页面三层怎么串。
 3. 再动**一个页面**（如 `History.tsx` / `Search.tsx` 这类小页），熟悉 `withPageBackground` 与导航参数。
-4. 然后才碰**串流三兄弟**：先把 `src/webrtc` 的通道与 `webrtc/Packet` 读懂，再看三个 `*Stream.tsx` 的差异。
-5. 原生/Rust 改动前，先用 `adb logcat` 确认现有链路在跑（`nano_rs native library loaded` / `SDL2 library loaded`），避免把"本来就没启用"误判成"我改坏了"。
+4. 然后才碰**串流链路**：先把 `src/webrtc` 的通道与 `webrtc/Packet` 读懂，再看 `NativeStream.tsx` 与 `NativePortraitStream.tsx`。
+5. 原生改动前，先用 `adb logcat` 确认现有链路在跑（`SDL2 library loaded` / `webrtc` 关键字），避免把"本来就没启用"误判成"我改坏了"。

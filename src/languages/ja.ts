@@ -101,22 +101,16 @@ export default {
     'Video stream format': 'ビデオ形式',
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       '画面比率を選択。全画面は「引き伸ばし」か「ズーム」を選択।',
-    'In Native mode, only scaling can be set for the rendering engine.':
-      'ネイティブモードではスケールリングのみ設定可能です।',
     'Aspect ratio': 'アスペクト比',
     'Native: Use native gamepad kernal to vibrate':
       'ネイティブ: システムの振動を使用',
     "Device: Use Phone/Pad's vibrate": 'デバイス: スマホの振動を使用',
-    'Webview: Use Chromium kernal to vibrate':
-      'Webview: ブラウザエンジンの振動を使用',
     Stretch: '引き伸ばし',
     Zoom: 'ズーム',
     'Gamepad kernal': 'ゲームパッドカーネル',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'ゲーム中の振動設定।',
     'Vibration mode': '振動モード',
-    'By default, the WebView kernel is used for vibration. If the controller does not vibrate, try using the native vibration mode':
-      '振動しない場合はネイティブモードを試してください।',
     'Vibration intensity': '振動の強さ',
     'Config vibration intensity of controller': '振動の強さを設定',
     'Joystick dead zone': 'デッドゾーン',
@@ -159,10 +153,6 @@ export default {
       'ウェブカーネルでは仮想パッドは使えません।',
     'Config opacity of virtual gamepad': '仮想パッドの不透明度',
     'Display settings': 'ディスプレイ設定',
-    'Set parameters such as screen clarity and saturation':
-      '鮮明度や彩度を設定।',
-    'Display settings is not working in native render engine.':
-      'ネイティブエンジンでは機能しません।',
     'Override native Xbox gamepad support': 'ネイティブパッドサポートを上書き',
     bind_usb_device_description: 'USBコントローラーを直接制御します।',
     bind_usb_device_tips: '有線接続専用です।',
@@ -230,7 +220,6 @@ export default {
     Auto: '自動',
     bitrate: 'ビットレート',
     Language: '言語',
-    Display: 'ディスプレイ',
     Gamepad: 'ゲームパッド',
     Others: 'その他',
     RTT: 'RTT',
@@ -342,12 +331,6 @@ export default {
     'Streaming is closed': '終了しました',
     'NAT failed': 'NAT失敗।ルーター設定を確認।',
     'Reconnected failed': '再接続失敗',
-    Nano: 'Nano (実験的)',
-    renderEngineTitle: 'エンジン',
-    renderEngineDesc:
-      'Native/Nano/WebView のレンダリングエンジンを選んで動画ストリームを再生します。',
-    renderEngineTips:
-      '\nNative: システム WebView に依存せず、ネイティブ描画を使用します。消費電力が低く、互換性も高いです (推奨)。\n\nNano: 自社開発の Native エンジンを使用し、Native 使用時に問題があるユーザー向けに最低限の機能のみを提供します。\n\nWebView: システム WebView を使って動画ストリームを再生します。WebView 91 以上が必要です。\n\n各レンダリングエンジンには長所と短所があります。実際の端末性能に応じて選択してください。',
     'Open Microphone': 'マイクオン',
     'Close Microphone': 'マイクオフ',
     'Device testing': 'テスト',

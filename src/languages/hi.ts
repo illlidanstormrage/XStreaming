@@ -102,22 +102,16 @@ export default {
     'Video stream format': 'वीडियो प्रारूप',
     'Select video stream format, if you want video fullscreen, please select Stretch or Zoom':
       'वीडियो का आकार चुनें। फुलस्क्रीन के लिए स्ट्रेच या ज़ूम चुनें।',
-    'In Native mode, only scaling can be set for the rendering engine.':
-      'नेटिव मोड में केवल स्केलिंग सेट की जा सकती है।',
     'Aspect ratio': 'पहलू अनुपात',
     'Native: Use native gamepad kernal to vibrate':
       'नेटिव: कंट्रोलर कंपन के लिए सिस्टम का उपयोग करें',
     "Device: Use Phone/Pad's vibrate": 'डिवाइस: फोन के कंपन का उपयोग करें',
-    'Webview: Use Chromium kernal to vibrate':
-      'Webview: ब्राउज़र इंजन का उपयोग करें',
     Stretch: 'स्ट्रेच',
     Zoom: 'ज़ूम',
     'Gamepad kernal': 'गेमपै드 कर्नेल',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'गेम के दौरान कंट्रोलर कंपन को नियंत्रित करें।',
     'Vibration mode': 'कंपन मोड',
-    'By default, the WebView kernel is used for vibration. If the controller does not vibrate, try using the native vibration mode':
-      'यदि कंपन काम नहीं कर रहा है, तो नेटिव मोड आज़माएं।',
     'Vibration intensity': 'कंपन की तीव्रता',
     'Config vibration intensity of controller':
       'कंट्रोलर कंपन की तीव्रता सेट करें',
@@ -160,10 +154,6 @@ export default {
       'वेब कर्नेल में वर्चुअल पैड काम नहीं करेगा।',
     'Config opacity of virtual gamepad': 'वर्चुअल पैड की पारदर्शिता',
     'Display settings': 'डिस्प्ले सेटिंग्स',
-    'Set parameters such as screen clarity and saturation':
-      'स्क्रीन की स्पष्टता और रंग सेट करें।',
-    'Display settings is not working in native render engine.':
-      'नेटिव इंजन में डिस्प्ले सेटिंग्स काम नहीं करतीं।',
     'Override native Xbox gamepad support':
       'सिस्टम कंट्रोलर सपोर्ट को ओवरराइड करें',
     bind_usb_device_description:
@@ -236,7 +226,6 @@ export default {
     Auto: 'ऑटो',
     bitrate: 'बिटरेट',
     Language: 'भाषा',
-    Display: 'डिस्प्ले',
     Gamepad: 'गेमपैड',
     Others: 'अन्य',
     RTT: 'RTT',
@@ -349,12 +338,6 @@ export default {
     'Streaming is closed': 'स्ट्रीमिंग बंद है',
     'NAT failed': 'NAT विफल। राउटर सेटिंग्स की जाँच करें।',
     'Reconnected failed': 'पुन: कनेक्शन विफल रहा।',
-    Nano: 'Nano (प्रयोगात्मक)',
-    renderEngineTitle: 'रेंडरिंग इंजन',
-    renderEngineDesc:
-      'वीडियो स्ट्रीम चलाने के लिए Native/Nano/WebView रेंडरिंग इंजन चुनें।',
-    renderEngineTips:
-      '\nNative: सिस्टम WebView पर निर्भर नहीं करता, स्थानीय रेंडरिंग का उपयोग करता है, जिससे बिजली की खपत कम होती है और संगतता बेहतर होती है (अनुशंसित)।\n\nNano: स्व-विकसित Native इंजन का उपयोग करता है और केवल सबसे बुनियादी सुविधाएं प्रदान करता है, उन उपयोगकर्ताओं के लिए जो Native का उपयोग करते समय समस्या का सामना करते हैं।\n\nWebView: वीडियो स्ट्रीम चलाने के लिए सिस्टम WebView का उपयोग करता है और WebView 91 या उससे नया संस्करण आवश्यक है।\n\nप्रत्येक रेंडरिंग इंजन के अपने लाभ और सीमाएँ हैं। अपने डिवाइस के वास्तविक प्रदर्शन के आधार पर चुनें.',
     'Open Microphone': 'माइक्रोफोन खोलें',
     'Close Microphone': 'माइक्रोफोन बंद करें',
     'Device testing': 'डिवाइस परीक्षण',
