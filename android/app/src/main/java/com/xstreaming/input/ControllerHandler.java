@@ -186,13 +186,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
     }
 
-    public void handleSendCommand(byte[] data) {
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
-            deviceContext.device.sendCommand(data);
-        }
-    }
-
     public void stop() {
         if (stopped) {
             return;

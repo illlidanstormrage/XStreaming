@@ -323,15 +323,6 @@ export default {
     Device: 'डिवाइस',
     show_menu_title: 'त्वरित मेनू',
     show_menu_desc: 'हमेशा त्वरित मेनू दिखाएं।',
-    DualSense_adaptive_trigger_left: 'DualSense बायां ट्रिगर',
-    DualSense_adaptive_trigger_left_desc:
-      'बाएं ट्रिगर के लिए रेजिस्टेंस सेट करें।',
-    DualSense_adaptive_trigger_right: 'DualSense दायां ट्रिगर',
-    DualSense_adaptive_trigger_right_desc:
-      'दाएं ट्रिगर के लिए रेजिस्टेंस सेट करें।',
-    Resistance: 'रेजिस्टेंस',
-    Trigger: 'ट्रिगर',
-    'Automatic Trigger': 'ऑटो ट्रिगर',
     Send: 'भेजें',
     Sended: 'भेजा गया',
     Text: 'टेक्स्ट',

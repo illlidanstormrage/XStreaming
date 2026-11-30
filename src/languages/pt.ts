@@ -172,9 +172,9 @@ export default {
     'Override native Xbox gamepad support':
       'Substituir o suporte padrão do controle Xbox',
     bind_usb_device_description:
-      'Forçar o XStreaming a assumir o controle dos controles Xbox/DualSense compatíveis conectados por USB.',
+      'Forçar o XStreaming a assumir o controle dos controles Xbox compatíveis conectados por USB.',
     bind_usb_device_tips:
-      'Esta configuração funciona apenas com controles conectados por cabo (OTG) compatíveis com XInput ou DualSense.',
+      'Esta configuração funciona apenas com controles conectados por cabo (OTG) compatíveis com XInput.',
     'Power on when streaming': 'Ligar ao iniciar o streaming',
     power_on_description:
       'Escolha se deseja ligar o console quando o streaming começar. Por padrão, o console pode iniciar o streaming enquanto estiver em suspensão. Ativar esta opção pode também ligar a tela conectada ao console.',
@@ -344,17 +344,6 @@ export default {
     show_menu_title: 'Mostrar menu rápido',
     show_menu_desc:
       'Sempre mostrar o menu rápido no canto inferior direito da tela de streaming.',
-    DualSense_adaptive_trigger_left:
-      'Configurar gatilho esquerdo do DualSense',
-    DualSense_adaptive_trigger_left_desc:
-      'Escolha como o gatilho esquerdo do DualSense funcionará: resistência, gatilho ou rifle automático. Para ativar, habilite a substituição do driver Android nas Configurações e conecte o DualSense por cabo.',
-    DualSense_adaptive_trigger_right:
-      'Configurar gatilho direito do DualSense',
-    DualSense_adaptive_trigger_right_desc:
-      'Escolha como o gatilho direito do DualSense funcionará: resistência, gatilho ou rifle automático. Para ativar, habilite a substituição do driver Android nas Configurações e conecte o DualSense por cabo.',
-    Resistance: 'Resistência',
-    Trigger: 'Gatilho',
-    'Automatic Trigger': 'Rifle automático',
     Send: 'Enviar',
     Sended: 'Enviado',
     Text: 'Texto',

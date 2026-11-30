@@ -35,7 +35,6 @@ import {
 const {FullScreenManager, GamepadManager, NativeInputDialog, UsbRumbleManager} =
   NativeModules;
 const CONNECT_TIMEOUT_MS = 45 * 1000;
-const DUALSENSE = 'DualSenseController';
 const MSAL = 'msal';
 
 const GAMEPAD_DIGITAL_KEYS = [
@@ -969,63 +968,38 @@ function NanoStreamScreen({navigation, route}: any) {
 
       const isUsbMode = !!route.params?.isUsbMode;
       if (isUsbMode) {
-        if (route.params?.usbController === DUALSENSE) {
-          let weakMagnitude = Number(rumbleData.weakMagnitude || 0) * 255;
-          let strongMagnitude = Number(rumbleData.strongMagnitude || 0) * 255;
-          if (weakMagnitude > 255) {
-            weakMagnitude = 255;
-          }
-          if (strongMagnitude > 255) {
-            strongMagnitude = 255;
-          }
-          UsbRumbleManager.setDsController(
-            16,
-            124,
-            16,
-            0,
-            0,
-            0,
-            strongMagnitude,
-            weakMagnitude,
-            settings.left_trigger_type || 0,
-            settings.left_trigger_effects || [],
-            settings.right_trigger_type || 0,
-            settings.right_trigger_effects || [],
-          );
-        } else {
-          let weakMagnitude = Number(rumbleData.weakMagnitude || 0) * 32767;
-          let strongMagnitude = Number(rumbleData.strongMagnitude || 0) * 32767;
-          let leftTrigger = Number(rumbleData.leftTrigger || 0) * 32767;
-          let rightTrigger = Number(rumbleData.rightTrigger || 0) * 32767;
-          if (weakMagnitude > 32767) {
-            weakMagnitude = 32767;
-          }
-          if (strongMagnitude > 32767) {
-            strongMagnitude = 32767;
-          }
-          if (leftTrigger > 32767) {
-            leftTrigger = 32767;
-          }
-          if (rightTrigger > 32767) {
-            rightTrigger = 32767;
-          }
-          if (weakMagnitude > 0 || strongMagnitude > 0) {
-            if (leftTrigger > 0 || rightTrigger > 0) {
-              UsbRumbleManager.rumbleTriggers(leftTrigger, rightTrigger);
-            } else {
-              UsbRumbleManager.rumbleTriggers(0, 0);
-            }
+        let weakMagnitude = Number(rumbleData.weakMagnitude || 0) * 32767;
+        let strongMagnitude = Number(rumbleData.strongMagnitude || 0) * 32767;
+        let leftTrigger = Number(rumbleData.leftTrigger || 0) * 32767;
+        let rightTrigger = Number(rumbleData.rightTrigger || 0) * 32767;
+        if (weakMagnitude > 32767) {
+          weakMagnitude = 32767;
+        }
+        if (strongMagnitude > 32767) {
+          strongMagnitude = 32767;
+        }
+        if (leftTrigger > 32767) {
+          leftTrigger = 32767;
+        }
+        if (rightTrigger > 32767) {
+          rightTrigger = 32767;
+        }
+        if (weakMagnitude > 0 || strongMagnitude > 0) {
+          if (leftTrigger > 0 || rightTrigger > 0) {
+            UsbRumbleManager.rumbleTriggers(leftTrigger, rightTrigger);
           } else {
             UsbRumbleManager.rumbleTriggers(0, 0);
           }
-          UsbRumbleManager.rumble(weakMagnitude, strongMagnitude);
+        } else {
+          UsbRumbleManager.rumbleTriggers(0, 0);
+        }
+        UsbRumbleManager.rumble(weakMagnitude, strongMagnitude);
 
-          if (Number(rumbleData.duration || 0) < 20) {
-            setTimeout(() => {
-              UsbRumbleManager.rumble(0, 0);
-              UsbRumbleManager.rumbleTriggers(0, 0);
-            }, 300);
-          }
+        if (Number(rumbleData.duration || 0) < 20) {
+          setTimeout(() => {
+            UsbRumbleManager.rumble(0, 0);
+            UsbRumbleManager.rumbleTriggers(0, 0);
+          }, 300);
         }
       } else {
         let weakMagnitude = Number(rumbleData.weakMagnitude || 0) * 100;
@@ -1071,16 +1045,7 @@ function NanoStreamScreen({navigation, route}: any) {
         );
       }
     },
-    [
-      route.params?.isUsbMode,
-      route.params?.usbController,
-      settings.left_trigger_effects,
-      settings.left_trigger_type,
-      settings.right_trigger_effects,
-      settings.right_trigger_type,
-      settings.rumble_intensity,
-      settings.vibration,
-    ],
+    [route.params?.isUsbMode, settings.rumble_intensity, settings.vibration],
   );
 
   React.useEffect(() => {

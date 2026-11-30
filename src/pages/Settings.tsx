@@ -294,37 +294,6 @@ function SettingsScreen({navigation}) {
     list.push(buildSection('audio', `🔊 ${t('AudioSettings')}`, audio));
     list.push(buildSection('xhome', t('XchomeSettings'), xhome));
 
-    list.push({
-      key: 'dualsense',
-      title: t('DualSense'),
-      items: [
-        {
-          key: 'ds5_left',
-          title: t('DualSense_adaptive_trigger_left'),
-          description: t('DualSense_adaptive_trigger_left_desc'),
-          onPress: () =>
-            navigation.navigate({
-              name: 'Ds5',
-              params: {
-                type: 'left',
-              },
-            }),
-        },
-        {
-          key: 'ds5_right',
-          title: t('DualSense_adaptive_trigger_right'),
-          description: t('DualSense_adaptive_trigger_right_desc'),
-          onPress: () =>
-            navigation.navigate({
-              name: 'Ds5',
-              params: {
-                type: 'right',
-              },
-            }),
-        },
-      ],
-    });
-
     const serverSection = buildSection(
       'server',
       `🌐 ${t('TurnServerSettings')}`,

@@ -185,9 +185,9 @@ export default {
     'Override native Xbox gamepad support':
       'Override native Xbox gamepad support',
     bind_usb_device_description:
-      'Force the XStreaming USB driver to take over all supported Xbox/DualSense controllers.',
+      'Force the XStreaming USB driver to take over all supported Xbox controllers.',
     bind_usb_device_tips:
-      'This setting only works for wired (OTG) controllers that support XInput or DualSense.',
+      'This setting only works for wired (OTG) controllers that support XInput.',
     'Power on when streaming': 'Power on when streaming',
     power_on_description:
       'Choose whether to power on the console when streaming starts. By default, the console may stream from sleep without turning on the power light. Enabling this may wake the display.',
@@ -356,15 +356,6 @@ export default {
     show_menu_title: 'Show quick menu',
     show_menu_desc:
       'Always show the quick menu at the bottom right of the streaming page.',
-    DualSense_adaptive_trigger_left: 'Set DualSense left trigger',
-    DualSense_adaptive_trigger_left_desc:
-      'Set the DualSense left trigger to resistance/trigger/automatic rifle trigger. To enable this, turn on Android override driver in Settings and connect the DualSense controller by cable.',
-    DualSense_adaptive_trigger_right: 'Set DualSense right trigger',
-    DualSense_adaptive_trigger_right_desc:
-      'Set the DualSense right trigger to resistance/trigger/automatic rifle trigger. To enable this, turn on Android override driver in Settings and connect the DualSense controller by cable.',
-    Resistance: 'Resistance',
-    Trigger: 'Trigger',
-    'Automatic Trigger': 'Automatic rifle',
     Send: 'Send',
     Sended: 'Sent',
     Text: 'Text',

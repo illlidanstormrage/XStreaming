@@ -187,9 +187,9 @@ export default {
     'Override native Xbox gamepad support':
       'Gantikan driver kontroler bawaan Android',
     bind_usb_device_description:
-      'Paksa driver USB bawaan XStreaming untuk mengontrol langsung perangkat Xbox/DualSense yang didukung.',
+      'Paksa driver USB bawaan XStreaming untuk mengontrol langsung perangkat Xbox yang didukung.',
     bind_usb_device_tips:
-      'Pengaturan ini hanya berlaku untuk kontroler berkabel (OTG) yang mendukung standar XInput atau DualSense.',
+      'Pengaturan ini hanya berlaku untuk kontroler berkabel (OTG) yang mendukung standar XInput.',
     'Power on when streaming': 'Nyalakan konsol saat streaming dimulai',
     power_on_description:
       'Pilih apakah konsol otomatis dinyalakan penuh saat streaming dimulai. Secara default, konsol dapat streaming dari mode tidur tanpa menyalakan lampu daya utama. Mengaktifkan opsi ini dapat membangunkan layar TV/monitor yang terhubung.',
@@ -358,15 +358,6 @@ export default {
     show_menu_title: 'Tampilkan menu cepat',
     show_menu_desc:
       'Selalu tampilkan tombol menu cepat mengambang di pojok kanan bawah layar saat streaming.',
-    DualSense_adaptive_trigger_left: 'Pemicu adaptif kiri DualSense',
-    DualSense_adaptive_trigger_left_desc:
-      'Atur pemicu kiri DualSense ke mode hambatan, klik pemicu, atau senapan otomatis. Untuk mengaktifkan, hidupkan opsi driver pengganti Android di Pengaturan dan sambungkan DualSense dengan kabel USB.',
-    DualSense_adaptive_trigger_right: 'Pemicu adaptif kanan DualSense',
-    DualSense_adaptive_trigger_right_desc:
-      'Atur pemicu kanan DualSense ke mode hambatan, klik pemicu, atau senapan otomatis. Untuk mengaktifkan, hidupkan opsi driver pengganti Android di Pengaturan dan sambungkan DualSense dengan kabel USB.',
-    Resistance: 'Hambatan (Resistance)',
-    Trigger: 'Klik Pemicu (Trigger)',
-    'Automatic Trigger': 'Senapan Otomatis (Burst/Auto)',
     Send: 'Kirim',
     Sended: 'Terkirim',
     Text: 'Teks',

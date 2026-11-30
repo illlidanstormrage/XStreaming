@@ -165,9 +165,9 @@ export default {
       'Native渲染引擎下无法设置画面',
     'Override native Xbox gamepad support': '覆寫原生 Xbox 手把支援',
     bind_usb_device_description:
-      '強制 XStreaming 的 USB 驅動接管所有受支援的 Xbox/DualSense 手柄',
+      '強制 XStreaming 的 USB 驅動接管所有受支援的 Xbox 手柄',
     bind_usb_device_tips:
-      '該設置只有支持Xinput或DualSense協議的手柄有線連接（OTG）才生效。',
+      '該設置只有支持Xinput協議的手柄有線連接（OTG）才生效。',
     'Power on when streaming': '开机串流',
     power_on_description:
       '选择主機串流时是否開啟，預設主機開啟睡眠模式后串流时电源灯不会亮，開啟此选项后主機电源灯会亮起，并可能唤醒顯示器',
@@ -325,15 +325,6 @@ export default {
     Device: '裝置',
     show_menu_title: '顯示快捷菜單',
     show_menu_desc: '串流介面右下角始終顯示快捷菜單。',
-    DualSense_adaptive_trigger_left: '設定DualSense左扳機',
-    DualSense_adaptive_trigger_left_desc:
-      '可以將DualSense左扳機設定為阻尼/扳機/自動步槍扳機(開啟此功能需打開安卓覆蓋驅動(設定-覆蓋安卓手柄支持-開啟)，並將DualSense控制器有線連接)',
-    DualSense_adaptive_trigger_right: '設定DualSense右扳機',
-    DualSense_adaptive_trigger_right_desc:
-      '可以將DualSense右扳機設定為阻尼/扳機/自動步槍扳機(開啟此功能需打開安卓覆蓋驅動(設定-覆蓋安卓手柄支持-開啟)，並將DualSense控制器有線連接)',
-    Resistance: '阻尼',
-    Trigger: '扳機',
-    'Automatic Trigger': '自動步槍扳機',
     Send: '發送',
     Sended: '已發送',
     Text: '文字',

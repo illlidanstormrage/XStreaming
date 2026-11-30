@@ -75,8 +75,6 @@ public abstract class AbstractController {
 
     public abstract void rumbleTriggers(short leftTrigger, short rightTrigger);
 
-    public abstract void sendCommand(byte[] data);
-
     protected void notifyDeviceRemoved() {
         listener.deviceRemoved(this);
     }

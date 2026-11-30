@@ -76,10 +76,6 @@ export type Settings = {
   gamepad_maping: Record<string, number> | null;
   native_gamepad_maping: Record<string, number> | null;
   polling_rate: number;
-  left_trigger_type: number;
-  left_trigger_effects: [];
-  right_trigger_type: number;
-  right_trigger_effects: [];
   display_options: DisplayOptions;
   fsr_display_options: DisplayOptions;
   hold_buttons: [];
@@ -154,10 +150,6 @@ const defaultSettings: Settings = {
   gamepad_maping: null,
   native_gamepad_maping: null,
   polling_rate: 62.5,
-  left_trigger_type: 0,
-  left_trigger_effects: [],
-  right_trigger_type: 0,
-  right_trigger_effects: [],
   ipv6: false,
   check_update: true,
   power_on: false,
