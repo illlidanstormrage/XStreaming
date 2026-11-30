@@ -10,7 +10,6 @@ import {
   SafeAreaView,
   NativeModules,
   ToastAndroid,
-  Linking,
   BackHandler,
 } from 'react-native';
 import {Button, Text, Portal, Modal, Card, useTheme} from 'react-native-paper';
@@ -51,9 +50,6 @@ const log = debugFactory('HomeScreen');
 
 const {UsbRumbleManager, FullScreenManager} = NativeModules;
 
-const HARMOBY_URL =
-  'https://appgallery.huawei.com/app/detail?id=com.lijiahao.xstreamingoh';
-
 const MSAL = 'msal';
 
 function HomeScreen({navigation, route}) {
@@ -76,7 +72,6 @@ function HomeScreen({navigation, route}) {
   const [isConnected, setIsConnected] = React.useState(true);
   const [currentConsoleId, setCurrentConsoleId] = React.useState('');
   const [showUsbWarnModal, setShowUsbWarnShowModal] = React.useState(false);
-  const [showHarmonyModal, setShowHarmonyModal] = React.useState(false);
   const [showStartModeModal, setShowStartModeModal] = React.useState(false);
   const [focusedStartModeBtn, setFocusedStartModeBtn] = React.useState<
     'stream' | 'padonly'
@@ -182,16 +177,6 @@ function HomeScreen({navigation, route}) {
             _settings.render_engine = 'native';
             saveSettings(_settings);
           }
-        }
-
-        if (
-          deviceInfos &&
-          deviceInfos.factor &&
-          deviceInfos.factor.indexOf('HUAWEI') > -1 &&
-          _settings.locale === 'zh' &&
-          _settings.show_harmony_modal
-        ) {
-          setShowHarmonyModal(true);
         }
       } catch (err) {
         log.warn('Device info check error:', err);
@@ -625,7 +610,6 @@ function HomeScreen({navigation, route}) {
       !showMsalLogin &&
       !showMsal &&
       !showUsbWarnModal &&
-      !showHarmonyModal &&
       !showStartModeModal &&
       !sessionReport,
     onRight: () => {
@@ -709,9 +693,6 @@ function HomeScreen({navigation, route}) {
   const [focusedLoginBtn, setFocusedLoginBtn] = React.useState<
     'login' | 'settings'
   >('login');
-  const [focusedHarmonyBtn, setFocusedHarmonyBtn] = React.useState<
-    'dismiss' | 'install'
-  >('install');
 
   useGamepadNavigation({
     enabled:
@@ -720,7 +701,6 @@ function HomeScreen({navigation, route}) {
       (showLogin || showMsalLogin) &&
       !showMsal &&
       !showUsbWarnModal &&
-      !showHarmonyModal &&
       !showStartModeModal &&
       !sessionReport,
     priority: 5,
@@ -770,29 +750,6 @@ function HomeScreen({navigation, route}) {
     },
     onBack: () => {
       setShowUsbWarnShowModal(false);
-    },
-  });
-
-  useGamepadNavigation({
-    enabled: isFocused && showHarmonyModal,
-    priority: 10,
-    onLeft: () => setFocusedHarmonyBtn('dismiss'),
-    onRight: () => setFocusedHarmonyBtn('install'),
-    onUp: () => setFocusedHarmonyBtn('dismiss'),
-    onDown: () => setFocusedHarmonyBtn('install'),
-    onSelect: () => {
-      if (focusedHarmonyBtn === 'install') {
-        Linking.openURL(HARMOBY_URL);
-        setShowHarmonyModal(false);
-      } else {
-        let _settings = getSettings();
-        _settings.show_harmony_modal = false;
-        saveSettings(_settings);
-        setShowHarmonyModal(false);
-      }
-    },
-    onBack: () => {
-      setShowHarmonyModal(false);
     },
   });
 
@@ -906,62 +863,6 @@ function HomeScreen({navigation, route}) {
                   handleNavigateStream(currentConsoleId);
                 }}>
                 {t('Confirm')}
-              </Button>
-            </Card.Content>
-          </Card>
-        </Modal>
-      </Portal>
-    );
-  };
-
-  const renderHarmonyModal = () => {
-    if (!showHarmonyModal) {
-      return null;
-    }
-    return (
-      <Portal>
-        <Modal
-          visible={true}
-          onDismiss={() => {
-            setShowHarmonyModal(false);
-          }}
-          contentContainerStyle={{marginLeft: '4%', marginRight: '4%'}}>
-          <Card>
-            <Card.Content>
-              <Text>
-                XStreaming鸿蒙版已正式发布App Gallery，如您的设备系统为HarmonyOS
-                5以上，您可以安装原生版本以获得更好的串流体验(点击立即下载或应用商店搜索"XStreaming"进行安装)。
-              </Text>
-
-              <Button
-                mode={focusedHarmonyBtn === 'dismiss' ? 'contained' : 'text'}
-                style={
-                  focusedHarmonyBtn === 'dismiss'
-                    ? styles.actionButtonFocused
-                    : undefined
-                }
-                onPress={() => {
-                  let _settings = getSettings();
-                  _settings.show_harmony_modal = false;
-                  saveSettings(_settings);
-                  setShowHarmonyModal(false);
-                }}>
-                不再提示
-              </Button>
-              <Button
-                mode={
-                  focusedHarmonyBtn === 'install' ? 'contained' : 'elevated'
-                }
-                style={
-                  focusedHarmonyBtn === 'install'
-                    ? styles.actionButtonFocused
-                    : undefined
-                }
-                onPress={() => {
-                  Linking.openURL(HARMOBY_URL);
-                  setShowHarmonyModal(false);
-                }}>
-                去安装
               </Button>
             </Card.Content>
           </Card>
@@ -1271,8 +1172,6 @@ function HomeScreen({navigation, route}) {
       {showUsbWarnModal && renderUsbWarningModal()}
 
       {showStartModeModal && renderStartModeModal()}
-
-      {showHarmonyModal && renderHarmonyModal()}
 
       {renderContent()}
 
