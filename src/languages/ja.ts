@@ -143,8 +143,6 @@ export default {
     'Choose from preset palette for best readability':
       '視認性の良い色を選択してください।',
     'Signal server': 'シグナルサーバー',
-    'Virtual gamepad': '仮想パッド',
-    'Always display the virtual gamepad': '常に仮想パッドを表示',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'ウェブカーネルでは仮想パッドは使えません।',
     'Config opacity of virtual gamepad': '仮想パッドの不透明度',

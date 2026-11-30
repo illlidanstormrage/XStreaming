@@ -144,8 +144,6 @@ export default {
     'Choose from preset palette for best readability':
       'बेहतर दिखावट के लिए रंगों का चयन करें।',
     'Signal server': 'सिग्नल सर्वर',
-    'Virtual gamepad': 'वर्चुअल पैड',
-    'Always display the virtual gamepad': 'हमेशा वर्चुअल पैड दिखाएं',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'वेब कर्नेल में वर्चुअल पैड काम नहीं करेगा।',
     'Config opacity of virtual gamepad': 'वर्चुअल पैड की पारदर्शिता',

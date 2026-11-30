@@ -163,8 +163,6 @@ export default {
     'Choose from preset palette for best readability':
       'Pilih dari palet warna siap pakai untuk keterbacaan terbaik',
     'Signal server': 'Server sinyal',
-    'Virtual gamepad': 'Kontroler virtual',
-    'Always display the virtual gamepad': 'Selalu tampilkan kontroler virtual di layar',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Pilih kernel kontroler. Kontroler virtual tidak dapat digunakan pada kernel Web.',
     'Config opacity of virtual gamepad': 'Atur tingkat transparansi tombol virtual',

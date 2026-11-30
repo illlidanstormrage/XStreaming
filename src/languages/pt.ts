@@ -147,8 +147,6 @@ export default {
     'Choose from preset palette for best readability':
       'Escolha uma cor da paleta para obter melhor legibilidade.',
     'Signal server': 'Servidor de conexão',
-    'Virtual gamepad': 'Controle virtual',
-    'Always display the virtual gamepad': 'Sempre mostrar o controle virtual',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Escolha o sistema usado para controlar o controle. O controle virtual não funciona no modo Web.',
     'Config opacity of virtual gamepad':

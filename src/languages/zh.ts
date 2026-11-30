@@ -161,8 +161,6 @@ export default {
     'Choose from preset palette for best readability':
       '建议从预设调色盘中选择，以获得更好的可读性',
     'Signal server': '信令服务器',
-    'Virtual gamepad': '虚拟手柄',
-    'Always display the virtual gamepad': '始终显示虚拟手柄',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       '选择手柄驱动内核, 在Web内核下你将无法使用虚拟手柄',
     'Config opacity of virtual gamepad': '设置虚拟按键透明度',

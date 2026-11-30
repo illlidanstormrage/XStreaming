@@ -4,16 +4,6 @@ const {t} = i18next;
 
 const vgamepad = [
   {
-    name: 'show_virtual_gamead',
-    type: 'radio',
-    title: t('Virtual gamepad'),
-    description: t('Always display the virtual gamepad'),
-    data: [
-      {value: false, text: t('Disable')},
-      {value: true, text: t('Enable')},
-    ],
-  },
-  {
     name: 'virtual_gamepad_opacity',
     type: 'slider',
     min: 0,

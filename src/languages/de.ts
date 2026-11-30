@@ -144,8 +144,6 @@ export default {
     'Choose from preset palette for best readability':
       'Choose from the preset palette for best readability',
     'Signal server': 'Signalisierungsserver',
-    'Virtual gamepad': 'Virtuelles Gamepad',
-    'Always display the virtual gamepad': 'Always show the virtual gamepad',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Select the gamepad kernel. The virtual gamepad is unavailable with the Web kernel.',
     'Config opacity of virtual gamepad': 'Configure virtual gamepad opacity',

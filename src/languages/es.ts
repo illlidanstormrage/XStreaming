@@ -120,8 +120,6 @@ export default {
     'Choose app primary color, takes effect on next launch': 'Personalizar el color del tema de la app.',
     'Choose from preset palette for best readability': 'Elige de la paleta para mejor legibilidad.',
     'Signal server': 'Servidor de señalización',
-    'Virtual gamepad': 'Mando virtual',
-    'Always display the virtual gamepad': 'Mostrar siempre el mando virtual',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal': 'El mando virtual no funciona con el kernel Web.',
     'Config opacity of virtual gamepad': 'Opacidad del mando virtual',
     'Display settings': 'Ajustes de pantalla',

@@ -141,8 +141,6 @@ export default {
     'Choose from preset palette for best readability':
       '가독성 좋은 색상을 선택하세요.',
     'Signal server': '시그널 서버',
-    'Virtual gamepad': '가상 패드',
-    'Always display the virtual gamepad': '항상 가상 패드 표시',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       '웹 커널에서는 가상 패드를 사용할 수 없습니다.',
     'Config opacity of virtual gamepad': '가상 패드 투명도',

@@ -59,7 +59,6 @@ export type Settings = {
   video_format: string;
   picture_in_picture: boolean;
   native_low_latency_decoder: boolean;
-  show_virtual_gamead: boolean;
   virtual_gamepad_opacity: number;
   virtual_gamepad_joystick: number;
   custom_virtual_gamepad: string;
@@ -128,7 +127,6 @@ const defaultSettings: Settings = {
   video_format: '',
   picture_in_picture: defaultPictureInPicture,
   native_low_latency_decoder: false,
-  show_virtual_gamead: false,
   virtual_gamepad_opacity: 0.7,
   custom_virtual_gamepad: '',
   virtual_gamepad_joystick: 1,
