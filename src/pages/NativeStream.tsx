@@ -73,6 +73,7 @@ import {
 import {
   suspendGamepadNavigation,
   resumeGamepadNavigation,
+  useGamepadConnectedState,
 } from '../utils/useGamepadNavigation';
 
 const log = debugFactory('NativeStreamScreen');
@@ -266,6 +267,10 @@ export function NativeStreamScreenBase({
   const [isExiting, setIsExiting] = React.useState(false);
   const [showModal, setShowModal] = React.useState(false);
   const [showVirtualGamepad, setShowVirtualGamepad] = React.useState(false);
+  const hasGamepad = useGamepadConnectedState();
+  const hasGamepadRef = React.useRef(hasGamepad);
+  hasGamepadRef.current = hasGamepad;
+  const gamepadManualToggleRef = React.useRef(false);
   const [connectState, setConnectState] = React.useState('');
   const [audioHapticsConnectEpoch, setAudioHapticsConnectEpoch] =
     React.useState(0);
@@ -1783,8 +1788,12 @@ export function NativeStreamScreenBase({
             !Platform.isTV && !portraitMode && !!_settings.picture_in_picture,
           );
 
-          // Alway show virtual gamepad
-          if (portraitMode || _settings.show_virtual_gamead) {
+          // Show the virtual gamepad when no controller is connected
+          if (
+            portraitMode ||
+            _settings.show_virtual_gamead ||
+            !hasGamepadRef.current
+          ) {
             setShowVirtualGamepad(true);
           }
 
@@ -2730,6 +2739,34 @@ export function NativeStreamScreenBase({
     activeMacroSticksRef.current.clear();
   }, [setManualLeftThumbPressed, settings.auto_sprint, syncAutoSprint]);
 
+  React.useEffect(() => {
+    if (portraitMode || gamepadManualToggleRef.current) {
+      return;
+    }
+    if (connectState !== CONNECTED) {
+      return;
+    }
+    if (settings.show_virtual_gamead) {
+      setShowVirtualGamepad(true);
+      return;
+    }
+    if (hasGamepad) {
+      if (showVirtualGamepad) {
+        clearMacroTimers();
+      }
+      setShowVirtualGamepad(false);
+    } else {
+      setShowVirtualGamepad(true);
+    }
+  }, [
+    hasGamepad,
+    portraitMode,
+    connectState,
+    showVirtualGamepad,
+    clearMacroTimers,
+    settings.show_virtual_gamead,
+  ]);
+
   const runMacroSteps = (rawSteps: any) => {
     const allowedButtons = new Set<string>(VIRTUAL_MACRO_ALLOWED_BUTTONS);
     const steps = normalizeMacroSteps(
@@ -3027,6 +3064,7 @@ export function NativeStreamScreenBase({
     saveSettings(settings);
     setSettings({...settings});
     setGamepadLayoutVersion(prev => prev + 1);
+    gamepadManualToggleRef.current = true;
     setShowVirtualGamepad(true);
     setShowGamepadEditor(false);
   };
@@ -3236,6 +3274,7 @@ export function NativeStreamScreenBase({
         if (showVirtualGamepad) {
           clearMacroTimers();
         }
+        gamepadManualToggleRef.current = true;
         setShowVirtualGamepad(!showVirtualGamepad);
         break;
       case 'toggleRecording': {

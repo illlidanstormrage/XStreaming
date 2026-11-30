@@ -30,6 +30,7 @@ import {getSettings} from '../store/settingStore';
 import {
   suspendGamepadNavigation,
   resumeGamepadNavigation,
+  useGamepadConnectedState,
 } from '../utils/useGamepadNavigation';
 
 const {FullScreenManager, GamepadManager, NativeInputDialog, UsbRumbleManager} =
@@ -179,6 +180,10 @@ function NanoStreamScreen({navigation, route}: any) {
   const [showPerformance, setShowPerformance] = React.useState(
     !!settings.show_performance,
   );
+  const hasGamepad = useGamepadConnectedState();
+  const hasGamepadRef = React.useRef(hasGamepad);
+  hasGamepadRef.current = hasGamepad;
+  const gamepadManualToggleRef = React.useRef(false);
   const [showVirtualGamepad, setShowVirtualGamepad] = React.useState(
     !!settings.show_virtual_gamead,
   );
@@ -355,8 +360,21 @@ function NanoStreamScreen({navigation, route}: any) {
 
   React.useEffect(() => {
     setShowPerformance(!!settings.show_performance);
-    setShowVirtualGamepad(!!settings.show_virtual_gamead);
+    if (settings.show_virtual_gamead) {
+      setShowVirtualGamepad(true);
+    }
   }, [settings.show_performance, settings.show_virtual_gamead]);
+
+  React.useEffect(() => {
+    if (!isConnectedRef.current || gamepadManualToggleRef.current) {
+      return;
+    }
+    if (settings.show_virtual_gamead) {
+      setShowVirtualGamepad(true);
+      return;
+    }
+    setShowVirtualGamepad(!hasGamepad);
+  }, [hasGamepad, settings.show_virtual_gamead]);
 
   const sendGamepadState = React.useCallback(() => {
     const nativeView = viewRef.current;
@@ -481,6 +499,7 @@ function NanoStreamScreen({navigation, route}: any) {
         setShowPerformance(value => !value);
         break;
       case 'toggleVirtualGamepad':
+        gamepadManualToggleRef.current = true;
         setShowVirtualGamepad(value => !value);
         break;
       case 'toggleRecording': {
@@ -947,7 +966,7 @@ function NanoStreamScreen({navigation, route}: any) {
         if (settings.show_performance) {
           setShowPerformance(true);
         }
-        if (settings.show_virtual_gamead) {
+        if (settings.show_virtual_gamead || !hasGamepadRef.current) {
           setShowVirtualGamepad(true);
         }
       }
