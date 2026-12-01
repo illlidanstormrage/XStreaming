@@ -27,7 +27,6 @@ import {clearStreamToken} from '../store/streamTokenStore';
 import {clearWebToken} from '../store/webTokenStore';
 import {clearXcloudData} from '../store/xcloudStore';
 import {clearConsolesData} from '../store/consolesStore';
-import {clearServerData} from '../store/serverStore';
 import {storage} from '../store/mmkv';
 
 import bases from '../common/settings/bases';
@@ -37,7 +36,6 @@ import vgamepad from '../common/settings/vgamepad';
 import audio from '../common/settings/audio';
 import xcloud from '../common/settings/xcloud';
 import xhome from '../common/settings/xhome';
-import server from '../common/settings/server';
 import others from '../common/settings/others';
 
 import pkg from '../../package.json';
@@ -136,7 +134,6 @@ function SettingsScreen({navigation}) {
   const handleClearCache = React.useCallback(() => {
     clearXcloudData();
     clearConsolesData();
-    clearServerData();
     resetSettings();
     ToastAndroid.show(t('Success'), ToastAndroid.SHORT);
     setTimeout(() => {
@@ -161,7 +158,6 @@ function SettingsScreen({navigation}) {
               clearWebToken();
               clearXcloudData();
               clearConsolesData();
-              clearServerData();
               authentication._tokenStore.clear();
               CookieManager.clearAll();
               try {
@@ -275,19 +271,6 @@ function SettingsScreen({navigation}) {
 
     list.push(buildSection('audio', `🔊 ${t('AudioSettings')}`, audio));
     list.push(buildSection('xhome', t('XchomeSettings'), xhome));
-
-    const serverSection = buildSection(
-      'server',
-      `🌐 ${t('TurnServerSettings')}`,
-      server,
-    );
-    serverSection.items.push({
-      key: 'turn_server',
-      title: t('TURN server'),
-      description: t('Custom TURN server'),
-      onPress: () => navigation.navigate('Server'),
-    });
-    list.push(serverSection);
 
     const othersSection = buildSection('others', t('Others'), others);
     othersSection.items.push({

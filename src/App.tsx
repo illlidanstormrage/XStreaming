@@ -43,7 +43,6 @@ import {
   SETTINGS_CHANGED_EVENT,
   Settings,
 } from './store/settingStore';
-import {saveServerData} from './store/serverStore';
 import {findTitleByProductId} from './store/shortcutStore';
 
 import customLightTheme from './theme/index';
@@ -75,9 +74,7 @@ import GamepadTestScreen from './pages/GamepadTest';
 import TransferScreen from './pages/Transfer';
 import ThanksScreen from './pages/Thanks';
 import HistoryScreen from './pages/History';
-import ServerScreen from './pages/Server';
 import updater from './utils/updater';
-import getServer from './utils/get-server';
 import {
   applyPrimaryColorToPaperTheme,
   DEFAULT_THEME_PRIMARY_COLOR,
@@ -240,7 +237,6 @@ const GamepadTestBackgroundScreen = withPageBackground(GamepadTestScreen);
 const TransferBackgroundScreen = withPageBackground(TransferScreen);
 const ThanksBackgroundScreen = withPageBackground(ThanksScreen);
 const HistoryBackgroundScreen = withPageBackground(HistoryScreen);
-const ServerBackgroundScreen = withPageBackground(ServerScreen);
 const SearchBackgroundScreen = withPageBackground(SearchScreen);
 
 function App() {
@@ -422,14 +418,6 @@ function App() {
     }
   }, [settings.bind_usb_device]);
 
-  React.useEffect(() => {
-    getServer().then((data: any) => {
-      if (data && data.url && data.username && data.credential) {
-        saveServerData(data);
-      }
-    });
-  }, []);
-
   const primaryColor = normalizeHexColor(
     settings.theme_primary_color,
     DEFAULT_THEME_PRIMARY_COLOR,
@@ -610,11 +598,6 @@ function App() {
                   name="History"
                   component={HistoryBackgroundScreen}
                   options={{title: t('HistoryTitle')}}
-                />
-                <RootStack.Screen
-                  name="Server"
-                  component={ServerBackgroundScreen}
-                  options={{title: t('Server')}}
                 />
                 <RootStack.Screen
                   name="GameMap"

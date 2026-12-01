@@ -76,10 +76,6 @@ export type Settings = {
   ipv6: boolean;
   check_update: boolean;
   power_on: boolean;
-  use_inner_turn_server: boolean;
-  server_url: string;
-  server_username: string;
-  server_credential: string;
   theme: string;
   theme_primary_color: string;
   show_menu: boolean;
@@ -142,10 +138,6 @@ const defaultSettings: Settings = {
   ipv6: false,
   check_update: true,
   power_on: false,
-  use_inner_turn_server: false,
-  server_url: '',
-  server_username: '',
-  server_credential: '',
   fsr_display_options: {
     sharpness: 2,
     saturation: 5,

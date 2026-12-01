@@ -12,7 +12,6 @@ import {
 import {getStreamToken, saveStreamToken} from '../store/streamTokenStore';
 import {getWebToken, saveWebToken} from '../store/webTokenStore';
 import {getConsolesData, saveConsolesData} from '../store/consolesStore';
-import {getServerData, saveServerData} from '../store/serverStore';
 
 const {ConfigTransferModule} = NativeModules;
 
@@ -28,7 +27,6 @@ type ExportConfig = {
   };
   settings?: any;
   gamepadSettings?: any;
-  serverData?: any;
 };
 
 const isObject = (value: any) =>
@@ -50,7 +48,6 @@ const buildExportConfig = (): ExportConfig => {
     },
     settings: getSettings(),
     gamepadSettings: getGamepadSettings(),
-    serverData: getServerData(),
   };
 };
 
@@ -83,10 +80,6 @@ const restoreConfig = (config: ExportConfig) => {
 
   if (isObject(config.gamepadSettings)) {
     saveGamepadSettings(config.gamepadSettings);
-  }
-
-  if (isObject(config.serverData)) {
-    saveServerData(config.serverData);
   }
 };
 

@@ -39,7 +39,6 @@ import vgamepad from '../common/settings/vgamepad';
 import audio from '../common/settings/audio';
 import xcloud from '../common/settings/xcloud';
 import xhome from '../common/settings/xhome';
-import server from '../common/settings/server';
 import others from '../common/settings/others';
 import {
   DEFAULT_THEME_PRIMARY_COLOR,
@@ -113,7 +112,6 @@ function SettingDetailScreen({navigation, route}) {
         ...audio,
         ...xcloud,
         ...xhome,
-        ...server,
         ...others,
       ];
       let metas: any = {};
