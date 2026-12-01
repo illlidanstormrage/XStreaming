@@ -4,16 +4,6 @@ const {t} = i18next;
 
 const vgamepad = [
   {
-    name: 'virtual_gamepad_opacity',
-    type: 'slider',
-    min: 0,
-    max: 1,
-    step: 0.1,
-    title: t('Virtual Opacity'),
-    description: t('Config opacity of virtual gamepad'),
-    data: [],
-  },
-  {
     name: 'virtual_gamepad_joystick',
     type: 'radio',
     title: t('virtual_joystick_title'),

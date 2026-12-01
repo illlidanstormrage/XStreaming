@@ -49,6 +49,7 @@ function CustomGamepadScreen({navigation, route}) {
 
   const [currentButton, setCurrentButton] = React.useState('');
   const [currentScale, setCurrentScale] = React.useState(1);
+  const [currentOpacity, setCurrentOpacity] = React.useState(1);
   const [currentShow, setCurrentShow] = React.useState(true);
 
   useGamepadNavigation({
@@ -258,6 +259,15 @@ function CustomGamepadScreen({navigation, route}) {
     buttons.forEach(b => {
       if (b.name === currentButton) {
         b.scale = scale;
+      }
+    });
+    setButtons([...buttons]);
+  };
+
+  const handleChangeOpacity = opacity => {
+    buttons.forEach(b => {
+      if (b.name === currentButton) {
+        b.opacity = opacity;
       }
     });
     setButtons([...buttons]);
@@ -542,6 +552,26 @@ function CustomGamepadScreen({navigation, route}) {
                 )}
 
               <View style={styles.title}>
+                <Text>
+                  {t('Opacity')}: {Math.round(currentOpacity * 100)}%
+                </Text>
+                <Divider style={styles.divider} />
+              </View>
+              <Slider
+                value={currentOpacity}
+                minimumValue={0.1}
+                maximumValue={1}
+                step={0.05}
+                onValueChange={val => {
+                  const _val = Math.round(val * 20) / 20;
+                  setCurrentOpacity(_val);
+                  handleChangeOpacity(_val);
+                }}
+                minimumTrackTintColor={theme.colors.primary}
+                maximumTrackTintColor="grey"
+              />
+
+              <View style={styles.title}>
                 <Text>{t('ShowTitle')}</Text>
                 <Divider style={styles.divider} />
               </View>
@@ -568,11 +598,12 @@ function CustomGamepadScreen({navigation, route}) {
                 y={button.y}
                 key={button.name + reloader}
                 renderSize={100}
-                renderColor="white"
+                renderColor={`rgba(255, 255, 255, ${button.opacity ?? 1})`}
                 isCircle
                 onShortPressRelease={() => {
                   setCurrentButton(button.name);
                   setCurrentScale(1);
+                  setCurrentOpacity(button.opacity ?? 1);
                   setCurrentShow(button.show || true);
                   setShowModal(true);
                 }}
@@ -594,6 +625,7 @@ function CustomGamepadScreen({navigation, route}) {
                 onShortPressRelease={() => {
                   setCurrentButton(button.name);
                   setCurrentScale(button.scale || 1);
+                  setCurrentOpacity(button.opacity ?? 1);
                   setCurrentShow(button.show || true);
                   setShowModal(true);
                 }}
@@ -601,12 +633,14 @@ function CustomGamepadScreen({navigation, route}) {
                   handleDrag(button.name, bounds.left, bounds.top);
                   setReloader(Date.now());
                 }}>
-                <GamepadButton
-                  name={button.name}
-                  width={button.width}
-                  height={button.height}
-                  scale={button.scale}
-                />
+                <View style={{opacity: button.opacity ?? 1}}>
+                  <GamepadButton
+                    name={button.name}
+                    width={button.width}
+                    height={button.height}
+                    scale={button.scale}
+                  />
+                </View>
               </Draggable>
             );
           }

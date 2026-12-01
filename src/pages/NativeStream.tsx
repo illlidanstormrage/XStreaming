@@ -11,8 +11,17 @@ import {
   Platform,
   Vibration,
   AppState,
+  ScrollView,
+  Dimensions,
 } from 'react-native';
-import {IconButton} from 'react-native-paper';
+import {
+  Button,
+  Card,
+  IconButton,
+  List,
+  Modal,
+  Portal,
+} from 'react-native-paper';
 import {RTCView, MediaStream, RTCRtpReceiver} from 'react-native-webrtc';
 import Orientation from 'react-native-orientation-locker';
 import Spinner from '../components/Spinner';
@@ -25,7 +34,10 @@ import {useSelector} from 'react-redux';
 import XcloudApi from '../xCloud';
 import WebApi from '../web';
 import {getSettings, saveSettings} from '../store/settingStore';
-import {saveSettings as saveGamepadLayout} from '../store/gamepadStore';
+import {
+  saveSettings as saveGamepadLayout,
+  getSettings as getGamepadLayouts,
+} from '../store/gamepadStore';
 import {useTranslation} from 'react-i18next';
 import webRTCClient from '../webrtc';
 import {debugFactory} from '../utils/debug';
@@ -73,6 +85,14 @@ const CLOSED = 'closed';
 const FAILED = 'failed';
 const DISCONNECTED = 'disconnected';
 const LIVE_GAMEPAD_PROFILE = 'LiveLayout';
+
+const LayoutDefaultIcon = (props: any) => (
+  <List.Icon {...props} icon="restore" />
+);
+const LayoutItemIcon = (props: any) => (
+  <List.Icon {...props} icon="gamepad-variant" />
+);
+const LayoutCheckIcon = (props: any) => <List.Icon {...props} icon="check" />;
 const PICTURE_IN_PICTURE_MODE_CHANGED = 'pictureInPictureModeChanged';
 
 const {
@@ -239,6 +259,8 @@ export function NativeStreamScreenBase({
   const [loadingText, setLoadingText] = React.useState('');
   const [streamApi, setStreamApi] = React.useState<any>(null);
   const [settings, setSettings] = React.useState<any>({});
+  const [showLayoutPicker, setShowLayoutPicker] = React.useState(false);
+  const [layoutChoices, setLayoutChoices] = React.useState<string[]>([]);
   const [isExiting, setIsExiting] = React.useState(false);
   const [showModal, setShowModal] = React.useState(false);
   const [showVirtualGamepad, setShowVirtualGamepad] = React.useState(false);
@@ -2875,6 +2897,13 @@ export function NativeStreamScreenBase({
         title: t('Toggle Virtual Gamepad'),
         active: showVirtualGamepad,
       });
+      items.push({
+        id: 'selectVirtualGamepadLayout',
+        category: 'tool',
+        title: settings.custom_virtual_gamepad
+          ? `${t('Select Layout')} · ${settings.custom_virtual_gamepad}`
+          : t('Select Layout'),
+      });
       if (!padOnlyRef.current) {
         items.push({
           id: 'toggleRecording',
@@ -3013,6 +3042,20 @@ export function NativeStreamScreenBase({
       case 'editVirtualGamepad':
         handleOpenGamepadEditor();
         break;
+      case 'selectVirtualGamepadLayout': {
+        const layouts = getGamepadLayouts();
+        const names = Object.keys(layouts);
+        if (!names.length) {
+          ToastAndroid.show(
+            t('Select a custom layout in settings first'),
+            ToastAndroid.SHORT,
+          );
+          break;
+        }
+        setLayoutChoices(names);
+        setShowLayoutPicker(true);
+        break;
+      }
       case 'toggleMicrophone':
         await handleToggleMic();
         break;
@@ -3045,6 +3088,7 @@ export function NativeStreamScreenBase({
     }
   }, [
     clearMacroTimers,
+    settings.custom_virtual_gamepad,
     audioGain,
     connectState,
     handleCloseModal,
@@ -3075,12 +3119,11 @@ export function NativeStreamScreenBase({
     if (isInPictureInPicture || !showVirtualGamepad) {
       return null;
     }
-    const useCustomVirtualGamepad = settings.custom_virtual_gamepad !== '';
-    if (useCustomVirtualGamepad) {
+    const activeLayoutProfile = settings.custom_virtual_gamepad;
+    if (activeLayoutProfile) {
       return (
         <CustomVirtualGamepad
-          title={settings.custom_virtual_gamepad}
-          opacity={settings.virtual_gamepad_opacity}
+          title={activeLayoutProfile}
           onPressIn={handleButtonPressIn}
           onPressOut={handleButtonPressOut}
           onStickMove={handleStickMove}
@@ -3097,6 +3140,76 @@ export function NativeStreamScreenBase({
         />
       );
     }
+  };
+
+  const handleSelectLayout = (name: string) => {
+    settings.custom_virtual_gamepad = name;
+    saveSettings(settings);
+    setSettings({...settings});
+    if (name) {
+      ToastAndroid.show(
+        t('Layout applied: {{name}}', {name}),
+        ToastAndroid.SHORT,
+      );
+    } else {
+      ToastAndroid.show(t('Restored default layout'), ToastAndroid.SHORT);
+    }
+    setShowLayoutPicker(false);
+  };
+
+  const renderLayoutPicker = () => {
+    if (!showLayoutPicker) {
+      return null;
+    }
+    const maxContentHeight = Dimensions.get('window').height * 0.55;
+    return (
+      <Portal>
+        <Modal
+          visible={showLayoutPicker}
+          onDismiss={() => setShowLayoutPicker(false)}
+          contentContainerStyle={styles.layoutPickerModal}>
+          <Card>
+            <Card.Title title={t('Select Layout')} />
+            <Card.Content
+              style={[
+                styles.layoutPickerContent,
+                {maxHeight: maxContentHeight},
+              ]}>
+              <ScrollView>
+                <List.Item
+                  title={t('Default layout')}
+                  left={LayoutDefaultIcon}
+                  right={
+                    settings.custom_virtual_gamepad
+                      ? undefined
+                      : LayoutCheckIcon
+                  }
+                  onPress={() => handleSelectLayout('')}
+                />
+                {layoutChoices.map(name => (
+                  <List.Item
+                    key={name}
+                    title={name}
+                    left={LayoutItemIcon}
+                    right={
+                      name === settings.custom_virtual_gamepad
+                        ? LayoutCheckIcon
+                        : undefined
+                    }
+                    onPress={() => handleSelectLayout(name)}
+                  />
+                ))}
+              </ScrollView>
+            </Card.Content>
+            <Card.Actions>
+              <Button onPress={() => setShowLayoutPicker(false)}>
+                {t('Cancel')}
+              </Button>
+            </Card.Actions>
+          </Card>
+        </Modal>
+      </Portal>
+    );
   };
 
   const renderPerformancePanel = () => {
@@ -3300,6 +3413,8 @@ export function NativeStreamScreenBase({
         onCancel={() => setShowGamepadEditor(false)}
       />
 
+      {renderLayoutPicker()}
+
       <RecordingIndicator visible={isRecording} />
 
       {playtimeReminder.visible && !isInPictureInPicture && (
@@ -3461,6 +3576,12 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     marginTop: 2,
+  },
+  layoutPickerModal: {
+    margin: 20,
+  },
+  layoutPickerContent: {
+    paddingHorizontal: 0,
   },
 });
 

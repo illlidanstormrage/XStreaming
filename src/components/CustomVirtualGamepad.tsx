@@ -17,7 +17,7 @@ import {
 
 type Props = {
   title: string;
-  opacity: number;
+  opacity?: number;
   onPressIn: (name: string | string[]) => any;
   onPressOut: (name: string | string[]) => any;
   onStickMove: (id: string, position: any) => any;
@@ -26,7 +26,7 @@ type Props = {
 
 const CustomVirtualGamepad: React.FC<Props> = ({
   title,
-  opacity = 0.7,
+  opacity = 1,
   onPressIn,
   onPressOut,
   onStickMove,
@@ -179,6 +179,8 @@ const CustomVirtualGamepad: React.FC<Props> = ({
     onStickMove && onStickMove(id, data);
   };
 
+  const resolveOpacity = (button: any) => button.opacity ?? opacity;
+
   return (
     <View style={styles.wrap} pointerEvents="box-none">
       {buttons.map((button: any) => {
@@ -200,7 +202,7 @@ const CustomVirtualGamepad: React.FC<Props> = ({
               style={[
                 styles.button,
                 {top: button.y, left: button.x, width, height},
-                {opacity},
+                {opacity: resolveOpacity(button)},
               ]}
               onPressIn={handlePressIn}
               onPressOut={handlePressOut}
@@ -208,6 +210,7 @@ const CustomVirtualGamepad: React.FC<Props> = ({
           );
         }
         if (button.name === 'LeftStick') {
+          const stickScale = button.scale ?? 1;
           if (localSettings.virtual_gamepad_joystick === 1) {
             return (
               <View
@@ -219,14 +222,15 @@ const CustomVirtualGamepad: React.FC<Props> = ({
                   zIndex: 9,
                   width: clientW * 0.5,
                   height: clientH,
+                  opacity: resolveOpacity(button),
                 }}>
                 <AnalogStick
                   style={{
                     width: clientW * 0.5,
                     height: clientH,
                   }}
-                  radius={140}
-                  handleRadius={80}
+                  radius={140 * stickScale}
+                  handleRadius={80 * stickScale}
                   onStickChange={(data: any) => handleStickMove('left', data)}
                 />
               </View>
@@ -238,13 +242,28 @@ const CustomVirtualGamepad: React.FC<Props> = ({
                 style={[
                   styles.button,
                   {top: button.y, left: button.x},
-                  {opacity},
+                  {opacity: resolveOpacity(button)},
                 ]}>
-                <View style={styles.leftJs}>
+                <View
+                  style={[
+                    styles.stickWindow,
+                    {
+                      width: 120 * stickScale,
+                      height: 120 * stickScale,
+                      borderRadius: 60 * stickScale,
+                    },
+                  ]}>
                   <AnalogStick
-                    style={styles.analogStick}
-                    radius={140}
-                    handleRadius={80}
+                    style={[
+                      styles.analogStick,
+                      {
+                        width: 200 * stickScale,
+                        height: 200 * stickScale,
+                        borderRadius: 100 * stickScale,
+                      },
+                    ]}
+                    radius={140 * stickScale}
+                    handleRadius={80 * stickScale}
                     onStickChange={(data: any) => handleStickMove('left', data)}
                   />
                 </View>
@@ -252,6 +271,7 @@ const CustomVirtualGamepad: React.FC<Props> = ({
             );
           }
         } else if (button.name === 'RightStick') {
+          const stickScale = button.scale ?? 1;
           if (localSettings.virtual_gamepad_joystick === 1) {
             return (
               <View
@@ -263,14 +283,15 @@ const CustomVirtualGamepad: React.FC<Props> = ({
                   zIndex: 9,
                   width: clientW * 0.5,
                   height: clientH,
+                  opacity: resolveOpacity(button),
                 }}>
                 <AnalogStick
                   style={{
                     width: clientW * 0.5,
                     height: clientH,
                   }}
-                  radius={150}
-                  handleRadius={100}
+                  radius={150 * stickScale}
+                  handleRadius={100 * stickScale}
                   onStickChange={(data: any) => handleStickMove('right', data)}
                 />
               </View>
@@ -282,13 +303,28 @@ const CustomVirtualGamepad: React.FC<Props> = ({
                 style={[
                   styles.button,
                   {top: button.y, left: button.x},
-                  {opacity},
+                  {opacity: resolveOpacity(button)},
                 ]}>
-                <View style={styles.rightJs}>
+                <View
+                  style={[
+                    styles.stickWindow,
+                    {
+                      width: 120 * stickScale,
+                      height: 120 * stickScale,
+                      borderRadius: 60 * stickScale,
+                    },
+                  ]}>
                   <AnalogStick
-                    style={styles.analogStick}
-                    radius={140}
-                    handleRadius={80}
+                    style={[
+                      styles.analogStick,
+                      {
+                        width: 200 * stickScale,
+                        height: 200 * stickScale,
+                        borderRadius: 100 * stickScale,
+                      },
+                    ]}
+                    radius={140 * stickScale}
+                    handleRadius={80 * stickScale}
                     onStickChange={(data: any) =>
                       handleStickMove('right', data)
                     }
@@ -305,7 +341,7 @@ const CustomVirtualGamepad: React.FC<Props> = ({
               scale={button.scale}
               style={[
                 styles.button,
-                {opacity},
+                {opacity: resolveOpacity(button)},
                 {top: button.y, left: button.x},
               ]}
               onPressIn={handlePressIn}
@@ -333,22 +369,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 10,
   },
-  leftJs: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    overflow: 'hidden',
-  },
-  rightJs: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+  stickWindow: {
     overflow: 'hidden',
   },
   analogStick: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
     backgroundColor: 'rgba(255, 255, 255, .5)',
     overflow: 'hidden',
   },

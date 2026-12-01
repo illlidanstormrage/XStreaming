@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, StyleSheet, Dimensions, TouchableOpacity} from 'react-native';
+import {View, StyleSheet, Dimensions} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {
   Portal,
@@ -13,6 +13,7 @@ import {
   useTheme,
 } from 'react-native-paper';
 import Draggable from 'react-native-draggable';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Slider from '@react-native-community/slider';
 import GridBackground from './GridBackground';
 import GamepadButton from './CustomGamepad/Button';
@@ -31,10 +32,16 @@ export type ButtonConfig = {
   x: number;
   y: number;
   scale?: number;
+  opacity?: number;
   show?: boolean;
   width?: number;
   height?: number;
 };
+
+const STICK_PREVIEW_SIZE = 120;
+
+const isStickButton = (name: string) =>
+  name === 'LeftStick' || name === 'RightStick';
 
 export interface VirtualGamepadEditorProps {
   visible: boolean;
@@ -79,6 +86,7 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
 }) => {
   const {t} = useTranslation();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const [buttons, setButtons] = React.useState<ButtonConfig[]>([]);
   const [defaultButtons, setDefaultButtons] = React.useState<ButtonConfig[]>(
     [],
@@ -87,9 +95,11 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
   const [showTips, setShowTips] = React.useState(true);
   const [currentButton, setCurrentButton] = React.useState('');
   const [currentScale, setCurrentScale] = React.useState(1);
+  const [currentOpacity, setCurrentOpacity] = React.useState(1);
   const [currentShow, setCurrentShow] = React.useState(true);
   const [showButtonModal, setShowButtonModal] = React.useState(false);
   const [reloadKey, setReloadKey] = React.useState(Date.now());
+  const [chromeCollapsed, setChromeCollapsed] = React.useState(false);
 
   React.useEffect(() => {
     if (!visible) {
@@ -122,6 +132,7 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
     }
     setShowGrid(true);
     setShowTips(true);
+    setChromeCollapsed(false);
     setReloadKey(Date.now());
   }, [visible, profileName]);
 
@@ -144,6 +155,23 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
       button.name === currentButton ? {...button, scale} : button,
     );
     setButtons(next);
+  };
+
+  const handleChangeOpacity = (opacity: number) => {
+    const next = buttons.map(button =>
+      button.name === currentButton ? {...button, opacity} : button,
+    );
+    setButtons(next);
+  };
+
+  const resolveOpacity = (button: ButtonConfig) => button.opacity ?? 1;
+
+  const openButtonOptions = (button: ButtonConfig) => {
+    setCurrentButton(button.name);
+    setCurrentScale(button.scale ?? 1);
+    setCurrentOpacity(resolveOpacity(button));
+    setCurrentShow(button.show ?? true);
+    setShowButtonModal(true);
   };
 
   const handleChangeShow = (value: boolean) => {
@@ -172,30 +200,45 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
           contentContainerStyle={styles.modal}>
           <Card>
             <Card.Content>
-              {currentButton !== 'LeftStick' &&
-                currentButton !== 'RightStick' && (
-                  <>
-                    <View style={styles.title}>
-                      <Text>
-                        {t('Size')}: {currentScale}
-                      </Text>
-                      <Divider style={styles.divider} />
-                    </View>
-                    <Slider
-                      value={currentScale}
-                      minimumValue={0.5}
-                      maximumValue={4}
-                      step={0.1}
-                      onValueChange={val => {
-                        const _val = Math.round(val * 10) / 10;
-                        setCurrentScale(_val);
-                        handleChangeSize(_val);
-                      }}
-                      minimumTrackTintColor={theme.colors.primary}
-                      maximumTrackTintColor="grey"
-                    />
-                  </>
-                )}
+              <View style={styles.title}>
+                <Text>
+                  {t('Size')}: {currentScale}
+                </Text>
+                <Divider style={styles.divider} />
+              </View>
+              <Slider
+                value={currentScale}
+                minimumValue={0.5}
+                maximumValue={isStickButton(currentButton) ? 2.5 : 4}
+                step={0.1}
+                onValueChange={val => {
+                  const _val = Math.round(val * 10) / 10;
+                  setCurrentScale(_val);
+                  handleChangeSize(_val);
+                }}
+                minimumTrackTintColor={theme.colors.primary}
+                maximumTrackTintColor="grey"
+              />
+
+              <View style={styles.title}>
+                <Text>
+                  {t('Opacity')}: {Math.round(currentOpacity * 100)}%
+                </Text>
+                <Divider style={styles.divider} />
+              </View>
+              <Slider
+                value={currentOpacity}
+                minimumValue={0.1}
+                maximumValue={1}
+                step={0.05}
+                onValueChange={val => {
+                  const _val = Math.round(val * 20) / 20;
+                  setCurrentOpacity(_val);
+                  handleChangeOpacity(_val);
+                }}
+                minimumTrackTintColor={theme.colors.primary}
+                maximumTrackTintColor="grey"
+              />
 
               <View style={styles.title}>
                 <Text>{t('ShowTitle')}</Text>
@@ -241,29 +284,47 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
   const renderButtons = () => (
     <>
       {buttons.map(button => {
-        if (button.name === 'LeftStick' || button.name === 'RightStick') {
+        if (isStickButton(button.name)) {
           if (!button.show) {
             return null;
           }
+          const stickSize = Math.round(
+            STICK_PREVIEW_SIZE * (button.scale ?? 1),
+          );
           return (
             <Draggable
               x={button.x}
               y={button.y}
               key={button.name + reloadKey}
-              renderSize={100}
-              renderColor="white"
-              isCircle
-              onShortPressRelease={() => {
-                setCurrentButton(button.name);
-                setCurrentScale(1);
-                setCurrentShow(button.show ?? true);
-                setShowButtonModal(true);
-              }}
+              renderSize={stickSize}
+              onShortPressRelease={() => openButtonOptions(button)}
               onDragRelease={(_, __, bounds) => {
                 handleDrag(button.name, bounds.left, bounds.top);
                 setReloadKey(Date.now());
-              }}
-            />
+              }}>
+              <View style={{opacity: resolveOpacity(button)}}>
+                <View
+                  style={[
+                    styles.stickBase,
+                    {
+                      width: stickSize,
+                      height: stickSize,
+                      borderRadius: stickSize / 2,
+                    },
+                  ]}>
+                  <View
+                    style={[
+                      styles.stickHandle,
+                      {
+                        width: stickSize * 0.45,
+                        height: stickSize * 0.45,
+                        borderRadius: stickSize * 0.225,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+            </Draggable>
           );
         }
         if (!button.show) {
@@ -274,26 +335,89 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
             x={button.x}
             y={button.y}
             key={button.name + reloadKey}
-            onShortPressRelease={() => {
-              setCurrentButton(button.name);
-              setCurrentScale(button.scale || 1);
-              setCurrentShow(button.show ?? true);
-              setShowButtonModal(true);
-            }}
+            onShortPressRelease={() => openButtonOptions(button)}
             onDragRelease={(_, __, bounds) => {
               handleDrag(button.name, bounds.left, bounds.top);
               setReloadKey(Date.now());
             }}>
-            <GamepadButton
-              name={button.name}
-              width={button.width ?? 50}
-              height={button.height ?? 50}
-              scale={button.scale ?? 1}
-            />
+            <View style={{opacity: resolveOpacity(button)}}>
+              <GamepadButton
+                name={button.name}
+                width={button.width ?? 50}
+                height={button.height ?? 50}
+                scale={button.scale ?? 1}
+              />
+            </View>
           </Draggable>
         );
       })}
     </>
+  );
+
+  const renderToolbar = () => (
+    <View
+      style={[styles.toolbarWrap, {top: Math.max(insets.top + 8, 76)}]}
+      pointerEvents="box-none">
+      {chromeCollapsed ? (
+        <IconButton
+          mode="contained"
+          icon="tune"
+          size={18}
+          onPress={() => setChromeCollapsed(false)}
+        />
+      ) : (
+        <View style={styles.toolbar}>
+          <Text style={styles.profileText} numberOfLines={1}>
+            {profileName || t('Default')}
+          </Text>
+          <View style={styles.toolbarSeparator} />
+          <Button
+            mode="text"
+            compact
+            icon="content-save"
+            textColor="#fff"
+            labelStyle={styles.toolbarLabel}
+            style={styles.toolbarButton}
+            onPress={handleSave}>
+            {t('Save')}
+          </Button>
+          <Button
+            mode="text"
+            compact
+            icon="backup-restore"
+            textColor="#fff"
+            labelStyle={styles.toolbarLabel}
+            style={styles.toolbarButton}
+            onPress={handleReset}>
+            {t('Reset')}
+          </Button>
+          <Button
+            mode="text"
+            compact
+            icon="close"
+            textColor="#fff"
+            labelStyle={styles.toolbarLabel}
+            style={styles.toolbarButton}
+            onPress={onCancel}>
+            {t('Cancel')}
+          </Button>
+          <IconButton
+            icon={showGrid ? 'grid' : 'grid-off'}
+            size={20}
+            iconColor="#fff"
+            style={styles.collapseButton}
+            onPress={() => setShowGrid(!showGrid)}
+          />
+          <IconButton
+            icon="chevron-up"
+            size={20}
+            iconColor="#fff"
+            style={styles.collapseButton}
+            onPress={() => setChromeCollapsed(true)}
+          />
+        </View>
+      )}
+    </View>
   );
 
   return (
@@ -304,42 +428,7 @@ const VirtualGamepadEditor: React.FC<VirtualGamepadEditorProps> = ({
 
         {showGrid && <GridBackground gridSize={20} />}
 
-        <View style={styles.actions}>
-          <Button
-            mode="contained"
-            onPress={handleSave}
-            style={styles.actionButton}>
-            {t('Save')}
-          </Button>
-          <Button
-            mode="outlined"
-            onPress={handleReset}
-            style={styles.actionButton}>
-            {t('Reset')}
-          </Button>
-          <Button mode="text" onPress={onCancel} style={styles.actionButton}>
-            {t('Cancel')}
-          </Button>
-        </View>
-
-        <TouchableOpacity
-          style={styles.gridToggle}
-          onPress={() => setShowGrid(!showGrid)}>
-          <Text style={styles.gridToggleText}>
-            {showGrid ? 'Hide Grid' : 'Show Grid'}
-          </Text>
-        </TouchableOpacity>
-
-        <View style={styles.profileBadge}>
-          <Text style={styles.profileText}>
-            Profile: {profileName || 'Default'}
-          </Text>
-          <IconButton
-            icon="close"
-            onPress={onCancel}
-            style={styles.closeButton}
-          />
-        </View>
+        {renderToolbar()}
 
         {renderButtons()}
       </View>
@@ -365,48 +454,55 @@ const styles = StyleSheet.create({
   divider: {
     marginTop: 10,
   },
-  actions: {
+  toolbarWrap: {
     position: 'absolute',
-    top: 20,
-    left: 20,
-    right: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    top: 8,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
     zIndex: 1000,
   },
-  actionButton: {
-    flex: 1,
-    marginHorizontal: 8,
-  },
-  gridToggle: {
-    position: 'absolute',
-    bottom: 20,
-    left: 20,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
-    zIndex: 1000,
-  },
-  gridToggleText: {
-    color: '#fff',
-  },
-  profileBadge: {
-    position: 'absolute',
-    top: 20,
-    right: 20,
+  toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    backgroundColor: 'rgba(0,0,0,0.62)',
+    borderRadius: 24,
+    paddingLeft: 10,
+    paddingRight: 4,
+    paddingVertical: 2,
+    maxWidth: '92%',
+  },
+  toolbarButton: {
+    marginHorizontal: 0,
+  },
+  toolbarLabel: {
+    fontSize: 12,
+    marginHorizontal: 4,
+  },
+  toolbarSeparator: {
+    width: StyleSheet.hairlineWidth,
+    alignSelf: 'stretch',
+    marginVertical: 8,
+    marginLeft: 10,
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  collapseButton: {
+    margin: 0,
+  },
+  stickBase: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.9)',
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  stickHandle: {
+    backgroundColor: '#fff',
   },
   profileText: {
     color: '#fff',
-  },
-  closeButton: {
-    marginLeft: 4,
+    fontSize: 12,
+    maxWidth: 180,
   },
 });
 

@@ -146,7 +146,6 @@ export default {
     'Signal server': 'सिग्नल सर्वर',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'वेब कर्नेल में वर्चुअल पैड काम नहीं करेगा।',
-    'Config opacity of virtual gamepad': 'वर्चुअल पैड की पारदर्शिता',
     'Display settings': 'डिस्प्ले सेटिंग्स',
     'Override native Xbox gamepad support':
       'सिस्टम कंट्रोलर सपोर्ट को ओवरराइड करें',
@@ -163,10 +162,17 @@ export default {
     'Customize virtual buttons': 'वर्चुअल बटन कस्टमाइज़ करें',
     'Customize buttons of virtual gamepad': 'वर्चुअल पैड के लेआउट को बदलें।',
     'Edit Virtual Gamepad': 'वर्चुअल पैड संपादित करें',
+    'Layout applied: {{name}}': 'लेआउट लागू किया गया: {{name}}',
+    'Select Layout': 'लेआउट चुनें',
+    'Restored default layout': 'डिफ़ॉल्ट लेआउट पुनर्स्थापित',
+    'Default layout': 'डिफ़ॉल्ट लेआउट',
+    'Select a custom layout in settings first': 'पहले सेटिंग में कस्टम लेआउट चुनें',
     'Click on an element to set its size and display':
       'आकार और दिखावट सेट करने के लिए क्लिक करें।',
     'Drag elements to adjust their position': 'स्थिति बदलने के लिए खींचें।',
     'Name can not be empty': 'नाम खाली नहीं हो सकता',
+    'Name already exists': 'यह नाम पहले से मौजूद है',
+    Rename: 'नाम बदलें',
     'Show performance': 'प्रदर्शन दिखाएं',
     'Always display the performance panel': 'हमेशा प्रदर्शन पैनल दिखाएं',
     'Performance show style': 'प्रदर्शन की शैली',
@@ -203,6 +209,7 @@ export default {
     TurnServerSettings: 'TURN सर्वर सेटिंग्स',
     Custom: 'कस्टम',
     Size: 'आकार',
+    Opacity: 'अपारदर्शिता',
     ShowTitle: 'शीर्षक दिखाएं',
     Show: 'दिखाएं',
     Hide: 'छिपाएं',
@@ -231,7 +238,6 @@ export default {
     DT: 'DT',
     Download: 'डाउनलोड',
     'Serve & Connection': 'सेवा और कनेक्शन',
-    'Virtual Opacity': 'वर्चुअल पारदर्शिता',
     virtual_joystick_title: 'वर्चुअल जॉयस्टिक लेआउट',
     virtual_joystick_desc: 'जॉयस्टिक को फिक्स्ड या फ्री मोड पर सेट करें।',
     virtual_joystick_tips:

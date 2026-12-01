@@ -144,7 +144,6 @@ export default {
     'Signal server': '信令伺服器',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       '選擇手柄驅動內核，在 Web 內核下你將無法使用虛擬手柄',
-    'Config opacity of virtual gamepad': '設置虛擬按鍵透明度',
     'Display settings': '畫面設置',
     'Override native Xbox gamepad support': '覆寫原生 Xbox 手把支援',
     bind_usb_device_description:
@@ -163,10 +162,17 @@ export default {
     'Customize buttons of virtual gamepad':
       '自訂属于自己的虚拟按键布局，可以编辑多套按键布局并按需使用',
     'Edit Virtual Gamepad': '編輯虛擬手柄',
+    'Layout applied: {{name}}': '已切換佈局：{{name}}',
+    'Select Layout': '選擇佈局',
+    'Restored default layout': '已恢復預設佈局',
+    'Default layout': '預設佈局',
+    'Select a custom layout in settings first': '請先在設定中選擇自訂佈局',
     'Click on an element to set its size and display':
       '👆点击元素設定元素大小及顯示',
     'Drag elements to adjust their position': '✋拖动元素调整位置',
     'Name can not be empty': '名称不能为空',
+    'Name already exists': '名稱已存在',
+    Rename: '重新命名',
     'Show performance': '顯示效能面板',
     'Always display the performance panel': '始終顯示效能面板',
     'Performance show style': '性能展示样式',
@@ -202,6 +208,7 @@ export default {
     TurnServerSettings: 'TURN伺服器',
     Custom: '自定義',
     Size: '大小',
+    Opacity: '透明度',
     ShowTitle: '展示',
     Show: '顯示',
     Hide: '隱藏',
@@ -230,7 +237,6 @@ export default {
     DT: '解碼',
     Download: '下載',
     'Serve & Connection': '服務與連接',
-    'Virtual Opacity': '虛擬按鍵透明度',
     virtual_joystick_title: '虛擬搖桿佈局',
     virtual_joystick_desc: '可設置虛擬搖桿佈局為固定/自由模式',
     virtual_joystick_tips:

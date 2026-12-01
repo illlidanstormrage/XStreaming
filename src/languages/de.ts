@@ -146,7 +146,6 @@ export default {
     'Signal server': 'Signalisierungsserver',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Select the gamepad kernel. The virtual gamepad is unavailable with the Web kernel.',
-    'Config opacity of virtual gamepad': 'Configure virtual gamepad opacity',
     'Display settings': 'Anzeigeeinstellungen',
     'Override native Xbox gamepad support':
       'Native Xbox-Gamepad-Unterstützung überschreiben',
@@ -166,11 +165,18 @@ export default {
     'Customize buttons of virtual gamepad':
       'Customize your virtual gamepad layout. You can edit multiple layouts and use them as needed.',
     'Edit Virtual Gamepad': 'Virtuelles Gamepad bearbeiten',
+    'Layout applied: {{name}}': 'Layout angewendet: {{name}}',
+    'Select Layout': 'Layout auswählen',
+    'Restored default layout': 'Standardlayout wiederhergestellt',
+    'Default layout': 'Standardlayout',
+    'Select a custom layout in settings first': 'Bitte zuerst in den Einstellungen ein eigenes Layout auswählen',
     'Click on an element to set its size and display':
       'Tap an element to set its size and visibility',
     'Drag elements to adjust their position':
       'Elemente ziehen, um ihre Position anzupassen',
     'Name can not be empty': 'Name cannot be empty',
+    'Name already exists': 'Name ist bereits vorhanden',
+    Rename: 'Umbenennen',
     'Show performance': 'Leistung anzeigen',
     'Always display the performance panel': 'Leistungsanzeige immer anzeigen',
     'Performance show style': 'Stil der Leistungsanzeige',
@@ -209,6 +215,7 @@ export default {
     TurnServerSettings: 'TURN-Server',
     Custom: 'Benutzerdefiniert',
     Size: 'Größe',
+    Opacity: 'Deckkraft',
     ShowTitle: 'Anzeige',
     Show: 'Anzeigen',
     Hide: 'Ausblenden',
@@ -237,7 +244,6 @@ export default {
     DT: 'Dekodierung',
     Download: 'Herunterladen',
     'Serve & Connection': 'Dienst und Verbindung',
-    'Virtual Opacity': 'Transparenz virtueller Tasten',
     virtual_joystick_title: 'Virtual joystick layout',
     virtual_joystick_desc:
       'Set the virtual joystick layout to fixed or free mode',

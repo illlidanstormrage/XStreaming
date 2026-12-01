@@ -149,8 +149,6 @@ export default {
     'Signal server': 'Servidor de conexão',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Escolha o sistema usado para controlar o controle. O controle virtual não funciona no modo Web.',
-    'Config opacity of virtual gamepad':
-      'Configurar a transparência do controle virtual',
     'Display settings': 'Configurações de imagem',
     'Override native Xbox gamepad support':
       'Substituir o suporte padrão do controle Xbox',
@@ -170,11 +168,18 @@ export default {
     'Customize buttons of virtual gamepad':
       'Personalize o layout do seu controle virtual. Você pode criar vários layouts e utilizá-los conforme necessário.',
     'Edit Virtual Gamepad': 'Editar controle virtual',
+    'Layout applied: {{name}}': 'Layout aplicado: {{name}}',
+    'Select Layout': 'Selecionar layout',
+    'Restored default layout': 'Layout padrão restaurado',
+    'Default layout': 'Layout padrão',
+    'Select a custom layout in settings first': 'Selecione primeiro um layout personalizado nas configurações',
     'Click on an element to set its size and display':
       'Toque em um elemento para definir seu tamanho e visibilidade.',
     'Drag elements to adjust their position':
       'Arraste os elementos para ajustar sua posição.',
     'Name can not be empty': 'O nome não pode estar vazio',
+    'Name already exists': 'O nome já existe',
+    Rename: 'Renomear',
     'Show performance': 'Mostrar desempenho',
     'Always display the performance panel':
       'Sempre mostrar o painel de desempenho',
@@ -214,6 +219,7 @@ export default {
     TurnServerSettings: 'Servidor intermediário',
     Custom: 'Personalizado',
     Size: 'Tamanho',
+    Opacity: 'Opacidade',
     ShowTitle: 'Exibir',
     Show: 'Exibir',
     Hide: 'Ocultar',
@@ -242,7 +248,6 @@ export default {
     DT: 'Processamento do vídeo',
     Download: 'Baixar',
     'Serve & Connection': 'Servidor e conexão',
-    'Virtual Opacity': 'Transparência dos botões virtuais',
     virtual_joystick_title: 'Layout do analógico virtual',
     virtual_joystick_desc:
       'Escolher se o analógico virtual ficará fixo ou poderá ser usado livremente na tela.',

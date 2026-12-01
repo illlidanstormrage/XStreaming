@@ -165,7 +165,6 @@ export default {
     'Signal server': 'Server sinyal',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Pilih kernel kontroler. Kontroler virtual tidak dapat digunakan pada kernel Web.',
-    'Config opacity of virtual gamepad': 'Atur tingkat transparansi tombol virtual',
     'Display settings': 'Pengaturan tampilan',
     'Override native Xbox gamepad support':
       'Gantikan driver kontroler bawaan Android',
@@ -185,11 +184,18 @@ export default {
     'Customize buttons of virtual gamepad':
       'Sesuaikan tata letak tombol kontroler virtual Anda. Anda dapat menyimpan beberapa profil tata letak sesuai kebutuhan.',
     'Edit Virtual Gamepad': 'Edit Kontroler Virtual',
+    'Layout applied: {{name}}': 'Tata letak diterapkan: {{name}}',
+    'Select Layout': 'Pilih tata letak',
+    'Restored default layout': 'Tata letak default dipulihkan',
+    'Default layout': 'Tata letak default',
+    'Select a custom layout in settings first': 'Pilih tata letak kustom di pengaturan terlebih dahulu',
     'Click on an element to set its size and display':
       'Ketuk tombol/elemen untuk mengatur ukuran dan visibilitasnya',
     'Drag elements to adjust their position':
       'Geser tombol untuk menyesuaikan posisinya di layar',
     'Name can not be empty': 'Nama profil tidak boleh kosong',
+    'Name already exists': 'Nama sudah ada',
+    Rename: 'Ganti nama',
     'Show performance': 'Tampilkan performa',
     'Always display the performance panel':
       'Selalu tampilkan overlay panel statistik performa',
@@ -229,6 +235,7 @@ export default {
     TurnServerSettings: 'Server TURN',
     Custom: 'Kustom',
     Size: 'Ukuran',
+    Opacity: 'Opasitas',
     ShowTitle: 'Tampilan',
     Show: 'Tampilkan',
     Hide: 'Sembunyikan',
@@ -257,7 +264,6 @@ export default {
     DT: 'DT',
     Download: 'Unduh',
     'Serve & Connection': 'Layanan & Koneksi',
-    'Virtual Opacity': 'Transparansi tombol virtual',
     virtual_joystick_title: 'Tata letak joystick virtual',
     virtual_joystick_desc:
       'Atur mode joystick virtual ke posisi tetap (Fixed) atau posisi dinamis bebas (Free)',

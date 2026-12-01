@@ -163,7 +163,6 @@ export default {
     'Signal server': 'Signal server',
     'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
       'Select the gamepad kernel. The virtual gamepad is unavailable with the Web kernel.',
-    'Config opacity of virtual gamepad': 'Configure virtual gamepad opacity',
     'Display settings': 'Display settings',
     'Override native Xbox gamepad support':
       'Override native Xbox gamepad support',
@@ -183,11 +182,18 @@ export default {
     'Customize buttons of virtual gamepad':
       'Customize your virtual gamepad layout. You can edit multiple layouts and use them as needed.',
     'Edit Virtual Gamepad': 'Edit Virtual Gamepad',
+    'Layout applied: {{name}}': 'Layout applied: {{name}}',
+    'Select Layout': 'Select Layout',
+    'Restored default layout': 'Restored default layout',
+    'Default layout': 'Default layout',
+    'Select a custom layout in settings first': 'Select a custom layout in settings first',
     'Click on an element to set its size and display':
       'Tap an element to set its size and visibility',
     'Drag elements to adjust their position':
       'Drag elements to adjust their position',
     'Name can not be empty': 'Name cannot be empty',
+    'Name already exists': 'Name already exists',
+    Rename: 'Rename',
     'Show performance': 'Show performance',
     'Always display the performance panel':
       'Always display the performance panel',
@@ -227,6 +233,7 @@ export default {
     TurnServerSettings: 'TURN server',
     Custom: 'Custom',
     Size: 'Size',
+    Opacity: 'Opacity',
     ShowTitle: 'Display',
     Show: 'Show',
     Hide: 'Hide',
@@ -255,7 +262,6 @@ export default {
     DT: 'DT',
     Download: 'Download',
     'Serve & Connection': 'Service and connection',
-    'Virtual Opacity': 'Virtual button opacity',
     virtual_joystick_title: 'Virtual joystick layout',
     virtual_joystick_desc:
       'Set the virtual joystick layout to fixed or free mode',

@@ -17,7 +17,7 @@ import {
   getSettings as getUserSettings,
   saveSettings as saveUserSettings,
 } from '../store/settingStore';
-import {getSettings} from '../store/gamepadStore';
+import {getSettings, renameSetting} from '../store/gamepadStore';
 import {shiftColor} from '../utils/themeColor';
 import {
   useGamepadNavigation,
@@ -33,6 +33,8 @@ function VirtualGamepadSettingsScreen({navigation}) {
   const [userSettings, setUserSettings] = React.useState<any>({});
   const [settings, setSettings] = React.useState<any>([]);
   const [showAddModal, setShowAddModal] = React.useState(false);
+  const [showRenameModal, setShowRenameModal] = React.useState(false);
+  const [renameValue, setRenameValue] = React.useState('');
   const [focusedIndex, setFocusedIndex] = React.useState<number>(0);
   const [isGamepadActive, setIsGamepadActive] = useGamepadActiveState(false);
   const scrollViewRef = React.useRef<ScrollView>(null);
@@ -70,6 +72,40 @@ function VirtualGamepadSettingsScreen({navigation}) {
     navigation.navigate('CustomGamepad', {name: value});
   };
 
+  const isCustomLayout = value !== '' && settings.includes(value);
+
+  let renameErrorText = '';
+  const trimmedRename = renameValue.trim();
+  if (!trimmedRename) {
+    renameErrorText = t('Name can not be empty');
+  } else if (trimmedRename !== value && settings.includes(trimmedRename)) {
+    renameErrorText = t('Name already exists');
+  }
+
+  const handleConfirmRename = () => {
+    if (renameErrorText) {
+      return;
+    }
+    const nextName = renameValue.trim();
+    if (nextName !== value) {
+      if (!renameSetting(value, nextName)) {
+        return;
+      }
+      setSettings(Object.keys(getSettings()));
+      if (userSettings.custom_virtual_gamepad === value) {
+        const nextUserSettings = {
+          ...userSettings,
+          custom_virtual_gamepad: nextName,
+        };
+        setUserSettings(nextUserSettings);
+        saveUserSettings(nextUserSettings);
+      }
+      setValue(nextName);
+    }
+    setShowRenameModal(false);
+    setRenameValue('');
+  };
+
   const allOptions = React.useMemo(() => ['', ...settings], [settings]);
   const actionButtons = React.useMemo(() => {
     const btns: Array<{key: string; label: string; action: () => void}> = [
@@ -77,10 +113,24 @@ function VirtualGamepadSettingsScreen({navigation}) {
     ];
     if (value !== '') {
       btns.push({key: 'edit', label: t('Edit'), action: handleEdit});
+      if (isCustomLayout) {
+        btns.push({
+          key: 'rename',
+          label: t('Rename'),
+          action: () => {
+            setRenameValue(value);
+            setShowRenameModal(true);
+          },
+        });
+      }
     }
-    btns.push({key: 'back', label: t('Back'), action: () => navigation.goBack()});
+    btns.push({
+      key: 'back',
+      label: t('Back'),
+      action: () => navigation.goBack(),
+    });
     return btns;
-  }, [value, t, handleSave, handleEdit, navigation]);
+  }, [value, isCustomLayout, t, handleSave, handleEdit, navigation]);
 
   const totalCount = allOptions.length + actionButtons.length;
 
@@ -95,20 +145,22 @@ function VirtualGamepadSettingsScreen({navigation}) {
     }
   }, [focusedIndex, allOptions.length]);
 
+  const modalOpen = showAddModal || showRenameModal;
+
   useGamepadNavigation({
-    priority: showAddModal ? 15 : 10,
+    priority: modalOpen ? 15 : 10,
     onUp: () => {
-      if (showAddModal) return;
+      if (modalOpen) return;
       setIsGamepadActive(true);
       setFocusedIndex(prev => Math.max(0, prev - 1));
     },
     onDown: () => {
-      if (showAddModal) return;
+      if (modalOpen) return;
       setIsGamepadActive(true);
       setFocusedIndex(prev => Math.min(totalCount - 1, prev + 1));
     },
     onSelect: () => {
-      if (showAddModal) return;
+      if (modalOpen) return;
       setIsGamepadActive(true);
       if (focusedIndex < allOptions.length) {
         setValue(allOptions[focusedIndex]);
@@ -122,6 +174,8 @@ function VirtualGamepadSettingsScreen({navigation}) {
     onBack: () => {
       if (showAddModal) {
         setShowAddModal(false);
+      } else if (showRenameModal) {
+        setShowRenameModal(false);
       } else {
         navigation.goBack();
       }
@@ -135,6 +189,9 @@ function VirtualGamepadSettingsScreen({navigation}) {
   if (!name.trim()) {
     isError = true;
     errorText = t('Name can not be empty');
+  } else if (settings.includes(name.trim())) {
+    isError = true;
+    errorText = t('Name already exists');
   }
 
   const heroCardStyle = React.useMemo(
@@ -175,7 +232,7 @@ function VirtualGamepadSettingsScreen({navigation}) {
                 mode="contained"
                 style={{marginTop: 20}}
                 onPress={() => {
-                  const _name = name;
+                  const _name = name.trim();
                   if (!isError) {
                     setShowAddModal(false);
                     setName('');
@@ -184,6 +241,34 @@ function VirtualGamepadSettingsScreen({navigation}) {
                     }, 300);
                   }
                 }}>
+                {t('Confirm')}
+              </Button>
+            </Card.Content>
+          </Card>
+        </Modal>
+      </Portal>
+
+      <Portal>
+        <Modal
+          visible={showRenameModal}
+          onDismiss={() => setShowRenameModal(false)}
+          contentContainerStyle={styles.modal}>
+          <Card>
+            <Card.Content>
+              <TextInput
+                label={t('Rename')}
+                value={renameValue}
+                onChangeText={setRenameValue}
+                autoFocus
+              />
+              <HelperText type="error" visible={!!renameErrorText}>
+                {renameErrorText}
+              </HelperText>
+
+              <Button
+                mode="contained"
+                style={{marginTop: 20}}
+                onPress={handleConfirmRename}>
                 {t('Confirm')}
               </Button>
             </Card.Content>
@@ -252,7 +337,15 @@ function VirtualGamepadSettingsScreen({navigation}) {
           return (
             <Button
               key={btn.key}
-              mode={isFocused ? 'contained' : btn.key === 'select' ? 'elevated' : btn.key === 'edit' ? 'outlined' : 'text'}
+              mode={
+                isFocused
+                  ? 'contained'
+                  : btn.key === 'select'
+                  ? 'elevated'
+                  : btn.key === 'edit'
+                  ? 'outlined'
+                  : 'text'
+              }
               buttonColor={isFocused ? theme.colors.primary : undefined}
               textColor={isFocused ? '#FFFFFF' : undefined}
               style={[styles.button, isFocused && styles.tvButtonFocused]}
@@ -338,4 +431,3 @@ const styles = StyleSheet.create({
 });
 
 export default VirtualGamepadSettingsScreen;
-
