@@ -8,6 +8,7 @@ import {
   Dimensions,
   useWindowDimensions,
   SafeAreaView,
+  StatusBar,
   NativeModules,
   ToastAndroid,
   BackHandler,
@@ -142,6 +143,13 @@ function HomeScreen({navigation, route}) {
   }, [isFocused]);
 
   const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
+  const moreItemWidth = React.useMemo(() => {
+    if (!isLandscape) {
+      return width / 2 - 40;
+    }
+    return Math.min(240, Math.floor((width - 54) / 3));
+  }, [isLandscape, width]);
   const emptyConsoleCardStyle = React.useMemo(
     () => [styles.emptyConsoleCard, theme.dark && styles.emptyConsoleCardDark],
     [theme.dark],
@@ -154,7 +162,11 @@ function HomeScreen({navigation, route}) {
 
     const updateLayout = () => {
       const {width: w, height: h} = Dimensions.get('window');
-      setNumColumns(w > h ? 4 : 2);
+      if (w > h) {
+        setNumColumns(w >= 900 ? 3 : 2);
+      } else {
+        setNumColumns(2);
+      }
     };
 
     updateLayout();
@@ -951,7 +963,7 @@ function HomeScreen({navigation, route}) {
     } else {
       return (
         <SafeAreaView
-          style={styles.container}
+          style={[styles.container, isLandscape && styles.containerLandscape]}
           onTouchStart={() => {
             if (!Platform.isTV) setIsGamepadActive(false);
           }}>
@@ -961,14 +973,24 @@ function HomeScreen({navigation, route}) {
               styles.scrollContent,
               (isGamepadActive || Platform.isTV) && {paddingBottom: 64},
             ]}>
-            <View style={[styles.blockTitle]}>
-              <Text variant="titleLarge" style={styles.blockTitleText}>
+            <View
+              style={[
+                styles.blockTitle,
+                isLandscape && styles.blockTitleLandscape,
+              ]}>
+              <Text
+                variant={isLandscape ? 'titleSmall' : 'titleLarge'}
+                style={styles.blockTitleText}>
                 {t('Consoles')}
               </Text>
             </View>
 
             {consoles.length > 0 ? (
-              <View style={styles.consoleList}>
+              <View
+                style={[
+                  styles.consoleList,
+                  isLandscape && styles.consoleListLandscape,
+                ]}>
                 <View style={styles.consoleGrid}>
                   {consoles.map((item: any, index: number) => {
                     const isItemFocused =
@@ -980,12 +1002,12 @@ function HomeScreen({navigation, route}) {
                         key={item.serverId || index}
                         style={[
                           styles.consoleItem,
-                          numColumns === 4
-                            ? styles.listItemH
-                            : styles.listItemV,
+                          isLandscape && styles.consoleItemLandscape,
+                          {width: `${Math.floor(100 / numColumns)}%`},
                           isItemFocused && {zIndex: 99, overflow: 'visible'},
                         ]}>
                         <ConsoleItem
+                          compact={isLandscape}
                           isFocused={isItemFocused}
                           consoleItem={item}
                           onPress={() => openStartModeModal(item.serverId)}
@@ -1026,17 +1048,28 @@ function HomeScreen({navigation, route}) {
               </View>
             )}
 
-            <View style={styles.blockTitle}>
-              <Text variant="titleLarge" style={styles.blockTitleText}>
+            <View
+              style={[
+                styles.blockTitle,
+                isLandscape && styles.blockTitleLandscape,
+              ]}>
+              <Text
+                variant={isLandscape ? 'titleSmall' : 'titleLarge'}
+                style={styles.blockTitleText}>
                 {t('More')}
               </Text>
             </View>
 
-            <View style={styles.moreItems}>
+            <View
+              style={[
+                styles.moreItems,
+                isLandscape && styles.moreItemsLandscape,
+              ]}>
               <View
                 style={[
                   styles.moreItem,
-                  {width: width > 600 ? '15%' : width / 2 - 40},
+                  isLandscape && styles.moreItemLandscape,
+                  {width: moreItemWidth},
                   (isGamepadActive || Platform.isTV) &&
                     focusedSection === 'more' &&
                     focusedIndex === 0 && {zIndex: 99, overflow: 'visible'},
@@ -1047,6 +1080,7 @@ function HomeScreen({navigation, route}) {
                     focusedSection === 'more' &&
                     focusedIndex === 0
                   }
+                  compact={isLandscape}
                   title={t('Xcloud')}
                   icon={'google-controller'}
                   color={'#FFB900'}
@@ -1057,7 +1091,8 @@ function HomeScreen({navigation, route}) {
               <View
                 style={[
                   styles.moreItem,
-                  {width: width > 600 ? '15%' : width / 2 - 40},
+                  isLandscape && styles.moreItemLandscape,
+                  {width: moreItemWidth},
                   (isGamepadActive || Platform.isTV) &&
                     focusedSection === 'more' &&
                     focusedIndex === 1 && {zIndex: 99, overflow: 'visible'},
@@ -1068,6 +1103,7 @@ function HomeScreen({navigation, route}) {
                     focusedSection === 'more' &&
                     focusedIndex === 1
                   }
+                  compact={isLandscape}
                   title={t('Achivements')}
                   icon={'trophy'}
                   color={'#E81123'}
@@ -1078,7 +1114,8 @@ function HomeScreen({navigation, route}) {
               <View
                 style={[
                   styles.moreItem,
-                  {width: width > 600 ? '15%' : width / 2 - 40},
+                  isLandscape && styles.moreItemLandscape,
+                  {width: moreItemWidth},
                   (isGamepadActive || Platform.isTV) &&
                     focusedSection === 'more' &&
                     focusedIndex === 2 && {zIndex: 99, overflow: 'visible'},
@@ -1089,6 +1126,7 @@ function HomeScreen({navigation, route}) {
                     focusedSection === 'more' &&
                     focusedIndex === 2
                   }
+                  compact={isLandscape}
                   title={t('Settings')}
                   icon={'cog-outline'}
                   color={'#0078D7'}
@@ -1143,6 +1181,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 40,
     backgroundColor: 'transparent',
+  },
+  containerLandscape: {
+    paddingTop: (StatusBar.currentHeight || 24) + 12,
   },
   scrollView: {
     flex: 1,
@@ -1262,6 +1303,11 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     paddingBottom: 10,
   },
+  consoleListLandscape: {
+    paddingLeft: 6,
+    paddingRight: 6,
+    paddingBottom: 2,
+  },
   consoleGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1269,6 +1315,10 @@ const styles = StyleSheet.create({
   listContainer: {},
   consoleItem: {
     padding: 10,
+  },
+  consoleItemLandscape: {
+    padding: 4,
+    justifyContent: 'center',
   },
   listItemH: {
     width: '25%',
@@ -1284,6 +1334,11 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     marginBottom: 10,
   },
+  blockTitleLandscape: {
+    paddingLeft: 12,
+    paddingBottom: 4,
+    marginBottom: 4,
+  },
   blockTitleText: {
     paddingBottom: 3,
     borderBottomWidth: 1,
@@ -1297,10 +1352,19 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'flex-start',
   },
+  moreItemsLandscape: {
+    paddingLeft: 12,
+    paddingRight: 12,
+    paddingBottom: 12,
+  },
   moreItem: {
     width: '15%',
     marginRight: 20,
     marginBottom: 10,
+  },
+  moreItemLandscape: {
+    marginRight: 10,
+    marginBottom: 0,
   },
   mt10: {
     marginTop: 10,

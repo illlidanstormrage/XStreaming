@@ -4,11 +4,14 @@ import {
   ScrollView,
   Alert,
   View,
+  Pressable,
   NativeModules,
   ToastAndroid,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
-import {Text} from 'react-native-paper';
+import {Text, useTheme} from 'react-native-paper';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import Spinner from '../components/Spinner';
 import {getSettings, resetSettings} from '../store/settingStore';
 import SettingItem from '../components/SettingItem';
@@ -83,7 +86,11 @@ const writeCollapsedSections = (sections: string[]) => {
 
 function SettingsScreen({navigation}) {
   const {t, i18n} = useTranslation();
+  const theme = useTheme();
   const authentication = useSelector((state: any) => state.authentication);
+
+  const {width: windowWidth, height: windowHeight} = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
 
   const [isGamepadActive, setIsGamepadActive] = useGamepadActiveState();
   const [focusedIndex, setFocusedIndex] = React.useState(0);
@@ -370,7 +377,101 @@ function SettingsScreen({navigation}) {
     );
   }, [settingActions.length]);
 
+  const [menuIndex, setMenuIndex] = React.useState(0);
+  const [itemIndex, setItemIndex] = React.useState(0);
+  const [focusedPane, setFocusedPane] = React.useState<'menu' | 'items'>(
+    'menu',
+  );
+  const [activeSectionKey, setActiveSectionKey] = React.useState<string>(
+    () => sections[0]?.key || 'bases',
+  );
+
+  const activeSection = React.useMemo(() => {
+    return (
+      sections.find(section => section.key === activeSectionKey) || sections[0]
+    );
+  }, [sections, activeSectionKey]);
+
+  const activeItems = React.useMemo(
+    () => activeSection?.items || [],
+    [activeSection],
+  );
+
+  React.useEffect(() => {
+    const idx = sections.findIndex(section => section.key === activeSectionKey);
+    if (idx < 0) {
+      setActiveSectionKey(sections[0]?.key || 'bases');
+      setMenuIndex(0);
+      setItemIndex(0);
+    } else if (idx !== menuIndex) {
+      setMenuIndex(idx);
+    }
+  }, [sections, activeSectionKey, menuIndex]);
+
+  React.useEffect(() => {
+    setItemIndex(prev => Math.min(prev, Math.max(0, activeItems.length - 1)));
+  }, [activeItems.length]);
+
+  const menuScrollRef = React.useRef<ScrollView>(null);
+  const itemsScrollRef = React.useRef<ScrollView>(null);
+  const menuLayouts = React.useRef<Record<number, {y: number; height: number}>>(
+    {},
+  );
+  const itemLayouts = React.useRef<Record<number, {y: number; height: number}>>(
+    {},
+  );
+  const menuViewHeight = React.useRef<number>(0);
+  const itemsViewHeight = React.useRef<number>(0);
+
+  const scrollPaneTo = React.useCallback(
+    (pane: 'menu' | 'items', index: number) => {
+      const layouts =
+        pane === 'menu' ? menuLayouts.current : itemLayouts.current;
+      const layout = layouts[index];
+      if (!layout) {
+        return;
+      }
+      const ref =
+        pane === 'menu' ? menuScrollRef.current : itemsScrollRef.current;
+      const viewHeight =
+        (pane === 'menu' ? menuViewHeight.current : itemsViewHeight.current) ||
+        320;
+      const targetY = Math.max(
+        0,
+        layout.y - Math.max(0, (viewHeight - layout.height) / 2),
+      );
+      ref?.scrollTo({y: targetY, animated: true});
+    },
+    [],
+  );
+
+  React.useEffect(() => {
+    itemLayouts.current = {};
+  }, [activeSectionKey]);
+
+  React.useEffect(() => {
+    if (!isLandscape) {
+      return;
+    }
+    if (!(isGamepadActive || Platform.isTV)) {
+      return;
+    }
+    if (focusedPane === 'menu') {
+      scrollPaneTo('menu', menuIndex);
+    } else {
+      scrollPaneTo('items', itemIndex);
+    }
+  }, [
+    isLandscape,
+    isGamepadActive,
+    focusedPane,
+    menuIndex,
+    itemIndex,
+    scrollPaneTo,
+  ]);
+
   useGamepadNavigation({
+    enabled: !isLandscape,
     onUp: () => {
       setFocusedIndex(prev => Math.max(0, prev - 1));
     },
@@ -387,13 +488,69 @@ function SettingsScreen({navigation}) {
     },
   });
 
-  const itemLayouts = React.useRef<Record<number, {y: number; height: number}>>(
-    {},
-  );
+  useGamepadNavigation({
+    enabled: isLandscape,
+    onUp: () => {
+      if (focusedPane === 'menu') {
+        const next = Math.max(0, menuIndex - 1);
+        setMenuIndex(next);
+        if (sections[next]) {
+          setActiveSectionKey(sections[next].key);
+          setItemIndex(0);
+        }
+      } else {
+        setItemIndex(prev => Math.max(0, prev - 1));
+      }
+    },
+    onDown: () => {
+      if (focusedPane === 'menu') {
+        const next = Math.min(sections.length - 1, menuIndex + 1);
+        setMenuIndex(next);
+        if (sections[next]) {
+          setActiveSectionKey(sections[next].key);
+          setItemIndex(0);
+        }
+      } else {
+        setItemIndex(prev => Math.min(activeItems.length - 1, prev + 1));
+      }
+    },
+    onLeft: () => {
+      if (focusedPane === 'items') {
+        setFocusedPane('menu');
+      }
+    },
+    onRight: () => {
+      if (focusedPane === 'menu' && activeItems.length > 0) {
+        setItemIndex(0);
+        setFocusedPane('items');
+      }
+    },
+    onSelect: () => {
+      if (focusedPane === 'menu') {
+        if (sections[menuIndex]) {
+          setActiveSectionKey(sections[menuIndex].key);
+        }
+        setItemIndex(0);
+        setFocusedPane('items');
+        return;
+      }
+      const item = activeItems[itemIndex];
+      if (item) {
+        item.onPress();
+      }
+    },
+    onBack: () => {
+      navigation.goBack();
+    },
+  });
+
+  const itemLayoutsPortrait = React.useRef<
+    Record<number, {y: number; height: number}>
+  >({});
   const scrollViewHeight = React.useRef<number>(0);
 
   const scrollToFocused = React.useCallback((index: number) => {
-    const layout = itemLayouts.current[index];
+    const layout = itemLayoutsPortrait.current[index];
     if (layout && scrollViewRef.current) {
       const viewH = scrollViewHeight.current || 600;
       const targetY = Math.max(0, layout.y - (viewH - layout.height) / 2);
@@ -402,10 +559,10 @@ function SettingsScreen({navigation}) {
   }, []);
 
   React.useEffect(() => {
-    if (isGamepadActive || Platform.isTV) {
+    if (!isLandscape && (isGamepadActive || Platform.isTV)) {
       scrollToFocused(focusedIndex);
     }
-  }, [focusedIndex, isGamepadActive, scrollToFocused]);
+  }, [focusedIndex, isGamepadActive, scrollToFocused, isLandscape]);
 
   React.useEffect(() => {
     log.info('settings page show');
@@ -421,7 +578,7 @@ function SettingsScreen({navigation}) {
         key={item.key}
         onLayout={e => {
           const l = e.nativeEvent.layout;
-          itemLayouts.current[index] = {y: l.y, height: l.height};
+          itemLayoutsPortrait.current[index] = {y: l.y, height: l.height};
           if (focusedIndex === index && (isGamepadActive || Platform.isTV)) {
             scrollToFocused(index);
           }
@@ -436,6 +593,184 @@ function SettingsScreen({navigation}) {
     );
   };
 
+  const renderPortraitContent = () => (
+    <ScrollView
+      ref={scrollViewRef}
+      removeClippedSubviews={false}
+      onLayout={e => {
+        scrollViewHeight.current = e.nativeEvent.layout.height;
+      }}
+      contentContainerStyle={{
+        paddingBottom: isGamepadActive || Platform.isTV ? 160 : 20,
+      }}>
+      {sections.map(section => {
+        const collapsed = collapsedSectionSet.has(section.key);
+        return (
+          <React.Fragment key={section.key}>
+            <SettingsSectionHeader
+              sectionKey={section.key}
+              title={section.title}
+              collapsed={collapsed}
+              onToggle={toggleSection}
+            />
+
+            {!collapsed && section.items.map(item => renderItem(item))}
+          </React.Fragment>
+        );
+      })}
+
+      <View style={styles.version}>
+        <Text style={styles.versionText} variant="titleMedium">
+          {t('Version')}: v{pkg.version}
+        </Text>
+        <Text style={styles.versionText} variant="titleSmall">
+          © 2024-{new Date().getFullYear()} Geocld
+        </Text>
+      </View>
+    </ScrollView>
+  );
+
+  const menuPaneWidth = Math.min(
+    230,
+    Math.max(140, Math.round(windowWidth * 0.3)),
+  );
+
+  const renderLandscapeContent = () => {
+    const interactionsEnabled = isGamepadActive || Platform.isTV;
+    return (
+      <View style={styles.splitRoot}>
+        <ScrollView
+          ref={menuScrollRef}
+          style={[styles.menuPane, {width: menuPaneWidth}]}
+          contentContainerStyle={styles.menuPaneContent}
+          onLayout={e => {
+            menuViewHeight.current = e.nativeEvent.layout.height;
+          }}>
+          {sections.map((section, index) => {
+            const isActive = section.key === activeSection?.key;
+            const isFocused =
+              interactionsEnabled &&
+              focusedPane === 'menu' &&
+              menuIndex === index;
+            return (
+              <Pressable
+                key={section.key}
+                onLayout={e => {
+                  const l = e.nativeEvent.layout;
+                  menuLayouts.current[index] = {y: l.y, height: l.height};
+                }}
+                onPress={() => {
+                  setMenuIndex(index);
+                  setActiveSectionKey(section.key);
+                  setItemIndex(0);
+                  setFocusedPane('items');
+                }}
+                style={({pressed}) => [
+                  styles.menuRow,
+                  isActive && [
+                    styles.menuRowActive,
+                    {
+                      backgroundColor: theme.dark
+                        ? 'rgba(255, 255, 255, 0.1)'
+                        : 'rgba(0, 0, 0, 0.05)',
+                      borderColor: theme.colors.primary,
+                    },
+                  ],
+                  isFocused && {
+                    borderColor: theme.colors.primary,
+                    backgroundColor: theme.dark
+                      ? 'rgba(255, 255, 255, 0.18)'
+                      : 'rgba(0, 0, 0, 0.08)',
+                  },
+                  pressed && styles.menuRowPressed,
+                ]}>
+                <Text
+                  numberOfLines={2}
+                  style={[
+                    styles.menuRowText,
+                    isActive && {
+                      color: theme.colors.primary,
+                      fontWeight: '700',
+                    },
+                  ]}>
+                  {section.title}
+                </Text>
+                <Ionicons
+                  name="chevron-forward-outline"
+                  size={14}
+                  color={
+                    isActive
+                      ? theme.colors.primary
+                      : theme.dark
+                      ? 'rgba(255, 255, 255, 0.35)'
+                      : 'rgba(0, 0, 0, 0.3)'
+                  }
+                />
+              </Pressable>
+            );
+          })}
+
+          <View style={styles.versionSplit}>
+            <Text style={styles.versionTextSmall} variant="labelSmall">
+              v{pkg.version}
+            </Text>
+          </View>
+        </ScrollView>
+
+        <View
+          style={[
+            styles.splitDivider,
+            {
+              backgroundColor: theme.dark
+                ? 'rgba(255, 255, 255, 0.1)'
+                : 'rgba(0, 0, 0, 0.08)',
+            },
+          ]}
+        />
+
+        <ScrollView
+          ref={itemsScrollRef}
+          style={styles.itemsPane}
+          contentContainerStyle={[
+            styles.itemsPaneContent,
+            {paddingBottom: interactionsEnabled ? 64 : 16},
+          ]}
+          onLayout={e => {
+            itemsViewHeight.current = e.nativeEvent.layout.height;
+          }}>
+          <Text
+            numberOfLines={1}
+            style={[styles.itemsPaneTitle, {color: theme.colors.primary}]}>
+            {activeSection?.title || ''}
+          </Text>
+
+          {activeItems.map((item, index) => {
+            const isFocused =
+              interactionsEnabled &&
+              focusedPane === 'items' &&
+              itemIndex === index;
+            return (
+              <View
+                key={item.key}
+                onLayout={e => {
+                  const l = e.nativeEvent.layout;
+                  itemLayouts.current[index] = {y: l.y, height: l.height};
+                }}>
+                <SettingItem
+                  compact
+                  title={item.title}
+                  description={item.description}
+                  isFocused={isFocused}
+                  onPress={item.onPress}
+                />
+              </View>
+            );
+          })}
+        </ScrollView>
+      </View>
+    );
+  };
+
   return (
     <View
       style={styles.container}
@@ -446,40 +781,7 @@ function SettingsScreen({navigation}) {
       }}>
       <Spinner loading={loading} text={t('Loading...')} />
 
-      <ScrollView
-        ref={scrollViewRef}
-        removeClippedSubviews={false}
-        onLayout={e => {
-          scrollViewHeight.current = e.nativeEvent.layout.height;
-        }}
-        contentContainerStyle={{
-          paddingBottom: isGamepadActive || Platform.isTV ? 160 : 20,
-        }}>
-        {sections.map(section => {
-          const collapsed = collapsedSectionSet.has(section.key);
-          return (
-            <React.Fragment key={section.key}>
-              <SettingsSectionHeader
-                sectionKey={section.key}
-                title={section.title}
-                collapsed={collapsed}
-                onToggle={toggleSection}
-              />
-
-              {!collapsed && section.items.map(item => renderItem(item))}
-            </React.Fragment>
-          );
-        })}
-
-        <View style={styles.version}>
-          <Text style={styles.versionText} variant="titleMedium">
-            {t('Version')}: v{pkg.version}
-          </Text>
-          <Text style={styles.versionText} variant="titleSmall">
-            © 2024-{new Date().getFullYear()} Geocld
-          </Text>
-        </View>
-      </ScrollView>
+      {isLandscape ? renderLandscapeContent() : renderPortraitContent()}
 
       <GamepadFooterHints
         visible={isGamepadActive || Platform.isTV}
@@ -507,6 +809,63 @@ const styles = StyleSheet.create({
   versionText: {
     textAlign: 'center',
     paddingTop: 10,
+  },
+  splitRoot: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  menuPane: {
+    flexGrow: 0,
+  },
+  menuPaneContent: {
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    marginVertical: 2,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  menuRowActive: {
+    borderWidth: 2,
+  },
+  menuRowPressed: {
+    opacity: 0.7,
+  },
+  menuRowText: {
+    flex: 1,
+    fontSize: 13,
+    marginRight: 6,
+  },
+  versionSplit: {
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  versionTextSmall: {
+    opacity: 0.6,
+  },
+  splitDivider: {
+    width: StyleSheet.hairlineWidth,
+    marginVertical: 8,
+  },
+  itemsPane: {
+    flex: 1,
+  },
+  itemsPaneContent: {
+    paddingTop: 6,
+    paddingBottom: 16,
+  },
+  itemsPaneTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    paddingHorizontal: 12,
+    paddingBottom: 6,
   },
 });
 

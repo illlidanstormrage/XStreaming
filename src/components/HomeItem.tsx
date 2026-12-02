@@ -8,15 +8,27 @@ type Props = {
   color: string;
   onPress: () => {};
   isFocused?: boolean;
+  compact?: boolean;
 };
 
-const HomeItem: React.FC<Props> = ({title, icon, color, onPress, isFocused = false}) => {
+const HomeItem: React.FC<Props> = ({
+  title,
+  icon,
+  color,
+  onPress,
+  isFocused = false,
+  compact = false,
+}) => {
   const theme = useTheme();
-  const titleStyle = React.useMemo(() => [styles.title, {color}], [color]);
+  const titleStyle = React.useMemo(
+    () => [styles.title, {color}, compact && styles.titleCompact],
+    [color, compact],
+  );
   const cardStyle = React.useMemo(
     () => [
       styles.card,
       theme.dark && styles.cardDark,
+      compact && styles.cardCompact,
       isFocused && [
         styles.cardFocused,
         {
@@ -25,11 +37,15 @@ const HomeItem: React.FC<Props> = ({title, icon, color, onPress, isFocused = fal
         },
       ],
     ],
-    [theme.dark, theme.colors.primary, isFocused],
+    [theme.dark, theme.colors.primary, isFocused, compact],
   );
   const iconBubbleStyle = React.useMemo(
-    () => [styles.iconBubble, theme.dark && styles.iconBubbleDark],
-    [theme.dark],
+    () => [
+      styles.iconBubble,
+      theme.dark && styles.iconBubbleDark,
+      compact && styles.iconBubbleCompact,
+    ],
+    [theme.dark, compact],
   );
   const tvButtonStyle = React.useMemo(
     () => [styles.tvButton, theme.dark && styles.tvButtonDark],
@@ -68,13 +84,17 @@ const HomeItem: React.FC<Props> = ({title, icon, color, onPress, isFocused = fal
         accessible={true}
         accessibilityRole="button"
         accessibilityLabel={title}
-        style={[styles.pressable, isFocused && {zIndex: 99, overflow: 'visible'}]}>
+        style={[
+          styles.pressable,
+          isFocused && {zIndex: 99, overflow: 'visible'},
+        ]}>
         <Card mode="contained" style={cardStyle}>
-          <Card.Content style={styles.cardContent}>
+          <Card.Content
+            style={[styles.cardContent, compact && styles.cardContentCompact]}>
             <View style={iconBubbleStyle}>
-              <Icon source={icon} color={color} size={48} />
+              <Icon source={icon} color={color} size={compact ? 24 : 48} />
             </View>
-            <View>
+            <View style={compact && styles.titleWrapCompact}>
               <Text variant="labelLarge" numberOfLines={1} style={titleStyle}>
                 {title}
               </Text>
@@ -112,6 +132,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.12)',
     shadowOpacity: 0.32,
   },
+  cardCompact: {
+    minHeight: 0,
+    borderRadius: 12,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    elevation: 2,
+  },
   cardContent: {
     minHeight: 124,
     alignItems: 'center',
@@ -119,21 +150,40 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     paddingHorizontal: 10,
   },
+  cardContentCompact: {
+    minHeight: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
   iconBubble: {
     width: 58,
     height: 58,
     borderRadius: 18,
-    // backgroundColor: 'rgba(255, 255, 255, 0.34)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
-  iconBubbleDark: {
-    // backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  iconBubbleDark: {},
+  iconBubbleCompact: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    marginBottom: 0,
+  },
+  titleWrapCompact: {
+    marginLeft: 10,
+    flexShrink: 1,
   },
   title: {
     textAlign: 'center',
     fontWeight: '700',
+  },
+  titleCompact: {
+    textAlign: 'left',
+    fontSize: 13,
   },
   tvButton: {
     backgroundColor: 'rgba(255, 255, 255, 0.32)',

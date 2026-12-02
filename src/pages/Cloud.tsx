@@ -1110,11 +1110,14 @@ function CloudScreen({navigation, route}: any) {
   const PADDING_H = isLargeScreen ? 20 : 14;
   const GAP = 10;
   const numColumns = React.useMemo(() => {
+    if (isLandscape) {
+      return Math.max(6, Math.min(10, Math.floor(screenWidth / 112)));
+    }
     if (isLargeScreen) {
       return Math.max(4, Math.min(8, Math.floor(screenWidth / 135)));
     }
     return 3;
-  }, [isLargeScreen, screenWidth]);
+  }, [isLargeScreen, isLandscape, screenWidth]);
 
   const cardWidth = React.useMemo(() => {
     return Math.floor(
@@ -1123,12 +1126,14 @@ function CloudScreen({navigation, route}: any) {
   }, [screenWidth, PADDING_H, GAP, numColumns]);
 
   const cardHeight = React.useMemo(() => {
-    return Math.round(cardWidth * 1.38);
-  }, [cardWidth]);
+    return Math.round(cardWidth * (isLandscape ? 1.34 : 1.38));
+  }, [cardWidth, isLandscape]);
 
-  const horizontalCardWidth = isLandscape ? 120 : isLargeScreen ? 140 : 124;
-  const horizontalCardHeight = Math.round(horizontalCardWidth * 1.38);
-  const pageSize = 12;
+  const horizontalCardWidth = isLandscape ? 92 : isLargeScreen ? 140 : 124;
+  const horizontalCardHeight = Math.round(
+    horizontalCardWidth * (isLandscape ? 1.34 : 1.38),
+  );
+  const pageSize = isLandscape ? 18 : 12;
 
   // Unique account identifier for caching and isolation
   const userKey = React.useMemo(() => {
@@ -1696,7 +1701,7 @@ function CloudScreen({navigation, route}: any) {
       if (!activeToken) return;
 
       if (FullScreenManager) {
-        FullScreenManager.immersiveMode();
+        FullScreenManager.immersiveModeOn();
       }
 
       const isUsbMode = settings.bind_usb_device;
@@ -1944,14 +1949,6 @@ function CloudScreen({navigation, route}: any) {
     totalPages,
   ]);
 
-  // Available header items depending on current view
-  const headerItems = React.useMemo(() => {
-    if (filterCategory !== 'all') {
-      return ['back', 'search', 'sort', 'region', 'settings'] as const;
-    }
-    return ['search', 'sort', 'filter', 'region', 'settings'] as const;
-  }, [filterCategory]);
-
   // Keep focus state valid when categories or lists change
   React.useEffect(() => {
     if (focusedSection === 'header') return;
@@ -1990,8 +1987,12 @@ function CloudScreen({navigation, route}: any) {
     leavingSoonList.length,
   ]);
 
-  const visibleCardsCount = isLandscape ? 5 : isLargeScreen ? 3 : 2;
-  const secHeight = isLandscape ? 225 : 255;
+  const visibleCardsCount = isLandscape
+    ? Math.max(3, Math.floor((screenWidth - 40) / (horizontalCardWidth + 10)))
+    : isLargeScreen
+    ? 3
+    : 2;
+  const secHeight = isLandscape ? horizontalCardHeight + 42 : 255;
 
   const handleShowAll = React.useCallback(
     (categoryKey: any) => {
@@ -2117,18 +2118,44 @@ function CloudScreen({navigation, route}: any) {
     return () => backHandler.remove();
   }, [filterCategory, handleBackToHome]);
 
+  React.useEffect(() => {
+    if (focusedSection !== 'header') return;
+    if (filterCategory === 'all') {
+      if (focusedHeaderItem === 'back') setFocusedHeaderItem('search');
+    } else if (focusedHeaderItem === 'filter') {
+      setFocusedHeaderItem('back');
+    }
+  }, [filterCategory, focusedHeaderItem, focusedSection]);
+
   const navigateHeader = (direction: 'up' | 'down' | 'left' | 'right') => {
     if (isLandscape) {
-      const curIdx = headerItems.indexOf(focusedHeaderItem as any);
+      // Visual order: region / settings | search / sort / filter (category: search | back / sort)
       if (direction === 'left') {
-        if (curIdx > 0) {
-          setFocusedHeaderItem(headerItems[curIdx - 1]);
-        }
+        if (focusedHeaderItem === 'filter') setFocusedHeaderItem('sort');
+        else if (focusedHeaderItem === 'sort')
+          setFocusedHeaderItem(filterCategory !== 'all' ? 'back' : 'search');
+        else if (focusedHeaderItem === 'search')
+          setFocusedHeaderItem('settings');
+        else if (focusedHeaderItem === 'settings')
+          setFocusedHeaderItem('region');
       } else if (direction === 'right') {
-        if (curIdx < headerItems.length - 1) {
-          setFocusedHeaderItem(headerItems[curIdx + 1]);
+        if (focusedHeaderItem === 'region') setFocusedHeaderItem('settings');
+        else if (focusedHeaderItem === 'settings')
+          setFocusedHeaderItem('search');
+        else if (focusedHeaderItem === 'search' && filterCategory === 'all')
+          setFocusedHeaderItem('sort');
+        else if (focusedHeaderItem === 'sort' && filterCategory === 'all')
+          setFocusedHeaderItem('filter');
+        else if (focusedHeaderItem === 'back') setFocusedHeaderItem('sort');
+      } else if (direction === 'up') {
+        if (focusedHeaderItem === 'back' || focusedHeaderItem === 'sort') {
+          setFocusedHeaderItem('search');
         }
       } else if (direction === 'down') {
+        if (focusedHeaderItem === 'search' && filterCategory !== 'all') {
+          setFocusedHeaderItem('back');
+          return;
+        }
         if (availableSections.length > 0) {
           setFocusedSection(availableSections[0].id);
           setFocusedIndex(0);
@@ -3752,10 +3779,12 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   topHeaderLandscape: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 4 : 10,
-    paddingBottom: 6,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 2 : 8,
+    paddingBottom: 4,
   },
   headerMainRow: {
     flexDirection: 'row',
@@ -3764,6 +3793,9 @@ const styles = StyleSheet.create({
   },
   headerMainRowLandscape: {
     marginBottom: 0,
+    flexShrink: 1,
+    maxWidth: 280,
+    marginRight: 10,
   },
   profileRow: {
     flexDirection: 'row',
@@ -4006,7 +4038,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   searchRowLandscape: {
-    marginTop: 6,
+    marginTop: 0,
+    flex: 1,
   },
   searchBarButton: {
     flex: 1,
@@ -4198,7 +4231,7 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   carouselSectionLandscape: {
-    marginBottom: 14,
+    marginBottom: 8,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -4208,7 +4241,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionHeaderRowLandscape: {
-    marginBottom: 6,
+    marginBottom: 4,
   },
   sectionTitleCol: {
     flex: 1,
@@ -4316,7 +4349,7 @@ const styles = StyleSheet.create({
   },
   horizontalListContentLandscape: {
     paddingHorizontal: 20,
-    paddingVertical: 8,
+    paddingVertical: 4,
   },
   horizontalCardMargin: {
     marginRight: 10,

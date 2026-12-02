@@ -7,6 +7,7 @@ import {
   NativeModules,
   ToastAndroid,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import {
   Button,
@@ -55,6 +56,8 @@ const {FrameGenAssetModule} = NativeModules;
 function SettingDetailScreen({navigation, route}) {
   const {t} = useTranslation();
   const theme = useTheme();
+  const {width: windowWidth, height: windowHeight} = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
 
   const [current, setCurrent] = React.useState<any>('');
   const [value, setValue] = React.useState<any>('');
@@ -78,8 +81,12 @@ function SettingDetailScreen({navigation, route}) {
     DEFAULT_THEME_PRIMARY_COLOR,
   );
   const heroCardStyle = React.useMemo(
-    () => [styles.heroCard, {backgroundColor: theme.colors.primaryContainer}],
-    [theme.colors.primaryContainer],
+    () => [
+      styles.heroCard,
+      isLandscape && styles.heroCardLandscape,
+      {backgroundColor: theme.colors.primaryContainer},
+    ],
+    [theme.colors.primaryContainer, isLandscape],
   );
   const heroDescStyle = React.useMemo(
     () => [styles.heroDesc, {color: theme.colors.onPrimaryContainer}],
@@ -655,7 +662,7 @@ function SettingDetailScreen({navigation, route}) {
       }}>
       <ScrollView
         ref={scrollViewRef}
-        style={styles.scrollView}
+        style={[styles.scrollView, isLandscape && styles.scrollViewLandscape]}
         contentContainerStyle={
           isGamepadActive || Platform.isTV ? {paddingBottom: 64} : undefined
         }>
@@ -673,7 +680,8 @@ function SettingDetailScreen({navigation, route}) {
         {renderOptions()}
       </ScrollView>
 
-      <View style={styles.buttonWrap}>
+      <View
+        style={[styles.buttonWrap, isLandscape && styles.buttonWrapLandscape]}>
         <Button
           mode={
             (isGamepadActive || Platform.isTV) &&
@@ -695,6 +703,7 @@ function SettingDetailScreen({navigation, route}) {
           }
           style={[
             styles.button,
+            isLandscape && styles.buttonLandscape,
             (isGamepadActive || Platform.isTV) &&
               focusedIndex === saveButtonIndex &&
               styles.tvButtonFocused,
@@ -723,6 +732,7 @@ function SettingDetailScreen({navigation, route}) {
           }
           style={[
             styles.button,
+            isLandscape && styles.buttonLandscape,
             (isGamepadActive || Platform.isTV) &&
               focusedIndex === backButtonIndex &&
               styles.tvButtonFocused,
@@ -751,6 +761,9 @@ const styles = StyleSheet.create({
     margin: 12,
     backgroundColor: '#16351c',
   },
+  heroCardLandscape: {
+    margin: 6,
+  },
   heroDesc: {
     color: '#C0D8BF',
     lineHeight: 20,
@@ -762,6 +775,9 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     marginBottom: 120,
+  },
+  scrollViewLandscape: {
+    marginBottom: 52,
   },
   sliderTitle: {
     padding: 10,
@@ -796,9 +812,20 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 10,
   },
+  buttonWrapLandscape: {
+    bottom: 6,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: 10,
+  },
   button: {
     marginTop: 10,
     transform: [{scale: 1}],
+  },
+  buttonLandscape: {
+    marginTop: 0,
+    minWidth: 120,
   },
   optionItemWrap: {
     marginHorizontal: 8,

@@ -8,44 +8,59 @@ type Props = {
   description?: string;
   isFocused?: boolean;
   onPress: () => void;
+  compact?: boolean;
 };
 
-const SettingItem: React.FC<Props> = React.memo(({title, description, isFocused, onPress}) => {
-  const theme = useTheme();
-  const iconColor = isFocused ? theme.colors.primary : theme.dark ? '#fff' : '#333';
+const SettingItem: React.FC<Props> = React.memo(
+  ({title, description, isFocused, onPress, compact = false}) => {
+    const theme = useTheme();
+    const iconColor = isFocused
+      ? theme.colors.primary
+      : theme.dark
+      ? '#fff'
+      : '#333';
 
-  return (
-    <View
-      style={[
-        styles.container,
-        isFocused && [
-          styles.focusedContainer,
-          {
-            backgroundColor: theme.dark
-              ? 'rgba(255, 255, 255, 0.14)'
-              : 'rgba(0, 0, 0, 0.08)',
-            borderColor: theme.colors.primary,
-          },
-        ],
-      ]}>
-      <List.Item
-        title={title}
-        titleStyle={isFocused ? {color: theme.colors.primary, fontWeight: '700'} : undefined}
-        description={description}
-        descriptionNumberOfLines={4}
-        right={() => (
-          <Ionicons
-            name={'chevron-forward-outline'}
-            size={20}
-            color={iconColor}
-          />
-        )}
-        onPress={onPress}
-      />
-      {!isFocused && <Divider />}
-    </View>
-  );
-});
+    return (
+      <View
+        style={[
+          styles.container,
+          compact && styles.containerCompact,
+          isFocused && [
+            styles.focusedContainer,
+            {
+              backgroundColor: theme.dark
+                ? 'rgba(255, 255, 255, 0.14)'
+                : 'rgba(0, 0, 0, 0.08)',
+              borderColor: theme.colors.primary,
+            },
+          ],
+        ]}>
+        <List.Item
+          title={title}
+          titleStyle={[
+            isFocused
+              ? {color: theme.colors.primary, fontWeight: '700'}
+              : undefined,
+            compact && styles.titleCompact,
+          ]}
+          description={description}
+          descriptionNumberOfLines={compact ? 1 : 4}
+          descriptionStyle={compact ? styles.descriptionCompact : undefined}
+          style={compact ? styles.listItemCompact : undefined}
+          right={() => (
+            <Ionicons
+              name={'chevron-forward-outline'}
+              size={compact ? 16 : 20}
+              color={iconColor}
+            />
+          )}
+          onPress={onPress}
+        />
+        {!isFocused && <Divider />}
+      </View>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   container: {
@@ -55,10 +70,25 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
   },
+  containerCompact: {
+    marginVertical: 1,
+    borderRadius: 8,
+  },
   focusedContainer: {
     elevation: 4,
     shadowColor: '#FFFFFF',
     shadowOpacity: 0.3,
+  },
+  listItemCompact: {
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+  },
+  titleCompact: {
+    fontSize: 13,
+  },
+  descriptionCompact: {
+    fontSize: 11,
+    lineHeight: 14,
   },
 });
 
