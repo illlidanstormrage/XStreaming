@@ -74,7 +74,6 @@ export type Settings = {
   fsr_display_options: DisplayOptions;
   hold_buttons: [];
   ipv6: boolean;
-  check_update: boolean;
   power_on: boolean;
   theme: string;
   theme_primary_color: string;
@@ -136,7 +135,6 @@ const defaultSettings: Settings = {
   native_gamepad_maping: null,
   polling_rate: 62.5,
   ipv6: false,
-  check_update: true,
   power_on: false,
   fsr_display_options: {
     sharpness: 2,

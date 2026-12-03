@@ -148,7 +148,7 @@ function HomeScreen({navigation, route}) {
     if (!isLandscape) {
       return width / 2 - 40;
     }
-    return Math.min(240, Math.floor((width - 54) / 3));
+    return Math.min(240, Math.floor((width - 54) / 2));
   }, [isLandscape, width]);
   const emptyConsoleCardStyle = React.useMemo(
     () => [styles.emptyConsoleCard, theme.dark && styles.emptyConsoleCardDark],
@@ -571,7 +571,7 @@ function HomeScreen({navigation, route}) {
           setFocusedIndex(prev => prev + 1);
         }
       } else if (focusedSection === 'more') {
-        if (focusedIndex < 2) {
+        if (focusedIndex < 1) {
           setFocusedIndex(prev => prev + 1);
         }
       }
@@ -621,8 +621,6 @@ function HomeScreen({navigation, route}) {
         if (focusedIndex === 0) {
           navigation.navigate('Cloud');
         } else if (focusedIndex === 1) {
-          navigation.navigate('Achivements');
-        } else if (focusedIndex === 2) {
           navigation.navigate('Settings');
         }
       }
@@ -1102,29 +1100,6 @@ function HomeScreen({navigation, route}) {
                     (isGamepadActive || Platform.isTV) &&
                     focusedSection === 'more' &&
                     focusedIndex === 1
-                  }
-                  compact={isLandscape}
-                  title={t('Achivements')}
-                  icon={'trophy'}
-                  color={'#E81123'}
-                  onPress={() => navigation.navigate('Achivements')}
-                />
-              </View>
-
-              <View
-                style={[
-                  styles.moreItem,
-                  isLandscape && styles.moreItemLandscape,
-                  {width: moreItemWidth},
-                  (isGamepadActive || Platform.isTV) &&
-                    focusedSection === 'more' &&
-                    focusedIndex === 2 && {zIndex: 99, overflow: 'visible'},
-                ]}>
-                <HomeItem
-                  isFocused={
-                    (isGamepadActive || Platform.isTV) &&
-                    focusedSection === 'more' &&
-                    focusedIndex === 2
                   }
                   compact={isLandscape}
                   title={t('Settings')}

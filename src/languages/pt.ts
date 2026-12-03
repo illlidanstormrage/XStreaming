@@ -206,9 +206,6 @@ export default {
       'Não foi possível verificar sua permissão para usar o streaming. Verifique se o acesso expirou e faça login novamente.',
     Horizon: 'Horizontal',
     Vertical: 'Vertical',
-    'Auto check update': 'Verificar atualizações automaticamente',
-    'Whether check XStreaming updates automatically':
-      'Verificar automaticamente se há atualizações do XStreaming',
     BasesSettings: 'Básico',
     DisplaySettings: 'Tela',
     GamepadSettings: 'Controle e vibração',
@@ -232,7 +229,6 @@ export default {
     Dark: 'Escuro',
     Standby: 'Suspensão',
     Friends: 'Amigos',
-    Achivements: 'Conquistas',
     Auto: 'Automático',
     bitrate: 'Qualidade da transmissão',
     Language: 'Idioma',
@@ -301,17 +297,6 @@ export default {
     Exit: 'Sair',
     Thanks: 'Agradecimentos',
     Connected: 'Conectado',
-    'Update Warning': 'Nova versão disponível',
-    'Update download': 'Baixar atualização',
-    Downloaded: 'Baixado',
-    'Preparing installation':
-      'Download concluído. Abrindo o instalador...',
-    'Auto install': 'Instalação automática',
-    'Manual download': 'Download manual',
-    InstallPermissionRequired:
-      'O XStreaming precisa de permissão para instalar apps desconhecidos. Conceda essa permissão nas configurações do sistema e toque novamente em Instalação automática.',
-    AutoInstallFailed:
-      'Falha no download ou na instalação automática. Tente fazer o download manualmente.',
     byorg:
       'Este é um jogo que você possui, não um jogo da biblioteca XGPU. Para jogá-lo, certifique-se de que você comprou o jogo.',
     compatibleWarn:

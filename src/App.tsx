@@ -3,7 +3,6 @@ import {
   Alert,
   Animated,
   DeviceEventEmitter,
-  Linking,
   useColorScheme,
   NativeModules,
   StyleSheet,
@@ -11,14 +10,9 @@ import {
   Easing,
 } from 'react-native';
 import {
-  Button,
-  Dialog,
   PaperProvider,
   MD3DarkTheme,
   MD3LightTheme,
-  Portal,
-  ProgressBar,
-  Text,
   useTheme,
   adaptNavigationTheme,
 } from 'react-native-paper';
@@ -51,8 +45,6 @@ import customDarkTheme from './theme/index.dark';
 import HomeScreen from './pages/Home';
 import CloudScreen from './pages/Cloud';
 import FriendsScreen from './pages/Friends';
-import AchivementScreen from './pages/Achivements';
-import AchivementDetailScreen from './pages/ArchivementDetail';
 import LoginScreen from './pages/Login';
 import NativeStreamScreen from './pages/NativeStream';
 import SettingsScreen from './pages/Settings';
@@ -74,7 +66,6 @@ import GamepadTestScreen from './pages/GamepadTest';
 import TransferScreen from './pages/Transfer';
 import ThanksScreen from './pages/Thanks';
 import HistoryScreen from './pages/History';
-import updater from './utils/updater';
 import {
   applyPrimaryColorToPaperTheme,
   DEFAULT_THEME_PRIMARY_COLOR,
@@ -92,19 +83,8 @@ import SearchScreen from './pages/Search';
 const RootStack = createStackNavigator();
 const navigationRef = createNavigationContainerRef<any>();
 
-const {UsbRumbleManager, FullScreenManager, UpdateManager, ShortcutManager} =
-  NativeModules;
-const UPDATE_PROGRESS_EVENT = 'UpdateManagerProgress';
+const {UsbRumbleManager, FullScreenManager, ShortcutManager} = NativeModules;
 const TITLE_SHORTCUT_EVENT = 'onTitleShortcutOpen';
-
-const formatUpdateBytes = (bytes?: number) => {
-  if (!bytes || bytes <= 0) {
-    return '0 MB';
-  }
-
-  const mb = bytes / 1024 / 1024;
-  return `${mb >= 10 ? mb.toFixed(1) : mb.toFixed(2)} MB`;
-};
 
 const {LightTheme, DarkTheme} = adaptNavigationTheme({
   reactNavigationLight: NavigationDefaultTheme,
@@ -210,10 +190,6 @@ const settingsTransitionSpec = {
 const HomeBackgroundScreen = withPageBackground(HomeScreen);
 const CloudBackgroundScreen = withPageBackground(CloudScreen);
 const FriendsBackgroundScreen = withPageBackground(FriendsScreen);
-const AchivementBackgroundScreen = withPageBackground(AchivementScreen);
-const AchivementDetailBackgroundScreen = withPageBackground(
-  AchivementDetailScreen,
-);
 const LoginBackgroundScreen = withPageBackground(LoginScreen);
 const SettingsBackgroundScreen = withSolidPageBackground(SettingsScreen);
 const SettingDetailBackgroundScreen = withPageBackground(SettingDetailScreen);
@@ -244,16 +220,7 @@ function App() {
   const colorScheme = useColorScheme();
   const [settings, setSettings] = React.useState<Settings>(() => getSettings());
   const deviceInfos = FullScreenManager.getDeviceInfos();
-  const updateCheckedRef = React.useRef(false);
   const pendingTitleShortcutRef = React.useRef<any>(null);
-  const [updateProgressVisible, setUpdateProgressVisible] =
-    React.useState(false);
-  const [updateProgress, setUpdateProgress] = React.useState({
-    downloadedBytes: 0,
-    progress: 0,
-    status: 'idle',
-    totalBytes: 0,
-  });
 
   React.useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
@@ -264,24 +231,6 @@ function App() {
         }
       },
     );
-    return () => {
-      subscription.remove();
-    };
-  }, []);
-
-  React.useEffect(() => {
-    const subscription = DeviceEventEmitter.addListener(
-      UPDATE_PROGRESS_EVENT,
-      (event: any) => {
-        setUpdateProgress({
-          downloadedBytes: Number(event?.downloadedBytes) || 0,
-          progress: Number(event?.progress) || 0,
-          status: event?.status || 'downloading',
-          totalBytes: Number(event?.totalBytes) || 0,
-        });
-      },
-    );
-
     return () => {
       subscription.remove();
     };
@@ -329,88 +278,6 @@ function App() {
       subscription.remove();
     };
   }, [openTitleShortcut]);
-
-  React.useEffect(() => {
-    if (!settings.check_update || updateCheckedRef.current) {
-      return;
-    }
-
-    updateCheckedRef.current = true;
-    updater().then((infos: any) => {
-      if (infos) {
-        const {latestVer, version, updateText, pageUrl, apkUrl, apkName, url} =
-          infos;
-        const updateUrl = pageUrl || url;
-        const buttons: any[] = [
-          {
-            text: t('Cancel'),
-            style: 'default',
-            onPress: () => {},
-          },
-          {
-            text: t('Manual download'),
-            style: 'default',
-            onPress: () => {
-              Linking.openURL(updateUrl).catch(_ => {});
-            },
-          },
-        ];
-
-        if (apkUrl) {
-          buttons.push({
-            text: t('Auto install'),
-            style: 'default',
-            onPress: () => {
-              const showAutoInstallError = (e?: any) => {
-                setUpdateProgressVisible(false);
-                const message =
-                  e?.code === 'INSTALL_PERMISSION_REQUIRED'
-                    ? t('InstallPermissionRequired')
-                    : t('AutoInstallFailed');
-                Alert.alert(t('Warning'), message, [
-                  {
-                    text: t('Manual download'),
-                    style: 'default',
-                    onPress: () => {
-                      Linking.openURL(updateUrl).catch(_ => {});
-                    },
-                  },
-                  {
-                    text: t('Confirm'),
-                    style: 'cancel',
-                  },
-                ]);
-              };
-
-              if (!UpdateManager?.downloadAndInstall) {
-                showAutoInstallError();
-                return;
-              }
-
-              setUpdateProgress({
-                downloadedBytes: 0,
-                progress: 0,
-                status: 'downloading',
-                totalBytes: 0,
-              });
-              setUpdateProgressVisible(true);
-              UpdateManager.downloadAndInstall(apkUrl, apkName).catch(
-                showAutoInstallError,
-              );
-            },
-          });
-        }
-
-        Alert.alert(
-          t('Update Warning'),
-          t(
-            `Check new version ${latestVer}, current version is ${version}. \n ${updateText}`,
-          ),
-          buttons,
-        );
-      }
-    });
-  }, [settings.check_update, t]);
 
   React.useEffect(() => {
     if (settings.bind_usb_device !== undefined) {
@@ -470,23 +337,6 @@ function App() {
       saveSettings(settings);
     }
   }
-
-  const hasDownloadTotal = updateProgress.totalBytes > 0;
-  const normalizedUpdateProgress = hasDownloadTotal
-    ? Math.max(0, Math.min(updateProgress.progress, 1))
-    : 0;
-  const updateProgressPercent = Math.round(normalizedUpdateProgress * 100);
-  const updateProgressText =
-    updateProgress.status === 'installing' ||
-    updateProgress.status === 'completed'
-      ? t('Preparing installation')
-      : hasDownloadTotal
-      ? `${t('Downloaded')} ${updateProgressPercent}% (${formatUpdateBytes(
-          updateProgress.downloadedBytes,
-        )} / ${formatUpdateBytes(updateProgress.totalBytes)})`
-      : `${t('Downloaded')} ${formatUpdateBytes(
-          updateProgress.downloadedBytes,
-        )}`;
 
   return (
     <>
@@ -570,11 +420,6 @@ function App() {
                   options={{title: t('Friends')}}
                 />
                 <RootStack.Screen
-                  name="Achivements"
-                  component={AchivementBackgroundScreen}
-                  options={{title: t('Achivements')}}
-                />
-                <RootStack.Screen
                   name="About"
                   component={AboutBackgroundScreen}
                   options={{title: t('About')}}
@@ -640,10 +485,6 @@ function App() {
                   component={TitleDetailBackgroundScreen}
                 />
                 <RootStack.Screen
-                  name="AchivementDetail"
-                  component={AchivementDetailBackgroundScreen}
-                />
-                <RootStack.Screen
                   name="GameMapDetail"
                   component={GameMapDetailBackgroundScreen}
                   options={{title: t('GameMap')}}
@@ -651,27 +492,6 @@ function App() {
               </RootStack.Group>
             </RootStack.Navigator>
           </NavigationContainer>
-          <Portal>
-            <Dialog
-              visible={updateProgressVisible}
-              onDismiss={() => setUpdateProgressVisible(false)}>
-              <Dialog.Title>{t('Update download')}</Dialog.Title>
-              <Dialog.Content>
-                <Text style={styles.updateProgressText}>
-                  {updateProgressText}
-                </Text>
-                <ProgressBar
-                  progress={normalizedUpdateProgress}
-                  indeterminate={!hasDownloadTotal}
-                />
-              </Dialog.Content>
-              <Dialog.Actions>
-                <Button onPress={() => setUpdateProgressVisible(false)}>
-                  {t('Hide')}
-                </Button>
-              </Dialog.Actions>
-            </Dialog>
-          </Portal>
         </PaperProvider>
       </Provider>
       <SystemBars style={isLight ? 'dark' : 'light'} hidden={false} />
@@ -694,9 +514,6 @@ const styles = StyleSheet.create({
   },
   transparentCard: {
     backgroundColor: 'transparent',
-  },
-  updateProgressText: {
-    marginBottom: 12,
   },
 });
 

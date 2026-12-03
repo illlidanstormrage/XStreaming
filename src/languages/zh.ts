@@ -213,9 +213,6 @@ export default {
     homeNoAllow: '串流权限检查失败，请检查登录是否过期并尝试重新登录',
     Horizon: '水平',
     Vertical: '垂直',
-    'Auto check update': '自动检查更新',
-    'Whether check XStreaming updates automatically':
-      '是否自动检查XStreaming更新',
     BasesSettings: '基础',
     DisplaySettings: '显示',
     GamepadSettings: '手柄及震动',
@@ -239,7 +236,6 @@ export default {
     Dark: '暗黑',
     Standby: '待机',
     Friends: '好友',
-    Achivements: '成就',
     Auto: '自动',
     bitrate: '码率',
     Language: '语言',
@@ -305,15 +301,6 @@ export default {
     Exit: '退出',
     Thanks: '鸣谢',
     Connected: '连接成功',
-    'Update Warning': '新版本提示',
-    'Update download': '下载更新',
-    Downloaded: '已下载',
-    'Preparing installation': '下载完成，正在打开安装器...',
-    'Auto install': '自动安装',
-    'Manual download': '手动下载',
-    InstallPermissionRequired:
-      '需要允许 XStreaming 安装未知应用。请在系统设置中授权后重新点击自动安装。',
-    AutoInstallFailed: '自动下载安装失败，请尝试手动下载。',
     byorg: '该游戏属于自购游戏，非XGPU库游戏，如需游玩，请保证已购买此游戏。',
     compatibleWarn:
       '该游戏在第三方串流应用上存在兼容性问题，建议从官方途径游玩此游戏。',

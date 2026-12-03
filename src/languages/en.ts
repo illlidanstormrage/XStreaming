@@ -220,9 +220,6 @@ export default {
       'Streaming permission check failed. Check whether login has expired and try logging in again.',
     Horizon: 'Horizontal',
     Vertical: 'Vertical',
-    'Auto check update': 'Auto check for updates',
-    'Whether check XStreaming updates automatically':
-      'Whether to check XStreaming updates automatically',
     BasesSettings: 'Basic',
     DisplaySettings: 'Display',
     GamepadSettings: 'Gamepad and vibration',
@@ -246,7 +243,6 @@ export default {
     Dark: 'Dark',
     Standby: 'Standby',
     Friends: 'Friends',
-    Achivements: 'Achievements',
     Auto: 'Auto',
     bitrate: 'bitrate',
     Language: 'Language',
@@ -315,16 +311,6 @@ export default {
     Exit: 'Exit',
     Thanks: 'Thanks',
     Connected: 'Connected',
-    'Update Warning': 'Update available',
-    'Update download': 'Downloading update',
-    Downloaded: 'Downloaded',
-    'Preparing installation': 'Download complete. Opening installer...',
-    'Auto install': 'Auto install',
-    'Manual download': 'Manual download',
-    InstallPermissionRequired:
-      'XStreaming needs permission to install unknown apps. Grant it in system settings, then tap auto install again.',
-    AutoInstallFailed:
-      'Automatic download and installation failed. Try manual download.',
     byorg:
       'This is an owned game, not an XGPU library game. To play it, make sure you have purchased it.',
     compatibleWarn:

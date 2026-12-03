@@ -222,9 +222,6 @@ export default {
       'Pemeriksaan izin streaming konsol gagal. Periksa apakah sesi login telah kedaluwarsa dan coba masuk kembali.',
     Horizon: 'Horizontal',
     Vertical: 'Vertikal',
-    'Auto check update': 'Periksa pembaruan otomatis',
-    'Whether check XStreaming updates automatically':
-      'Otomatis memeriksa rilis versi terbaru XStreaming saat aplikasi dibuka',
     BasesSettings: 'Umum',
     DisplaySettings: 'Tampilan',
     GamepadSettings: 'Kontroler & Getaran',
@@ -248,7 +245,6 @@ export default {
     Dark: 'Gelap',
     Standby: 'Siaga',
     Friends: 'Teman',
-    Achivements: 'Pencapaian',
     Auto: 'Otomatis',
     bitrate: 'bitrate',
     Language: 'Bahasa',
@@ -317,16 +313,6 @@ export default {
     Exit: 'Keluar',
     Thanks: 'Ucapan Terima Kasih',
     Connected: 'Terhubung',
-    'Update Warning': 'Pembaruan tersedia',
-    'Update download': 'Mengunduh pembaruan',
-    Downloaded: 'Selesai diunduh',
-    'Preparing installation': 'Unduhan selesai. Membuka pemasang paket...',
-    'Auto install': 'Pasang otomatis',
-    'Manual download': 'Unduh manual',
-    InstallPermissionRequired:
-      'XStreaming memerlukan izin untuk memasang aplikasi dari sumber tidak dikenal. Aktifkan izin di Pengaturan Sistem, lalu ketuk pasang otomatis kembali.',
-    AutoInstallFailed:
-      'Proses unduh atau pemasangan otomatis gagal. Silakan unduh paket secara manual.',
     byorg:
       'Game ini adalah game milik pribadi, bukan bagian dari katalog langganan XGPU. Pastikan Anda telah membeli game ini di akun Anda.',
     compatibleWarn:
