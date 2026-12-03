@@ -82,7 +82,6 @@ class webRTCClient {
   _webrtcChannelProcessors: any = {};
 
   _isResetting = false;
-  _gamepad_deadzone = 0.2;
   _coop = false;
   _custom_gamepad_mapping: any = null;
   _gpState: any = {

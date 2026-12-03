@@ -100,11 +100,6 @@ export default {
       '如果手柄支持振動，可以設置遊戲中是否振動。',
     'Vibration intensity': '振動強度',
     'Config vibration intensity of controller': '調節控制器振動強度',
-    'Joystick dead zone': '搖桿死區',
-    'Config joystick dead zone': '設置搖桿死區',
-    'Joystick edge compensation': '搖桿边缘补偿',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      '如果你的搖桿最大值达不到预期，可以在此处設定最大值补偿',
     'Set region': '地區設置',
     'Changing the region allows you to use XGPU services without a proxy':
       '修改地區可以免代理使用XGPU服務',
@@ -181,11 +176,6 @@ export default {
       '如果你正在使用Xbox one/S/X手柄，进入游戏时遇到按键无效，请先按下手柄home键',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       '覆蓋安卓手柄驅動後暫不支持手柄按鍵映射',
-    'Short Trigger': '短扳機',
-    ShortTriggerDesc:
-      '如果你希望將控制器的線性扳機輸入為數位扳機輸入，或者你使用了非線性扳機的控制器(如Switch/NS Pro)，請開啟此選項',
-    'Auto Sprint': '自動衝刺',
-    AutoSprintDesc: '左搖桿有效推動時自動按下 L3，左搖桿回中時自動鬆開 L3',
     noAllow:
       'Permission denied for streaming or cloud gaming. Please verify your login status and try logging in again. For cloud gaming, ensure you have an active XGPU subscription. For non-XGPU games, verify that you own the game',
     homeNoAllow: '串流權限檢查失敗，請檢查登入是否過期並嘗試重新登入',

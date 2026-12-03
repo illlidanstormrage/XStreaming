@@ -102,12 +102,6 @@ export default {
     'Vibration intensity': 'Vibrationsstärke',
     'Config vibration intensity of controller':
       'Adjust controller vibration intensity',
-    'Joystick dead zone': 'Joystick-Totzone',
-    'Config joystick dead zone':
-      'If the controller drifts, configure the joystick center dead zone to reduce drift.',
-    'Joystick edge compensation': 'Joystick-Randkompensation',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      "If your joystick's maximum value does not reach the expected level, configure maximum value compensation.",
     'Set region': 'Region festlegen',
     'Changing the region allows you to use XGPU services without a proxy':
       'Durch Ändern der Region kannst du XGPU-Dienste ohne Proxy verwenden.',
@@ -185,12 +179,6 @@ export default {
       'If an Xbox One/S/X controller has unresponsive buttons after entering the game, press the Home button on the controller first.',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       'Controller button mapping is temporarily unavailable after replacing the Android controller driver.',
-    'Short Trigger': 'Kurzer Trigger',
-    ShortTriggerDesc:
-      'Enable this if you want linear trigger input to behave as a short trigger, or if you use a controller with non-linear triggers such as Switch/NS Pro.',
-    'Auto Sprint': 'Automatischer Sprint',
-    AutoSprintDesc:
-      'Drueckt automatisch L3, solange der linke Stick bewegt wird, und laesst L3 los, wenn der Stick wieder zentriert ist.',
     noAllow:
       'You do not have permission to start cloud gaming. Check whether login has expired and log in again. For cloud games, make sure you have XGPU. For non-XGPU games, make sure you own the game.',
     homeNoAllow:

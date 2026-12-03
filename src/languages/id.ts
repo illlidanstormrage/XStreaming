@@ -121,12 +121,6 @@ export default {
     'Vibration intensity': 'Intensitas getaran',
     'Config vibration intensity of controller':
       'Sesuaikan kekuatan getaran pada kontroler',
-    'Joystick dead zone': 'Dead zone joystick',
-    'Config joystick dead zone':
-      'Jika joystick mengalami drift (bergerak sendiri), atur area mati (dead zone) di bagian tengah untuk meredamnya.',
-    'Joystick edge compensation': 'Kompensasi tepi joystick',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      'Jika dorongan joystick maksimal tidak mencapai nilai penuh (100%), atur kompensasi nilai maksimum di sini.',
     'Set region': 'Pilih wilayah (Region)',
     'Changing the region allows you to use XGPU services without a proxy':
       'Mengubah wilayah memungkinkan Anda mengakses layanan XGPU tanpa perlu menggunakan VPN/proxy',
@@ -205,12 +199,6 @@ export default {
       'Jika menggunakan kontroler Xbox One/S/X dan tombol terasa tidak merespons saat pertama kali masuk ke game, tekan tombol Home (Nexus) pada kontroler terlebih dahulu.',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       'Pemetaan ulang tombol kontroler sementara belum didukung saat menggunakan opsi penggantian driver Android.',
-    'Short Trigger': 'Pemicu Pendek (Short Trigger)',
-    ShortTriggerDesc:
-      'Aktifkan jika Anda ingin pemicu analog (LT/RT) langsung merespons penuh seketika, atau jika menggunakan kontroler dengan tombol pemicu non-linier seperti Switch Pro Controller.',
-    'Auto Sprint': 'Lari Otomatis (Auto Sprint)',
-    AutoSprintDesc:
-      'Otomatis menekan tombol L3 (lari) saat stick kiri digerakkan maju, dan otomatis melepasnya saat stick kembali ke posisi tengah.',
     noAllow:
       'Anda tidak memiliki izin untuk memulai sesi cloud gaming. Periksa apakah sesi login telah kedaluwarsa dan coba masuk kembali. Untuk game cloud, pastikan Anda memiliki langganan XGPU aktif. Untuk game non-katalog, pastikan akun Anda telah membeli game tersebut.',
     homeNoAllow:

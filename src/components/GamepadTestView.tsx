@@ -18,9 +18,6 @@ type NativeStateEvent = {
 
 type Props = ViewProps & {
   kernel: 'android' | 'sdl';
-  deadZone: number;
-  edgeCompensation: number;
-  shortTrigger: boolean;
   swapDpad: boolean;
   onState: (event: NativeStateEvent) => void;
 };

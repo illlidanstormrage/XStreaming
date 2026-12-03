@@ -133,7 +133,6 @@ function TriggerRow({label, value}: {label: string; value: number}) {
 function GamepadTestScreen({navigation}: any) {
   const {t} = useTranslation();
   const theme = useTheme();
-  const [settings, setSettings] = React.useState<any>(getSettings());
   const [kernel, setKernel] = React.useState<'android' | 'sdl'>(
     getSettings().gamepad_kernal === 'SDL' ? 'sdl' : 'android',
   );
@@ -153,7 +152,6 @@ function GamepadTestScreen({navigation}: any) {
   useFocusEffect(
     React.useCallback(() => {
       const nextSettings = getSettings();
-      setSettings(nextSettings);
       setKernel(nextSettings.gamepad_kernal === 'SDL' ? 'sdl' : 'android');
     }, []),
   );
@@ -176,9 +174,6 @@ function GamepadTestScreen({navigation}: any) {
       <GamepadTestView
         style={styles.nativeInput}
         kernel={kernel}
-        deadZone={settings.dead_zone ?? 0.13}
-        edgeCompensation={settings.edge_compensation ?? 0}
-        shortTrigger={!!settings.short_trigger}
         swapDpad={false}
         onState={handleState}
       />

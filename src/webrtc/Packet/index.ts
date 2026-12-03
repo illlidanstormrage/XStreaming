@@ -433,7 +433,7 @@ export default class InputPacket {
     return Math.max(0, Math.min(4294967295, Math.round(value)));
   }
 
-  _calculateGamepadPhysicality(input: InputFrame, thumbstickDeadzone = 0) {
+  _calculateGamepadPhysicality(input: InputFrame) {
     let physicality = GamepadInputPhysicality.None;
 
     if (input.DPadUp) {
@@ -492,7 +492,7 @@ export default class InputPacket {
       input.LeftThumbXAxis || 0,
       input.LeftThumbYAxis || 0,
     );
-    let isThumbstickIdle = distanceToOrigin <= thumbstickDeadzone;
+    let isThumbstickIdle = distanceToOrigin <= 0;
     if (!isThumbstickIdle) {
       physicality |= GamepadInputPhysicality.LeftThumbXAxis;
       physicality |= GamepadInputPhysicality.LeftThumbYAxis;
@@ -502,7 +502,7 @@ export default class InputPacket {
       input.RightThumbXAxis || 0,
       input.RightThumbYAxis || 0,
     );
-    isThumbstickIdle = distanceToOrigin <= thumbstickDeadzone;
+    isThumbstickIdle = distanceToOrigin <= 0;
     if (!isThumbstickIdle) {
       physicality |= GamepadInputPhysicality.RightThumbXAxis;
       physicality |= GamepadInputPhysicality.RightThumbYAxis;

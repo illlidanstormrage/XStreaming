@@ -31,21 +31,6 @@ public class GamepadTestViewManager extends SimpleViewManager<GamepadTestView> {
         view.setKernel(kernel == null ? "android" : kernel);
     }
 
-    @ReactProp(name = "deadZone")
-    public void setDeadZone(GamepadTestView view, float value) {
-        view.setDeadZone(value);
-    }
-
-    @ReactProp(name = "edgeCompensation")
-    public void setEdgeCompensation(GamepadTestView view, int value) {
-        view.setEdgeCompensation(value);
-    }
-
-    @ReactProp(name = "shortTrigger")
-    public void setShortTrigger(GamepadTestView view, boolean value) {
-        view.setShortTrigger(value);
-    }
-
     @ReactProp(name = "swapDpad")
     public void setSwapDpad(GamepadTestView view, boolean value) {
         view.setSwapDpad(value);

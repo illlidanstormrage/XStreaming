@@ -95,51 +95,6 @@ const gamepad = [
       {value: 5, text: t('VeryStrong')},
     ],
   },
-  {
-    name: 'dead_zone',
-    type: 'slider',
-    requiresStreamRestart: true,
-    min: 0,
-    max: 0.9,
-    step: 0.01,
-    title: t('Joystick dead zone'),
-    description: t('Config joystick dead zone'),
-    data: [],
-  },
-  {
-    name: 'edge_compensation',
-    type: 'slider',
-    requiresStreamRestart: true,
-    min: 0,
-    max: 20,
-    step: 1,
-    title: t('Joystick edge compensation'),
-    description: t(
-      "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation",
-    ),
-    data: [],
-  },
-  {
-    name: 'short_trigger',
-    type: 'radio',
-    requiresStreamRestart: true,
-    title: t('Short Trigger'),
-    description: t('ShortTriggerDesc'),
-    data: [
-      {value: false, text: t('Disable')},
-      {value: true, text: t('Enable')},
-    ],
-  },
-  {
-    name: 'auto_sprint',
-    type: 'radio',
-    title: t('Auto Sprint'),
-    description: t('AutoSprintDesc'),
-    data: [
-      {value: false, text: t('Disable')},
-      {value: true, text: t('Enable')},
-    ],
-  },
 ];
 
 export default gamepad;

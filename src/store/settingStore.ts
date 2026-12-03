@@ -45,10 +45,6 @@ export type Settings = {
   bind_usb_device: boolean;
   rumble_intensity: number;
   gamepad_kernal: string;
-  dead_zone: number;
-  edge_compensation: number;
-  short_trigger: boolean;
-  auto_sprint: boolean;
   video_format: string;
   picture_in_picture: boolean;
   native_low_latency_decoder: boolean;
@@ -99,10 +95,6 @@ const defaultSettings: Settings = {
   bind_usb_device: false,
   rumble_intensity: 3,
   gamepad_kernal: 'Native',
-  dead_zone: 0.1,
-  edge_compensation: 0,
-  short_trigger: false,
-  auto_sprint: false,
   video_format: '',
   picture_in_picture: defaultPictureInPicture,
   native_low_latency_decoder: false,

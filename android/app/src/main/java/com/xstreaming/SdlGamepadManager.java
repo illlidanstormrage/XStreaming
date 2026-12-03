@@ -44,7 +44,7 @@ public class SdlGamepadManager extends ReactContextBaseJavaModule {
     }
 
     @ReactMethod
-    public void startController(double deadZone, int edgeCompensation, boolean shortTrigger, boolean swapDpad, Promise promise) {
+    public void startController(Promise promise) {
         ensureSdlLibraryLoaded();
         synchronized (LOCK) {
             active = true;

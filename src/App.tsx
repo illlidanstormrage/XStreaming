@@ -33,7 +33,6 @@ import {Provider} from 'react-redux';
 import store from './store';
 import {
   getSettings,
-  saveSettings,
   SETTINGS_CHANGED_EVENT,
   Settings,
 } from './store/settingStore';
@@ -81,7 +80,7 @@ import SearchScreen from './pages/Search';
 const RootStack = createStackNavigator();
 const navigationRef = createNavigationContainerRef<any>();
 
-const {UsbRumbleManager, FullScreenManager, ShortcutManager} = NativeModules;
+const {UsbRumbleManager, ShortcutManager} = NativeModules;
 const TITLE_SHORTCUT_EVENT = 'onTitleShortcutOpen';
 
 const {LightTheme, DarkTheme} = adaptNavigationTheme({
@@ -215,7 +214,6 @@ function App() {
   const {t} = useTranslation();
   const colorScheme = useColorScheme();
   const [settings, setSettings] = React.useState<Settings>(() => getSettings());
-  const deviceInfos = FullScreenManager.getDeviceInfos();
   const pendingTitleShortcutRef = React.useRef<any>(null);
 
   React.useEffect(() => {
@@ -323,16 +321,6 @@ function App() {
   const isLight =
     settings.theme === 'light' ||
     (settings.theme === 'auto' && colorScheme === 'light');
-
-  if (
-    deviceInfos.factor?.toLocaleUpperCase().indexOf('NINTENDO') > -1 &&
-    deviceInfos.model?.toLocaleUpperCase().indexOf('SWITCHLITE') > -1
-  ) {
-    if (!settings.short_trigger) {
-      settings.short_trigger = true;
-      saveSettings(settings);
-    }
-  }
 
   return (
     <>

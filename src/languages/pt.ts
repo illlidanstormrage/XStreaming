@@ -104,12 +104,6 @@ export default {
     'Vibration intensity': 'Intensidade da vibração',
     'Config vibration intensity of controller':
       'Ajustar a intensidade da vibração do controle',
-    'Joystick dead zone': 'Zona morta do analógico',
-    'Config joystick dead zone':
-      'Se o controle apresentar drift, aumente a zona morta do analógico para reduzir o problema.',
-    'Joystick edge compensation': 'Compensação do limite do analógico',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      'Se o analógico não atingir seu movimento máximo, configure esta opção para compensar a diferença.',
     'Set region': 'Definir região',
     'Changing the region allows you to use XGPU services without a proxy':
       'Alterar a região permite usar os serviços XGPU sem precisar de um proxy.',
@@ -188,12 +182,6 @@ export default {
       'Se você estiver usando um controle Xbox One/S/X e os botões não responderem ao entrar no jogo, pressione primeiro o botão Home do controle.',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       'Após substituir o sistema de controle do Android, o mapeamento dos botões ficará temporariamente indisponível.',
-    'Short Trigger': 'Gatilho curto',
-    ShortTriggerDesc:
-      'Ative se quiser que o gatilho funcione como um botão de acionamento rápido ou se estiver usando um controle com gatilhos não lineares, como o Switch/NS Pro.',
-    'Auto Sprint': 'Corrida automática',
-    AutoSprintDesc:
-      'Pressiona L3 automaticamente enquanto o analógico esquerdo estiver em movimento e solta quando ele voltar ao centro.',
     noAllow:
       'Você não tem permissão para iniciar jogos na nuvem. Verifique se o acesso expirou e faça login novamente. Para jogos na nuvem, certifique-se de possuir o XGPU. Para jogos fora do XGPU, certifique-se de possuir o jogo.',
     homeNoAllow:

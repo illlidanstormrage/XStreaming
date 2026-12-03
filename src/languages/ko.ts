@@ -100,11 +100,6 @@ export default {
       '게임 중 진동 여부를 설정합니다.',
     'Vibration intensity': '진동 세기',
     'Config vibration intensity of controller': '컨트롤러 진동 세기 설정',
-    'Joystick dead zone': '조이스틱 데드존',
-    'Config joystick dead zone': '스틱 쏠림 방지를 위해 데드존을 설정하세요.',
-    'Joystick edge compensation': '조이스틱 에지 보정',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      '스틱이 끝까지 인식되지 않으면 보정하세요.',
     'Set region': '지역 설정',
     'Changing the region allows you to use XGPU services without a proxy':
       '지역 변경으로 프록시 없이 이용 가능합니다.',
@@ -176,11 +171,6 @@ export default {
       '버튼이 안 눌리면 홈 버튼을 먼저 누르세요.',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       '드라이버 교체 후 매핑은 아직 지원되지 않습니다.',
-    'Short Trigger': '숏 트리거',
-    ShortTriggerDesc: '빠른 반응을 위해 트리거 범위를 좁힙니다.',
-    'Auto Sprint': '자동 달리기',
-    AutoSprintDesc:
-      '왼쪽 스틱을 움직이면 L3를 자동으로 누르고, 스틱이 중앙으로 돌아오면 놓습니다.',
     noAllow: '권한이 없습니다. 로그인 및 구독을 확인하세요.',
     homeNoAllow: '권한 확인 실패. 다시 로그인하세요.',
     BasesSettings: '기본 설정',

@@ -103,12 +103,6 @@ export default {
     'Vibration intensity': 'कंपन की तीव्रता',
     'Config vibration intensity of controller':
       'कंट्रोलर कंपन की तीव्रता सेट करें',
-    'Joystick dead zone': 'जॉयस्टिक डेड ज़ोन',
-    'Config joystick dead zone':
-      'स्टिक ड्रिफ्ट को कम करने के लिए डेड ज़ोन सेट करें।',
-    'Joystick edge compensation': 'जॉयस्टिक एज मुआवजा',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      'यदि जॉयस्टिक पूरी तरह से काम नहीं कर रहा है, तो मुआवजा सेट करें।',
     'Set region': 'क्षेत्र सेट करें',
     'Changing the region allows you to use XGPU services without a proxy':
       'क्षेत्र बदलने से बिना प्रॉक्सी के गेम खेल सकते हैं।',
@@ -181,11 +175,6 @@ export default {
       'यदि बटन काम नहीं कर रहे हैं, तो पहले होम बटन दबाएं।',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       'ड्राइवर बदलने के बाद मैपिंग अभी उपलब्ध नहीं है।',
-    'Short Trigger': 'शॉर्ट ट्रिगर',
-    ShortTriggerDesc: 'तेज़ प्रतिक्रिया के लिए ट्रिगर को छोटा करें।',
-    'Auto Sprint': 'ऑटो स्प्रिंट',
-    AutoSprintDesc:
-      'लेफ्ट स्टिक हिलाने पर L3 अपने आप दबेगा और स्टिक सेंटर में लौटने पर छूट जाएगा।',
     noAllow:
       'गेम शुरू करने की अनुमति नहीं है। कृपया लॉगिन और सदस्यता की जाँच करें।',
     homeNoAllow: 'अनुमति जाँच विफल रही। फिर से लॉगिन करें।',

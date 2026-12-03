@@ -113,7 +113,6 @@ const {
 } = NativeModules;
 
 let defaultMaping: any = GAMEPAD_MAPING;
-let triggerMax = 0.8;
 
 const GAMEPAD_DIGITAL_KEYS = [
   'A',
@@ -548,7 +547,6 @@ export function NativeStreamScreenBase({
   const activeMacroSticksRef = React.useRef<Set<string>>(new Set());
   const isMacroLoopRunningRef = React.useRef(false);
   const manualLeftThumbPressedRef = React.useRef(false);
-  const autoSprintLeftThumbPressedRef = React.useRef(false);
   const supportedSystemUis = React.useMemo(() => [10, 19], []);
   const orientationLockTimer = React.useRef<any>(null);
   const orientationLayoutTimer = React.useRef<any>(null);
@@ -561,31 +559,13 @@ export function NativeStreamScreenBase({
     if (!state || state !== gpState) {
       return;
     }
-    state.LeftThumb =
-      manualLeftThumbPressedRef.current || autoSprintLeftThumbPressedRef.current
-        ? 1
-        : 0;
+    state.LeftThumb = manualLeftThumbPressedRef.current ? 1 : 0;
   }, []);
 
   const setManualLeftThumbPressed = React.useCallback(
     (pressed: boolean) => {
       manualLeftThumbPressedRef.current = pressed;
       syncLeftThumbButton(gpState);
-    },
-    [syncLeftThumbButton],
-  );
-
-  const syncAutoSprint = React.useCallback(
-    (state: any, autoSprintEnabled: boolean) => {
-      if (!state || state !== gpState) {
-        return;
-      }
-
-      autoSprintLeftThumbPressedRef.current =
-        autoSprintEnabled &&
-        (Math.abs(state.LeftThumbXAxis) > 0 ||
-          Math.abs(state.LeftThumbYAxis) > 0);
-      syncLeftThumbButton(state);
     },
     [syncLeftThumbButton],
   );
@@ -1040,7 +1020,6 @@ export function NativeStreamScreenBase({
     setSettings(_settings);
     resetGamepadState(gpState, 0);
     manualLeftThumbPressedRef.current = false;
-    autoSprintLeftThumbPressedRef.current = false;
     const coopDeviceIndexMap = new Map<number, number>();
     const coopGpStates = _settings.coop
       ? [gpState, createGamepadState(1)]
@@ -1065,32 +1044,6 @@ export function NativeStreamScreenBase({
       gpMaping = sweap(_settings.native_gamepad_maping);
     }
     const isSdlKernel = !isUsbMode && _settings.gamepad_kernal === 'SDL';
-
-    const normaliseAxis = value => {
-      if (_settings.dead_zone) {
-        if (Math.abs(value) < _settings.dead_zone) {
-          return 0;
-        }
-
-        value = value - Math.sign(value) * _settings.dead_zone;
-        value /= 1.0 - _settings.dead_zone;
-
-        // Joystick edge compensation
-        const THRESHOLD = 0.8;
-        const MAX_VALUE = 1;
-        const compensation = _settings.edge_compensation / 100 || 0;
-        if (Math.abs(value) > THRESHOLD) {
-          if (value > 0) {
-            value = Math.min(value + compensation, MAX_VALUE);
-          } else {
-            value = Math.max(value - compensation, -MAX_VALUE);
-          }
-        }
-        return value;
-      } else {
-        return value;
-      }
-    };
 
     FullScreenManager.immersiveModeOn();
 
@@ -1239,11 +1192,10 @@ export function NativeStreamScreenBase({
           gpState.RightTrigger = rightTrigger;
 
           // Joystick
-          gpState.LeftThumbXAxis = normaliseAxis(leftStickX);
-          gpState.LeftThumbYAxis = normaliseAxis(leftStickY);
-          syncAutoSprint(gpState, !!_settings.auto_sprint);
-          gpState.RightThumbXAxis = normaliseAxis(rightStickX);
-          gpState.RightThumbYAxis = normaliseAxis(rightStickY);
+          gpState.LeftThumbXAxis = leftStickX;
+          gpState.LeftThumbYAxis = leftStickY;
+          gpState.RightThumbXAxis = rightStickX;
+          gpState.RightThumbYAxis = rightStickY;
         },
       );
 
@@ -1253,14 +1205,7 @@ export function NativeStreamScreenBase({
     } else {
       log.info(isSdlKernel ? 'Entry SDL gamepad mode' : 'Entry normal mode');
       if (isSdlKernel) {
-        Promise.resolve(
-          SdlGamepadManager?.startController?.(
-            _settings.dead_zone ?? 0,
-            _settings.edge_compensation ?? 0,
-            !!_settings.short_trigger,
-            false,
-          ),
-        ).catch(() => {});
+        Promise.resolve(SdlGamepadManager?.startController?.()).catch(() => {});
       }
       gpDownEventListener.current = eventEmitter.addListener(
         'onGamepadKeyDown',
@@ -1277,13 +1222,7 @@ export function NativeStreamScreenBase({
             return;
           }
 
-          if (keyName === 'LeftTrigger' || keyName === 'RightTrigger') {
-            if (_settings.short_trigger) {
-              targetState[keyName] = 1;
-            }
-          } else {
-            targetState[keyName] = 1;
-          }
+          targetState[keyName] = 1;
           if (keyName === 'LeftThumb' && targetState === gpState) {
             setManualLeftThumbPressed(true);
           }
@@ -1345,13 +1284,7 @@ export function NativeStreamScreenBase({
             }
           }
 
-          if (keyName === 'LeftTrigger' || keyName === 'RightTrigger') {
-            if (_settings.short_trigger) {
-              targetState[keyName] = 0;
-            }
-          } else {
-            targetState[keyName] = 0;
-          }
+          targetState[keyName] = 0;
           if (keyName === 'LeftThumb' && targetState === gpState) {
             setManualLeftThumbPressed(false);
           }
@@ -1429,22 +1362,20 @@ export function NativeStreamScreenBase({
             return;
           }
 
-          targetState.LeftThumbXAxis = normaliseAxis(event.leftStickX);
-          targetState.LeftThumbYAxis = normaliseAxis(event.leftStickY);
-          syncAutoSprint(targetState, !!_settings.auto_sprint);
+          const rawRx = event.rightStickX;
+          const rawRy = event.rightStickY;
+          targetState.LeftThumbXAxis = event.leftStickX;
+          targetState.LeftThumbYAxis = event.leftStickY;
+          physicalRightStick.current = {x: rawRx, y: rawRy};
 
-          const normRx = normaliseAxis(event.rightStickX);
-          const normRy = normaliseAxis(event.rightStickY);
-          physicalRightStick.current = {x: normRx, y: normRy};
-
-          if (Math.abs(normRx) > 0.05 || Math.abs(normRy) > 0.05) {
+          if (Math.abs(rawRx) > 0.05 || Math.abs(rawRy) > 0.05) {
             isRightstickMoving.current = true;
           } else {
             isRightstickMoving.current = false;
           }
 
-          targetState.RightThumbXAxis = normRx;
-          targetState.RightThumbYAxis = normRy;
+          targetState.RightThumbXAxis = rawRx;
+          targetState.RightThumbYAxis = rawRy;
         },
       );
 
@@ -1469,25 +1400,10 @@ export function NativeStreamScreenBase({
             return;
           }
 
-          // Short trigger
-          if (_settings.short_trigger) {
-            triggerMax = _settings.dead_zone;
-            targetState.LeftTrigger = event.leftTrigger >= triggerMax ? 1 : 0;
-          } else {
-            // Line trigger
-            targetState.LeftTrigger =
-              event.leftTrigger >= 0.05 ? event.leftTrigger : 0;
-          }
-
-          // Short trigger
-          if (_settings.short_trigger) {
-            triggerMax = _settings.dead_zone;
-            targetState.RightTrigger = event.rightTrigger >= triggerMax ? 1 : 0;
-          } else {
-            // Line trigger
-            targetState.RightTrigger =
-              event.rightTrigger >= 0.05 ? event.rightTrigger : 0;
-          }
+          targetState.LeftTrigger =
+            event.leftTrigger >= 0.05 ? event.leftTrigger : 0;
+          targetState.RightTrigger =
+            event.rightTrigger >= 0.05 ? event.rightTrigger : 0;
         },
       );
 
@@ -2214,7 +2130,6 @@ export function NativeStreamScreenBase({
       );
       macroSequenceTimersRef.current = [];
       manualLeftThumbPressedRef.current = false;
-      autoSprintLeftThumbPressedRef.current = false;
       syncLeftThumbButton(gpState);
       GamepadManager.setCurrentScreen('');
       resumeGamepadNavigation();
@@ -2246,7 +2161,6 @@ export function NativeStreamScreenBase({
     stopAudioHaptics,
     padOnly,
     setManualLeftThumbPressed,
-    syncAutoSprint,
     syncLeftThumbButton,
   ]);
 
@@ -2598,11 +2512,10 @@ export function NativeStreamScreenBase({
       } else {
         gpState.LeftThumbXAxis = 0;
         gpState.LeftThumbYAxis = 0;
-        syncAutoSprint(gpState, !!settings.auto_sprint);
       }
     });
     activeMacroSticksRef.current.clear();
-  }, [setManualLeftThumbPressed, settings.auto_sprint, syncAutoSprint]);
+  }, [setManualLeftThumbPressed]);
 
   React.useEffect(() => {
     if (padOnly || gamepadManualToggleRef.current) {
@@ -2656,7 +2569,6 @@ export function NativeStreamScreenBase({
           } else {
             gpState.LeftThumbXAxis = x;
             gpState.LeftThumbYAxis = y;
-            syncAutoSprint(gpState, !!settings.auto_sprint);
           }
         });
         schedule(accumulatedDelay + duration, () => {
@@ -2667,7 +2579,6 @@ export function NativeStreamScreenBase({
           } else {
             gpState.LeftThumbXAxis = 0;
             gpState.LeftThumbYAxis = 0;
-            syncAutoSprint(gpState, !!settings.auto_sprint);
           }
         });
         accumulatedDelay += duration + waitAfter;
@@ -2838,7 +2749,6 @@ export function NativeStreamScreenBase({
     } else {
       gpState.LeftThumbXAxis = Number(leveledX);
       gpState.LeftThumbYAxis = Number(leveledY);
-      syncAutoSprint(gpState, !!settings.auto_sprint);
     }
   };
 

@@ -120,12 +120,6 @@ export default {
       '如果手柄支持震动，可以设置游戏中是否震动。',
     'Vibration intensity': '震动强度',
     'Config vibration intensity of controller': '调节控制器震动强度',
-    'Joystick dead zone': '摇杆中心死区',
-    'Config joystick dead zone':
-      '如果控制器存在漂移，请设置摇杆中心死区缓解漂移问题',
-    'Joystick edge compensation': '摇杆边缘补偿',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      '如果你的摇杆最大值达不到预期，可以在此处设置最大值补偿',
     'Set region': '地区设置',
     'Changing the region allows you to use XGPU services without a proxy':
       '修改地区可以免代理使用XGP服务',
@@ -199,11 +193,6 @@ export default {
       '如果你正在使用Xbox one/S/X手柄，进入游戏时遇到按键无效，请先按下手柄home键',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       '覆盖安卓手柄驱动后暂不支持手柄按键映射',
-    'Short Trigger': '短扳机',
-    ShortTriggerDesc:
-      '如果你希望将控制器的线性扳机输入为短扳机输入，或者你使用了非线性扳机的控制器(如Switch/NS pro)，请打开此选项',
-    'Auto Sprint': '自动冲刺',
-    AutoSprintDesc: '左摇杆有效推动时自动按下 L3，左摇杆回中时自动松开 L3',
     noAllow:
       '你没有权限开始云游戏，请检查登录是否过期并尝试重新登录，如果你正在尝试游玩云游戏，请确保你是XGPU，如果你正在尝试游玩非XGPU游戏，请确保你已经购买此游戏',
     homeNoAllow: '串流权限检查失败，请检查登录是否过期并尝试重新登录',

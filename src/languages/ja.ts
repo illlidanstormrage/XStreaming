@@ -101,12 +101,6 @@ export default {
       'ゲーム中の振動設定।',
     'Vibration intensity': '振動の強さ',
     'Config vibration intensity of controller': '振動の強さを設定',
-    'Joystick dead zone': 'デッドゾーン',
-    'Config joystick dead zone':
-      'スティックのドリフトを抑えるために設定してください।',
-    'Joystick edge compensation': 'エッジ補正',
-    "If your joystick's maximum value doesn't reach the expected level, you can set maximum value compensation":
-      'スティックが最大まで反応しない場合に設定।',
     'Set region': '地域設定',
     'Changing the region allows you to use XGPU services without a proxy':
       '地域変更でプロキシなしで利用可能।',
@@ -177,11 +171,6 @@ export default {
       '反応しない場合はホームボタンを押してください।',
     'After replacing the Android controller driver, controller button mapping is temporarily not supported':
       'ドライバー変更後のマッピングは未対応です।',
-    'Short Trigger': 'ショートトリガー',
-    ShortTriggerDesc: '反応を速めるためにトリガーを短くします।',
-    'Auto Sprint': 'オートスプリント',
-    AutoSprintDesc:
-      '左スティックを動かしている間は自動で L3 を押し、中央に戻ると離します。',
     noAllow: '権限がありません。ログインとサブスクを確認してください।',
     homeNoAllow: '確認に失敗しました।再ログインしてください।',
     BasesSettings: '基本設定',

@@ -40,9 +40,6 @@ public class GamepadTestView extends FrameLayout {
     private float rightY = 0f;
     private float l2 = 0f;
     private float r2 = 0f;
-    private float deadZone = 0.13f;
-    private int edgeCompensation = 0;
-    private boolean shortTrigger = false;
 
     public GamepadTestView(Context context) {
         super(context);
@@ -55,18 +52,6 @@ public class GamepadTestView extends FrameLayout {
         kernel = KERNEL_SDL.equals(value) ? KERNEL_SDL : KERNEL_ANDROID;
         resetState("reset");
         requestFocus();
-    }
-
-    public void setDeadZone(float value) {
-        deadZone = Math.max(0f, Math.min(0.9f, value));
-    }
-
-    public void setEdgeCompensation(int value) {
-        edgeCompensation = Math.max(0, Math.min(90, value));
-    }
-
-    public void setShortTrigger(boolean value) {
-        shortTrigger = value;
     }
 
     public void setSwapDpad(boolean value) {}
@@ -209,7 +194,8 @@ public class GamepadTestView extends FrameLayout {
     }
 
     private float axis(MotionEvent event, int axis) {
-        return applyDeadZone(event.getAxisValue(axis));
+        float value = event.getAxisValue(axis);
+        return Math.max(-1f, Math.min(1f, value));
     }
 
     private float axisWithFallback(MotionEvent event, int first, int second) {
@@ -217,7 +203,7 @@ public class GamepadTestView extends FrameLayout {
         if (Math.abs(value) < 0.001f) {
             value = event.getAxisValue(second);
         }
-        return applyDeadZone(value);
+        return Math.max(-1f, Math.min(1f, value));
     }
 
     private float trigger(MotionEvent event, int first, int second) {
@@ -225,24 +211,7 @@ public class GamepadTestView extends FrameLayout {
         if (value <= 0.001f) {
             value = event.getAxisValue(second);
         }
-        value = Math.max(0f, Math.min(1f, value));
-        if (shortTrigger) {
-            return value >= Math.max(0.05f, deadZone) ? 1f : 0f;
-        }
-        return value;
-    }
-
-    private float applyDeadZone(float value) {
-        value = Math.max(-1f, Math.min(1f, value));
-        if (Math.abs(value) < deadZone) {
-            return 0f;
-        }
-        value = (value - Math.signum(value) * deadZone) / (1f - deadZone);
-        float compensation = Math.max(0f, Math.min(0.9f, edgeCompensation / 100f));
-        if (compensation > 0f && Math.abs(value) > 0.8f) {
-            value = value > 0f ? Math.min(1f, value + compensation) : Math.max(-1f, value - compensation);
-        }
-        return Math.max(-1f, Math.min(1f, value));
+        return Math.max(0f, Math.min(1f, value));
     }
 
     private int signedAxis(float value) {
