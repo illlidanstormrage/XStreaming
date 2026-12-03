@@ -317,9 +317,6 @@ export default {
       'Aktifkan mode dekoding berlatensi ultra rendah. Fitur ini mungkin tidak kompatibel di sebagian perangkat Android. Nonaktifkan jika layar menjadi hitam atau berkedip.',
     'Exit stream?': 'Keluar dari sesi streaming?',
     Device: 'Perangkat',
-    show_menu_title: 'Tampilkan menu cepat',
-    show_menu_desc:
-      'Selalu tampilkan tombol menu cepat mengambang di pojok kanan bawah layar saat streaming.',
     Send: 'Kirim',
     Sended: 'Terkirim',
     Text: 'Teks',
@@ -397,12 +394,6 @@ export default {
     HistoryDesc: 'Lihat catatan rilis dan riwayat pembaruan XStreaming',
     Username: 'Nama pengguna',
     Password: 'Kata sandi',
-    'Auto toggle hold buttons': 'Tombol tahan otomatis (Auto Hold)',
-    'Select what buttons become toggle holdable':
-      'Pilih tombol apa saja yang dapat dikunci dalam kondisi tertahan',
-    HoldButtonsSettingsDesc:
-      'Fitur ini membuat tombol tetap dalam status ditekan setelah Anda menahannya sejenak, hingga Anda menekannya kembali. Sangat praktis untuk game balap (pedal gas) atau game aksi yang menuntut menahan tombol terus-menerus.',
-    'Hold Buttons': 'Tombol Tahan',
     FSR_desc:
       'Aktifkan teknologi AMD FSR (FidelityFX Super Resolution) untuk meningkatkan ketajaman visual gambar tanpa menambah konsumsi bandwidth. Fitur ini meningkatkan beban prosesor dan grafis; gunakan dengan bijak.',
     SmartFrameGenerationTitle: 'Pembuatan frame cerdas',

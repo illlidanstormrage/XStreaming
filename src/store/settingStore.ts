@@ -65,12 +65,10 @@ export type Settings = {
   native_gamepad_maping: Record<string, number> | null;
   polling_rate: number;
   fsr_display_options: DisplayOptions;
-  hold_buttons: [];
   ipv6: boolean;
   power_on: boolean;
   theme: string;
   theme_primary_color: string;
-  show_menu: boolean;
   fsr: boolean;
   smart_frame_generation: boolean;
   coop: boolean;
@@ -128,10 +126,8 @@ const defaultSettings: Settings = {
     contrast: 5,
     brightness: 5,
   },
-  hold_buttons: [],
   theme: 'dark',
   theme_primary_color: DEFAULT_THEME_PRIMARY_COLOR,
-  show_menu: false,
   fsr: false,
   smart_frame_generation: false,
   coop: false,

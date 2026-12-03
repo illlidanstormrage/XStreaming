@@ -59,7 +59,6 @@ import AboutZhScreen from './pages/AboutZh';
 import FeedbackScreen from './pages/Feedback';
 import VirtualGamepadSettingsScreen from './pages/VirtualGamepadSettings';
 import CustomGamepadScreen from './pages/CustomGamepad';
-import HoldButtonsScreen from './pages/HoldButtons';
 import VirtualMacroSettingsScreen from './pages/VirtualMacroSettings';
 import DeviceInfosScreen from './pages/DeviceInfos';
 import GamepadTestScreen from './pages/GamepadTest';
@@ -204,7 +203,6 @@ const FeedbackBackgroundScreen = withPageBackground(FeedbackScreen);
 const VirtualGamepadSettingsBackgroundScreen = withPageBackground(
   VirtualGamepadSettingsScreen,
 );
-const HoldButtonsBackgroundScreen = withPageBackground(HoldButtonsScreen);
 const VirtualMacroSettingsBackgroundScreen = withPageBackground(
   VirtualMacroSettingsScreen,
 );
@@ -398,11 +396,6 @@ function App() {
                   name="VirtualGamepadSettings"
                   component={VirtualGamepadSettingsBackgroundScreen}
                   options={{title: t('Custom')}}
-                />
-                <RootStack.Screen
-                  name="HoldButtons"
-                  component={HoldButtonsBackgroundScreen}
-                  options={{title: t('Hold Buttons')}}
                 />
                 <RootStack.Screen
                   name="VirtualMacroSettings"

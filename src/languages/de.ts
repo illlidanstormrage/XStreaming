@@ -296,9 +296,6 @@ export default {
       'Aktiviert Ultra-Low-Latency-Dekodierung. Diese Funktion funktioniert nicht auf allen Android-Geräten. Bei schwarzem Bildschirm oder anderen Problemen diese Option deaktivieren.',
     'Exit stream?': 'Streaming beenden?',
     Device: 'Gerät',
-    show_menu_title: 'Show quick menu',
-    show_menu_desc:
-      'Always show the quick menu at the bottom right of the streaming page.',
     Send: 'Senden',
     Sended: 'Gesendet',
     Text: 'Text',
@@ -360,12 +357,6 @@ export default {
     HistoryDesc: 'View XStreaming update history',
     Username: 'Benutzername',
     Password: 'Passwort',
-    'Auto toggle hold buttons': 'Tasten automatisch halten',
-    'Select what buttons become toggle holdable':
-      'Auswählen, welche Tasten automatisch gehalten werden können',
-    HoldButtonsSettingsDesc:
-      'Auto hold keeps a button pressed after you hold it down until you tap it again. Useful for game scenarios that require holding buttons, such as acceleration in racing games or firing in shooters.',
-    'Hold Buttons': 'Tasten halten',
     FSR_desc:
       'Enable FSR (FidelityFX Super Resolution) to improve image clarity without increasing bandwidth. It increases CPU/GPU load and may cause overheating on some devices. Use with care.',
     SmartFrameGenerationTitle: 'Smart Frame Generation',

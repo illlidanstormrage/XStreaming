@@ -300,9 +300,6 @@ export default {
       'Ativa uma forma de processamento que reduz o atraso entre o envio e a exibição da imagem. Esse recurso não funciona em todos os dispositivos Android. Desative-o se aparecer uma tela preta ou ocorrerem outros problemas.',
     'Exit stream?': 'Sair do streaming?',
     Device: 'Dispositivo',
-    show_menu_title: 'Mostrar menu rápido',
-    show_menu_desc:
-      'Sempre mostrar o menu rápido no canto inferior direito da tela de streaming.',
     Send: 'Enviar',
     Sended: 'Enviado',
     Text: 'Texto',
@@ -369,12 +366,6 @@ export default {
     HistoryDesc: 'Ver o histórico de atualizações do XStreaming',
     Username: 'Usuário',
     Password: 'Senha',
-    'Auto toggle hold buttons': 'Manter botões automaticamente',
-    'Select what buttons become toggle holdable':
-      'Escolha quais botões poderão ser mantidos pressionados automaticamente',
-    HoldButtonsSettingsDesc:
-      'Este recurso mantém um botão pressionado automaticamente depois que você o segura, até que você toque nele novamente. É útil em situações que exigem manter um botão pressionado, como acelerar em jogos de corrida ou atirar continuamente em jogos de tiro.',
-    'Hold Buttons': 'Manter botões pressionados',
     FSR_desc:
       'Ative o FSR (FidelityFX Super Resolution) para melhorar a nitidez da imagem sem aumentar o uso da internet. Isso aumenta o uso do processador e da placa gráfica e pode causar aquecimento em alguns dispositivos. Use com cuidado.',
     SmartFrameGenerationTitle: 'Geração inteligente de quadros',

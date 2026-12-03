@@ -287,8 +287,6 @@ export default {
       'अल्ट्रा लो लेटेंसी डिकोडिंग चालू करें। यह सुविधा सभी Android डिवाइस पर काम नहीं करती है। काली स्क्रीन या अन्य समस्या होने पर इस विकल्प को बंद करें।',
     'Exit stream?': 'स्ट्रीमिंग बंद करें?',
     Device: 'डिवाइस',
-    show_menu_title: 'त्वरित मेनू',
-    show_menu_desc: 'हमेशा त्वरित मेनू दिखाएं।',
     Send: 'भेजें',
     Sended: 'भेजा गया',
     Text: 'टेक्स्ट',
@@ -345,11 +343,6 @@ export default {
     HistoryDesc: 'अपडेट का इतिहास देखें।',
     Username: 'उपयोगकर्ता नाम',
     Password: 'पासवर्ड',
-    'Auto toggle hold buttons': 'बटन होल्ड ऑटो टॉगल',
-    'Select what buttons become toggle holdable':
-      'कौन से बटन होल्ड करने योग्य हों, चुनें।',
-    HoldButtonsSettingsDesc: 'बटन को दबाए रखने के लिए इसका उपयोग करें।',
-    'Hold Buttons': 'होल्ड बटन',
     FSR_desc: 'FSR के साथ बेहतर स्पष्टता पाएं।',
     SmartFrameGenerationTitle: 'स्मार्ट फ्रेम जनरेशन',
     SmartFrameGenerationDesc:

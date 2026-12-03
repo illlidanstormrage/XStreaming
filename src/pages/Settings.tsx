@@ -262,12 +262,6 @@ function SettingsScreen({navigation}) {
         onPress: () => navigation.navigate('VirtualGamepadSettings'),
       },
       {
-        key: 'vgamepad_hold',
-        title: t('Auto toggle hold buttons'),
-        description: t('Select what buttons become toggle holdable'),
-        onPress: () => navigation.navigate('HoldButtons'),
-      },
-      {
         key: 'vgamepad_macro',
         title: t('Virtual macro settings'),
         description: t('Enable macro button and edit its action sequence'),

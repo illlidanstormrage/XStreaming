@@ -2766,23 +2766,14 @@ export function NativeStreamScreenBase({
       return;
     }
 
-    const hold_buttons = settings.hold_buttons || [];
     let shouldVibrate = false;
     names.forEach(item => {
       if (item === 'LeftThumb') {
-        setManualLeftThumbPressed(
-          hold_buttons.includes(item)
-            ? !manualLeftThumbPressedRef.current
-            : true,
-        );
+        setManualLeftThumbPressed(true);
         shouldVibrate = true;
         return;
       }
 
-      if (hold_buttons.includes(item)) {
-        gpState[item] = gpState[item] === 1 ? 0 : 1;
-        return;
-      }
       gpState[item] = 1;
       shouldVibrate = true;
     });
@@ -2800,21 +2791,14 @@ export function NativeStreamScreenBase({
       return;
     }
 
-    const hold_buttons = settings.hold_buttons || [];
     names.forEach(item => {
       if (item === 'LeftThumb') {
-        if (hold_buttons.includes(item)) {
-          return;
-        }
         setTimeout(() => {
           setManualLeftThumbPressed(false);
         }, 50);
         return;
       }
 
-      if (hold_buttons.includes(item)) {
-        return;
-      }
       setTimeout(() => {
         gpState[item] = 0;
       }, 50);
@@ -3366,24 +3350,6 @@ export function NativeStreamScreenBase({
     }
   };
 
-  const renderMenu = () => {
-    if (settings.show_menu && !isInPictureInPicture) {
-      return (
-        <View style={styles.quickMenu}>
-          <IconButton
-            icon="menu"
-            size={28}
-            onPress={() => {
-              setShowModal(true);
-            }}
-          />
-        </View>
-      );
-    } else {
-      return null;
-    }
-  };
-
   const renderPadOnlyHud = () => {
     if (!padOnly) {
       return null;
@@ -3579,8 +3545,6 @@ export function NativeStreamScreenBase({
           </View>
         </View>
       )}
-
-      {renderMenu()}
     </View>
   );
 }
@@ -3620,12 +3584,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     backgroundColor: 'black',
-  },
-  quickMenu: {
-    position: 'absolute',
-    right: 5,
-    bottom: 5,
-    zIndex: 99,
   },
   padOnlyHud: {
     position: 'absolute',

@@ -286,8 +286,6 @@ export default {
       '開啟超低延遲解碼，注意該功能不適用於所有 Android 裝置，如出現黑屏等異常請關閉此選項',
     'Exit stream?': '是否退出串流？',
     Device: '裝置',
-    show_menu_title: '顯示快捷菜單',
-    show_menu_desc: '串流介面右下角始終顯示快捷菜單。',
     Send: '發送',
     Sended: '已發送',
     Text: '文字',
@@ -343,11 +341,6 @@ export default {
     HistoryDesc: '查看 XStreaming 歷史更新日誌',
     Username: '使用者名稱',
     Password: '密碼',
-    'Auto toggle hold buttons': '自動保持按鍵',
-    'Select what buttons become toggle holdable': '選擇哪些按鍵可以自動保持',
-    HoldButtonsSettingsDesc:
-      '自動保持按鍵功能可以讓你在按住某個按鍵時，自動保持該按鍵為按下狀態，直到你再次點擊該按鍵。適用於需要持續按住某個按鍵的遊戲場景，例如競速遊戲中的加速，射擊遊戲中的開火等。',
-    'Hold Buttons': '保持按鍵',
     FSR_desc:
       '啟用 FSR (FidelityFX Super Resolution) 改善畫面清晰度，不增加頻寬但會提高 CPU/GPU 負載，部分裝置可能會過熱，請斟酌使用。',
     SmartFrameGenerationTitle: '智慧插幀',
