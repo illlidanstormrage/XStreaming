@@ -44,7 +44,6 @@ import customDarkTheme from './theme/index.dark';
 
 import HomeScreen from './pages/Home';
 import CloudScreen from './pages/Cloud';
-import FriendsScreen from './pages/Friends';
 import LoginScreen from './pages/Login';
 import NativeStreamScreen from './pages/NativeStream';
 import SettingsScreen from './pages/Settings';
@@ -188,7 +187,6 @@ const settingsTransitionSpec = {
 
 const HomeBackgroundScreen = withPageBackground(HomeScreen);
 const CloudBackgroundScreen = withPageBackground(CloudScreen);
-const FriendsBackgroundScreen = withPageBackground(FriendsScreen);
 const LoginBackgroundScreen = withPageBackground(LoginScreen);
 const SettingsBackgroundScreen = withSolidPageBackground(SettingsScreen);
 const SettingDetailBackgroundScreen = withPageBackground(SettingDetailScreen);
@@ -406,11 +404,6 @@ function App() {
                   name="Search"
                   component={SearchBackgroundScreen}
                   options={{title: t('Search'), headerShown: false}}
-                />
-                <RootStack.Screen
-                  name="Friends"
-                  component={FriendsBackgroundScreen}
-                  options={{title: t('Friends')}}
                 />
                 <RootStack.Screen
                   name="About"

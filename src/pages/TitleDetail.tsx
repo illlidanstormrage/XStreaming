@@ -24,7 +24,6 @@ import {
   IconButton,
   useTheme,
 } from 'react-native-paper';
-import Spinner from '../components/Spinner';
 import XcloudApi from '../xCloud';
 import { useDispatch, useSelector } from 'react-redux';
 import { getSettings } from '../store/settingStore';
@@ -863,10 +862,18 @@ function TitleDetail({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <Spinner
-        loading={!titleItem && !shortcutLoadFailed}
-        text={t('Loading...')}
-      />
+      {!titleItem && !shortcutLoadFailed && (
+        <View style={styles.loadingWrap}>
+          <ActivityIndicator size="large" color={primary} />
+          <Text
+            style={[
+              styles.loadingText,
+              {color: theme.colors.onSurfaceVariant},
+            ]}>
+            {t('Loading...')}
+          </Text>
+        </View>
+      )}
 
       {renderUsbWarningModal()}
 
@@ -1001,6 +1008,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
+  },
+  loadingWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 13,
   },
   scrollView: {
     flex: 1,

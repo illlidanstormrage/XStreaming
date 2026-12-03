@@ -235,7 +235,6 @@ export default {
     Light: 'Light',
     Dark: 'Dark',
     Standby: 'Standby',
-    Friends: 'Friends',
     Auto: 'Auto',
     bitrate: 'bitrate',
     Language: 'Language',

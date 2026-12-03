@@ -33,7 +33,6 @@ import {
   useGamepadConnectedState,
 } from '../utils/useGamepadNavigation';
 
-import Spinner from '../components/Spinner';
 import XStreamingGameCard from '../components/XStreamingGameCard';
 import XboxLogo from '../components/XboxLogo';
 import Empty from '../components/Empty';
@@ -3116,7 +3115,6 @@ function CloudScreen({navigation, route}: any) {
         backgroundColor={isLight ? '#FCFBFF' : '#111320'}
         translucent={true}
       />
-      <Spinner loading={loading} text={t('Loading...')} />
 
       {!isLimited && (
         <View style={styles.mainContainer}>
@@ -3609,11 +3607,18 @@ function CloudScreen({navigation, route}: any) {
           )}
 
           {/* Loading state for initial catalog */}
-          {/* {loading && !filteredTitles.length && (
-            <View style={[styles.emptyContainer, {paddingVertical: 60}]}>
+          {loading && !filteredTitles.length && (
+            <View style={styles.catalogLoadingContainer}>
               <ActivityIndicator size="large" color={primary} />
+              <Text
+                style={[
+                  styles.catalogLoadingText,
+                  {color: isLight ? '#4B5563' : '#9CA3AF'},
+                ]}>
+                {t('Loading...')}
+              </Text>
             </View>
-          )} */}
+          )}
 
           {/* Empty state */}
           {!loading && !filteredTitles.length && (
@@ -4434,6 +4439,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  catalogLoadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 56,
+  },
+  catalogLoadingText: {
+    marginTop: 12,
+    fontSize: 13,
   },
   tutorialText: {
     textAlign: 'center',
