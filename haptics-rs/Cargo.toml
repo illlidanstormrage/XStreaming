@@ -1,0 +1,16 @@
+[package]
+name = "haptics-rs"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[lib]
+name = "haptics_rs"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+rustfft = "6.4.1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21.1"

@@ -6,6 +6,7 @@ import {
   Alert,
   NativeModules,
   NativeEventEmitter,
+  DeviceEventEmitter,
   StyleSheet,
   ToastAndroid,
   Platform,
@@ -33,7 +34,11 @@ import {
 import {useSelector} from 'react-redux';
 import XcloudApi from '../xCloud';
 import WebApi from '../web';
-import {getSettings, saveSettings} from '../store/settingStore';
+import {
+  getSettings,
+  saveSettings,
+  SETTINGS_CHANGED_EVENT,
+} from '../store/settingStore';
 import {
   saveSettings as saveGamepadLayout,
   getSettings as getGamepadLayouts,
@@ -103,6 +108,7 @@ const {
   PipManager,
   NativeInputDialog,
   FrameGenStatsModule,
+  AudioHapticsModule,
 } = NativeModules;
 
 let defaultMaping: any = GAMEPAD_MAPING;
@@ -135,6 +141,16 @@ const STOP_STREAM_TIMEOUT_MS = 5000;
 const PROCESSED_FRAME_FEEDBACK_DECODE_MS = 10;
 const RECONNECT_INTERVAL_MS = 1000;
 const MAX_RECONNECT_ATTEMPTS = 20;
+const AUDIO_HAPTICS_PROFILE = 'DFO_R2_15_C1';
+
+let nextAudioHapticsGeneration = Date.now();
+const allocateAudioHapticsGeneration = () => {
+  nextAudioHapticsGeneration += 1;
+  if (nextAudioHapticsGeneration >= Number.MAX_SAFE_INTEGER) {
+    nextAudioHapticsGeneration = Date.now();
+  }
+  return nextAudioHapticsGeneration;
+};
 
 const getFrameFeedbackNowMs = () => {
   return globalThis.performance?.now?.() ?? Date.now();
@@ -269,6 +285,8 @@ export function NativeStreamScreenBase({
   hasGamepadRef.current = hasGamepad;
   const gamepadManualToggleRef = React.useRef(false);
   const [connectState, setConnectState] = React.useState('');
+  const [audioHapticsConnectEpoch, setAudioHapticsConnectEpoch] =
+    React.useState(0);
   const [performance, setPerformance] = React.useState<any>({});
   const [showPerformance, setShowPerformance] = React.useState(false);
   const [messageSending, setMessageSending] = React.useState(false);
@@ -289,6 +307,15 @@ export function NativeStreamScreenBase({
         }
       });
     };
+  }, []);
+  React.useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      SETTINGS_CHANGED_EVENT,
+      nextSettings => {
+        setSettings(nextSettings || getSettings());
+      },
+    );
+    return () => subscription.remove();
   }, []);
   const xHomeApiRef = React.useRef<any>(undefined);
   const xCloudApiRef = React.useRef<any>(undefined);
@@ -314,6 +341,79 @@ export function NativeStreamScreenBase({
   const reconnectAttemptsRef = React.useRef(0);
   const reconnectExhaustedRef = React.useRef(false);
   const activeWebrtcClientRef = React.useRef<any>(null);
+  const audioHapticsGenerationRef = React.useRef(0);
+
+  const stopAudioHaptics = React.useCallback(() => {
+    const generation = audioHapticsGenerationRef.current;
+    audioHapticsGenerationRef.current = 0;
+    if (generation <= 0 || !AudioHapticsModule?.stopNativeSession) {
+      return;
+    }
+    try {
+      AudioHapticsModule.stopNativeSession(generation);
+    } catch (error) {
+      log.warn('Failed to stop native audio haptics:', error);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    const enabled =
+      settings?.enable_audio_rumble === true ||
+      settings?.enable_audio_rumble === 'true';
+    if (
+      connectState !== CONNECTED ||
+      !enabled ||
+      !AudioHapticsModule?.startNativeSession
+    ) {
+      stopAudioHaptics();
+      return;
+    }
+
+    const rawThreshold = Number(settings?.audio_rumble_threshold);
+    const threshold = Number.isFinite(rawThreshold)
+      ? Math.max(10, Math.min(100, Math.round(rawThreshold)))
+      : 20;
+    const rawIntensity = Number(settings?.rumble_intensity);
+    const intensity = Number.isFinite(rawIntensity)
+      ? Math.max(1, Math.min(5, Math.round(rawIntensity)))
+      : 3;
+    const activeGeneration = audioHapticsGenerationRef.current;
+    if (activeGeneration > 0) {
+      try {
+        AudioHapticsModule.configureNativeSession?.(
+          threshold,
+          intensity,
+          activeGeneration,
+        );
+      } catch (error) {
+        log.warn('Failed to configure native audio haptics:', error);
+      }
+      return;
+    }
+
+    const generation = allocateAudioHapticsGeneration();
+    try {
+      AudioHapticsModule.startNativeSession(
+        AUDIO_HAPTICS_PROFILE,
+        threshold,
+        intensity,
+        generation,
+      );
+      audioHapticsGenerationRef.current = generation;
+    } catch (error) {
+      audioHapticsGenerationRef.current = 0;
+      log.warn('Failed to start native audio haptics:', error);
+    }
+  }, [
+    connectState,
+    audioHapticsConnectEpoch,
+    settings?.enable_audio_rumble,
+    settings?.audio_rumble_threshold,
+    settings?.rumble_intensity,
+    stopAudioHaptics,
+  ]);
+
+  React.useEffect(() => stopAudioHaptics, [stopAudioHaptics]);
   const initialSessionStartTime = React.useMemo(() => {
     return getActiveStreamStartTime(
       route.params?.streamType,
@@ -406,7 +506,6 @@ export function NativeStreamScreenBase({
   const menuLongPressTimer = React.useRef<any>(undefined);
   const menuLongPressTriggered = React.useRef(false);
   const frameTimer = React.useRef<any>(undefined);
-  const audioRumbleTimer = React.useRef<any>(undefined);
   const appStateSubscription = React.useRef<any>(undefined);
   const pipEventListener = React.useRef<any>(undefined);
   const audioGainEventListener = React.useRef<any>(undefined);
@@ -795,6 +894,7 @@ export function NativeStreamScreenBase({
   }, [route.params?.streamType]);
 
   const finishStreamExit = React.useCallback(() => {
+    stopAudioHaptics();
     setIsExiting(false);
     setLoading(false);
     markOrientationForRestore();
@@ -817,9 +917,11 @@ export function NativeStreamScreenBase({
     markOrientationForRestore,
     navigation,
     restorePreviousOrientation,
+    stopAudioHaptics,
   ]);
 
   const pureStreamExit = React.useCallback(() => {
+    stopAudioHaptics();
     markOrientationForRestore();
     restorePreviousOrientation();
     navigation.navigate({
@@ -831,6 +933,7 @@ export function NativeStreamScreenBase({
     markOrientationForRestore,
     navigation,
     restorePreviousOrientation,
+    stopAudioHaptics,
   ]);
 
   const waitStopStream = React.useCallback(async (api: any) => {
@@ -842,6 +945,7 @@ export function NativeStreamScreenBase({
   }, []);
 
   const scheduleReconnect = React.useCallback(() => {
+    stopAudioHaptics();
     if (
       route.params?.streamType !== 'cloud' ||
       isRequestExit.current ||
@@ -890,7 +994,7 @@ export function NativeStreamScreenBase({
     }, RECONNECT_INTERVAL_MS);
 
     return true;
-  }, [route.params?.streamType, t]);
+  }, [route.params?.streamType, stopAudioHaptics, t]);
 
   // event
   const usbGpEventListener = React.useRef<any>(undefined);
@@ -1376,6 +1480,7 @@ export function NativeStreamScreenBase({
           navigation.dispatch(e.data.action);
         } else {
           // Exit directly in Android TV
+          stopAudioHaptics();
           const _streamApi =
             route.params?.streamType === 'cloud'
               ? xCloudApiRef.current
@@ -1485,7 +1590,14 @@ export function NativeStreamScreenBase({
           return;
         }
 
+        if (state !== CONNECTED) {
+          stopAudioHaptics();
+        }
+
         if (state === CONNECTED) {
+          if (audioHapticsGenerationRef.current <= 0) {
+            setAudioHapticsConnectEpoch(epoch => epoch + 1);
+          }
           if (reconnectTimerRef.current) {
             clearTimeout(reconnectTimerRef.current);
             reconnectTimerRef.current = null;
@@ -1579,23 +1691,6 @@ export function NativeStreamScreenBase({
                   );
                 });
             }, keepaliveIntervalMs);
-          }
-
-          if (!audioRumbleTimer.current && _settings.enable_audio_rumble) {
-            audioRumbleTimer.current = setInterval(() => {
-              webrtcClient.getAudioVolume().then(vol => {
-                if (vol >= _settings.audio_rumble_threshold) {
-                  GamepadManager.vibrate(
-                    30,
-                    10,
-                    0,
-                    0,
-                    0,
-                    _settings.rumble_intensity || 3,
-                  );
-                }
-              });
-            }, 16);
           }
         } else if (state === DISCONNECTED) {
           scheduleReconnect();
@@ -1757,6 +1852,7 @@ export function NativeStreamScreenBase({
       });
 
       const exit = async () => {
+        stopAudioHaptics();
         isRequestExit.current = true;
         setLoading(false);
         webrtcClient && webrtcClient.close();
@@ -2039,6 +2135,7 @@ export function NativeStreamScreenBase({
     }
 
     return () => {
+      stopAudioHaptics();
       beforeRemoveListener();
       FullScreenManager.immersiveModeOff();
       stopVibrate();
@@ -2081,10 +2178,6 @@ export function NativeStreamScreenBase({
         clearInterval(performanceInterval.current);
         performanceInterval.current = null;
       }
-      if (audioRumbleTimer.current) {
-        clearInterval(audioRumbleTimer.current);
-        audioRumbleTimer.current = null;
-      }
       macroSequenceTimersRef.current.forEach(timeoutId =>
         clearTimeout(timeoutId),
       );
@@ -2119,6 +2212,7 @@ export function NativeStreamScreenBase({
     waitStopStream,
     supportedSystemUis,
     scheduleReconnect,
+    stopAudioHaptics,
     padOnly,
     setManualLeftThumbPressed,
     syncAutoSprint,
@@ -2413,6 +2507,7 @@ export function NativeStreamScreenBase({
       if (isExiting) {
         return;
       }
+      stopAudioHaptics();
       isRequestExit.current = true;
       if (reconnectTimerRef.current) {
         clearTimeout(reconnectTimerRef.current);
@@ -2433,6 +2528,7 @@ export function NativeStreamScreenBase({
       handlePowerOff,
       isExiting,
       streamApi,
+      stopAudioHaptics,
       t,
       waitStopStream,
       webrtcClient,

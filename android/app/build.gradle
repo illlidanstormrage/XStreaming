@@ -81,7 +81,7 @@ android {
     namespace "com.xstreaming"
     sourceSets {
         main {
-            jniLibs.srcDirs += ["$buildDir/generated/sdlJniLibs"]
+            jniLibs.srcDirs += ["$buildDir/generated/sdlJniLibs", "$buildDir/generated/hapticsJniLibs"]
         }
     }
     defaultConfig {
@@ -169,9 +169,107 @@ tasks.register("syncSdl2JniLibs") {
     }
 }
 
+def hapticsRustTargetMap = [
+        "armeabi-v7a": "armv7-linux-androideabi",
+        "arm64-v8a"  : "aarch64-linux-android",
+        "x86_64"     : "x86_64-linux-android",
+]
+
+def hapticsRustHostTag = { ndkDir ->
+    def prebuiltRoot = file("${ndkDir}/toolchains/llvm/prebuilt")
+    def candidates
+    if (System.getProperty("os.name").toLowerCase().contains("mac")) {
+        candidates = ["darwin-arm64", "darwin-x86_64"]
+    } else if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+        candidates = ["windows-x86_64"]
+    } else {
+        candidates = ["linux-x86_64"]
+    }
+    def tag = candidates.find { file("${prebuiltRoot}/${it}").exists() }
+    if (tag == null) {
+        throw new GradleException("NDK host toolchain not found under ${prebuiltRoot}")
+    }
+    return tag
+}
+
+def hapticsRustClangPrefix = { triple ->
+    if (triple == "armv7-linux-androideabi") {
+        return "armv7a-linux-androideabi"
+    }
+    return triple
+}
+
+tasks.register("syncHapticsRustJniLibs") {
+    def outputDir = file("$buildDir/generated/hapticsJniLibs")
+    inputs.files(fileTree("../../haptics-rs") {
+        include "Cargo.toml"
+        include "Cargo.lock"
+        include "build.rs"
+        include "src/**/*.rs"
+    })
+    inputs.property("xstreamingTargetAbis", xstreamingTargetAbis.join(","))
+    outputs.dir(outputDir)
+    doLast {
+        def ndkDir = android.ndkDirectory
+        if (ndkDir == null || !ndkDir.exists()) {
+            throw new GradleException("Android NDK directory not found")
+        }
+
+        delete(outputDir)
+        def hostTag = hapticsRustHostTag(ndkDir)
+        def prebuiltDir = file("${ndkDir}/toolchains/llvm/prebuilt/${hostTag}")
+        def apiLevel = rootProject.ext.minSdkVersion
+        def arPath = file("${prebuiltDir}/bin/llvm-ar")
+
+        xstreamingTargetAbis.each { abi ->
+            def targetTriple = hapticsRustTargetMap[abi]
+            if (targetTriple == null) {
+                return
+            }
+
+            def clangName = "${hapticsRustClangPrefix(targetTriple)}${apiLevel}-clang"
+            def clangCandidates = [
+                    file("${prebuiltDir}/bin/${clangName}"),
+                    file("${prebuiltDir}/bin/${clangName}.cmd")
+            ]
+            if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+                clangCandidates = clangCandidates.reverse()
+            }
+            def clangPath = clangCandidates.find { it.exists() }
+
+            if (clangPath == null) {
+                throw new GradleException("NDK clang not found for ${abi}: ${prebuiltDir}/bin/${clangName}")
+            }
+
+            exec {
+                workingDir file("../../haptics-rs")
+                commandLine "cargo", "build", "--manifest-path", "Cargo.toml", "--target", targetTriple, "--release"
+                environment "CARGO_TARGET_${targetTriple.toUpperCase().replace('-', '_')}_LINKER", clangPath.absolutePath
+                environment "CC_${targetTriple.replace('-', '_')}", clangPath.absolutePath
+                if (arPath.exists()) {
+                    environment "AR_${targetTriple.replace('-', '_')}", arPath.absolutePath
+                }
+            }
+
+            def builtLib = file("../../haptics-rs/target/${targetTriple}/release/libhaptics_rs.so")
+            if (!builtLib.exists()) {
+                throw new GradleException("Built Rust library missing for ${abi}: ${builtLib}")
+            }
+
+            copy {
+                from builtLib
+                into file("$outputDir/${abi}")
+            }
+        }
+    }
+}
+
 preBuild.dependsOn("syncSdl2JniLibs")
+preBuild.dependsOn("syncHapticsRustJniLibs")
 
 dependencies {
+    testImplementation "junit:junit:4.13.2"
+
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("com.google.code.gson:gson:2.10.1")

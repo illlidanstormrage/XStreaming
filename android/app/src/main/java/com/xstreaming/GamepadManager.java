@@ -39,6 +39,9 @@ public class GamepadManager extends ReactContextBaseJavaModule {
 
     private final ExecutorService executorService;
 
+    private final Object rumbleLock = new Object();
+    private final RumbleMixer rumbleMixer = new RumbleMixer();
+
     private static String currentScreen = "";
 
     private static class CachedVibratorTarget {
@@ -272,6 +275,41 @@ public class GamepadManager extends ReactContextBaseJavaModule {
 
     @ReactMethod
     public void vibrate(int duration, int lowFreqMotor, int highFreqMotor, int leftTrigger, int rightTrigger, int intensity) {
+        synchronized (rumbleLock) {
+            dispatchRumble(rumbleMixer.updateHost(
+                    SystemClock.uptimeMillis(),
+                    duration,
+                    lowFreqMotor,
+                    highFreqMotor,
+                    leftTrigger,
+                    rightTrigger,
+                    intensity));
+        }
+    }
+
+    public void updateAudioRumble(int lowFreqMotor, int highFreqMotor, int intensity) {
+        synchronized (rumbleLock) {
+            dispatchRumble(rumbleMixer.updateAudio(
+                    SystemClock.uptimeMillis(),
+                    lowFreqMotor,
+                    highFreqMotor,
+                    intensity));
+        }
+    }
+
+    public void clearAudioRumble() {
+        synchronized (rumbleLock) {
+            dispatchRumble(rumbleMixer.clearAudio(SystemClock.uptimeMillis()));
+        }
+    }
+
+    private void dispatchRumble(RumbleMixer.Output output) {
+        int duration = output.durationMs;
+        int lowFreqMotor = output.low;
+        int highFreqMotor = output.high;
+        int leftTrigger = output.leftTrigger;
+        int rightTrigger = output.rightTrigger;
+        int intensity = output.intensity;
         short _lowFreqMotor = (short) lowFreqMotor;
         short _highFreqMotor = (short) highFreqMotor;
         short _leftTrigger = (short) leftTrigger;
