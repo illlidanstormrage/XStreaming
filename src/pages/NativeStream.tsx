@@ -3332,7 +3332,7 @@ export function NativeStreamScreenBase({
     );
   };
 
-  const renderPerformancePanel = () => {
+  const renderPerformancePanel = (orientation: 'horizontal' | 'vertical') => {
     if (
       !padOnly &&
       showPerformance &&
@@ -3343,11 +3343,35 @@ export function NativeStreamScreenBase({
         <PerfPanel
           performance={performance}
           streamType={route.params?.streamType}
+          orientation={orientation}
         />
       );
-    } else {
-      return null;
     }
+    return null;
+  };
+
+  const screenPosition = settings.screen_position || 'center';
+
+  const renderStreamArea = () => {
+    const sidePanel =
+      screenPosition === 'center' ? null : renderPerformancePanel('vertical');
+
+    if (sidePanel) {
+      return (
+        <View style={styles.streamRow}>
+          {screenPosition === 'right' ? sidePanel : null}
+          {renderStreamPlayer(styles.playerContainerFlex, styles.player)}
+          {screenPosition === 'left' ? sidePanel : null}
+        </View>
+      );
+    }
+
+    return (
+      <>
+        {renderStreamPlayer(styles.playerContainer, styles.player)}
+        {renderPerformancePanel('horizontal')}
+      </>
+    );
   };
 
   const renderPadOnlyHud = () => {
@@ -3500,11 +3524,9 @@ export function NativeStreamScreenBase({
         />
       )}
 
-      {renderStreamPlayer(styles.playerContainer, styles.player)}
+      {renderStreamArea()}
 
       {renderPadOnlyHud()}
-
-      {renderPerformancePanel()}
 
       {renderVirtualGamepad()}
 
@@ -3578,6 +3600,15 @@ const styles = StyleSheet.create({
   playerContainer: {
     flex: 1,
     width: '100%',
+    backgroundColor: 'black',
+  },
+  playerContainerFlex: {
+    flex: 1,
+    backgroundColor: 'black',
+  },
+  streamRow: {
+    flex: 1,
+    flexDirection: 'row',
     backgroundColor: 'black',
   },
   player: {

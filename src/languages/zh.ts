@@ -185,8 +185,12 @@ export default {
     Rename: '重命名',
     'Show performance': '显示性能面板',
     'Always display the performance panel': '始终显示性能面板',
-    'Performance show style': '性能展示样式',
-    'Setting performance show style': '设置性能展示(水平/垂直)',
+    Screen_position_title: '画面位置',
+    Screen_position_desc:
+      '串流画面的停靠位置，性能面板会显示在对侧；居中时性能面板显示在顶部横向排列。',
+    Left: '靠左',
+    Right: '靠右',
+    Center: '居中',
     Performance_opacity_title: '性能面板透明度',
     Performance_opacity_desc: '调节性能面板透明度',
     'It has been detected that you are using the wired connection mode with the Overwrite Android driver. If the USB connection is disconnected during the game, please exit the game and reconnect the controller; otherwise, the controller buttons will become unresponsive':
@@ -203,8 +207,6 @@ export default {
     noAllow:
       '你没有权限开始云游戏，请检查登录是否过期并尝试重新登录，如果你正在尝试游玩云游戏，请确保你是XGPU，如果你正在尝试游玩非XGPU游戏，请确保你已经购买此游戏',
     homeNoAllow: '串流权限检查失败，请检查登录是否过期并尝试重新登录',
-    Horizon: '水平',
-    Vertical: '垂直',
     BasesSettings: '基础',
     DisplaySettings: '显示',
     GamepadSettings: '手柄及震动',

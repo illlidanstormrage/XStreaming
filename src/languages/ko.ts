@@ -162,8 +162,12 @@ export default {
     Rename: '이름 변경',
     'Show performance': '성능 표시',
     'Always display the performance panel': '항상 성능 패널 표시',
-    'Performance show style': '성능 표시 스타일',
-    'Setting performance show style': '성능 표시 스타일 설정 (가로/세로)',
+    Screen_position_title: '화면 위치',
+    Screen_position_desc:
+      '스트리밍 화면의 위치입니다. 성능 패널은 반대쪽에 표시되며, 가운데일 때는 상단에 가로로 표시됩니다.',
+    Left: '왼쪽',
+    Right: '오른쪽',
+    Center: '가운데',
     Performance_opacity_title: '성능 패널 투명도',
     Performance_opacity_desc: '성능 패널 투명도 조절',
     'It has been detected that you are using the wired connection mode with the Overwrite Android driver. If the USB connection is disconnected during the game, please exit the game and reconnect the controller; otherwise, the controller buttons will become unresponsive':
@@ -179,8 +183,6 @@ export default {
       '왼쪽 스틱을 움직이면 L3를 자동으로 누르고, 스틱이 중앙으로 돌아오면 놓습니다.',
     noAllow: '권한이 없습니다. 로그인 및 구독을 확인하세요.',
     homeNoAllow: '권한 확인 실패. 다시 로그인하세요.',
-    Horizon: '가로',
-    Vertical: '세로',
     BasesSettings: '기본 설정',
     DisplaySettings: '디스플레이 설정',
     GamepadSettings: '게임패드 설정',

@@ -10,15 +10,20 @@ const {BatteryModule} = NativeModules;
 type Props = {
   performance: any;
   streamType?: string;
+  orientation?: 'horizontal' | 'vertical';
 };
 
-const PerfPanel: React.FC<Props> = ({performance = {}, streamType}) => {
+const PerfPanel: React.FC<Props> = ({
+  performance = {},
+  streamType,
+  orientation = 'vertical',
+}) => {
   const {t} = useTranslation();
   const settings = getSettings();
   const [battery, setBattery] = React.useState(100);
   const batteryInterval = React.useRef<any>(null);
 
-  const isHorizon = settings.performance_style;
+  const isHorizon = orientation === 'horizontal';
   const xcloudRegionFlag =
     streamType === 'cloud' ? getXcloudRegionFlag(settings.force_region_ip) : '';
   const rttLabel = `${t('RTT')}${
@@ -172,13 +177,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   containerV: {
-    flex: 1,
+    width: 132,
+    height: '100%',
     justifyContent: 'flex-start',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    zIndex: 5,
-    padding: 5,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
   },
   wrapperV: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',

@@ -163,8 +163,12 @@ export default {
     Rename: '名前を変更',
     'Show performance': 'パフォーマンス表示',
     'Always display the performance panel': '常にパネルを表示',
-    'Performance show style': '表示スタイル',
-    'Setting performance show style': '表示スタイル設定 (横/縦)',
+    Screen_position_title: '画面の位置',
+    Screen_position_desc:
+      'ストリーム画面の位置。パフォーマンスパネルは反対側に表示され、中央の場合は上部に横並びで表示されます。',
+    Left: '左',
+    Right: '右',
+    Center: '中央',
     Performance_opacity_title: 'パフォーマンスパネルの透明度',
     Performance_opacity_desc: 'パフォーマンスパネルの透明度を調整',
     'It has been detected that you are using the wired connection mode with the Overwrite Android driver. If the USB connection is disconnected during the game, please exit the game and reconnect the controller; otherwise, the controller buttons will become unresponsive':
@@ -180,8 +184,6 @@ export default {
       '左スティックを動かしている間は自動で L3 を押し、中央に戻ると離します。',
     noAllow: '権限がありません。ログインとサブスクを確認してください।',
     homeNoAllow: '確認に失敗しました।再ログインしてください।',
-    Horizon: '横',
-    Vertical: '縦',
     BasesSettings: '基本設定',
     DisplaySettings: 'ディスプレイ設定',
     GamepadSettings: 'ゲームパッド設定',

@@ -38,7 +38,7 @@ export type Settings = {
   signaling_cloud_name: string;
   codec: string;
   show_performance: boolean;
-  performance_style: boolean;
+  screen_position: string;
   performance_opacity: number;
   vibration: boolean;
   native_touch: boolean;
@@ -92,7 +92,7 @@ const defaultSettings: Settings = {
   signaling_cloud_name: '',
   codec: '',
   show_performance: false,
-  performance_style: true,
+  screen_position: 'center',
   performance_opacity: 0.7,
   vibration: true,
   native_touch: false,

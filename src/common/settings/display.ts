@@ -125,13 +125,14 @@ const display = [
     ],
   },
   {
-    name: 'performance_style',
+    name: 'screen_position',
     type: 'radio',
-    title: t('Performance show style'),
-    description: t('Setting performance show style'),
+    title: t('Screen_position_title'),
+    description: t('Screen_position_desc'),
     data: [
-      {value: true, text: t('Horizon')},
-      {value: false, text: t('Vertical')},
+      {value: 'left', text: t('Left')},
+      {value: 'right', text: t('Right')},
+      {value: 'center', text: t('Center')},
     ],
   },
   {

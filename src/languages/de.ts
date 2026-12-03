@@ -171,9 +171,12 @@ export default {
     Rename: 'Umbenennen',
     'Show performance': 'Leistung anzeigen',
     'Always display the performance panel': 'Leistungsanzeige immer anzeigen',
-    'Performance show style': 'Stil der Leistungsanzeige',
-    'Setting performance show style':
-      'Set the performance display style (horizontal/vertical)',
+    Screen_position_title: 'Bildschirmposition',
+    Screen_position_desc:
+      'Position des Stream-Bildes. Das Performance-Panel erscheint auf der Gegenseite; bei zentriert wird es oben horizontal angezeigt.',
+    Left: 'Links',
+    Right: 'Rechts',
+    Center: 'Mitte',
     Performance_opacity_title: 'Transparenz der Leistungsanzeige',
     Performance_opacity_desc: 'Transparenz der Leistungsanzeige anpassen',
     'It has been detected that you are using the wired connection mode with the Overwrite Android driver. If the USB connection is disconnected during the game, please exit the game and reconnect the controller; otherwise, the controller buttons will become unresponsive':
@@ -192,8 +195,6 @@ export default {
       'You do not have permission to start cloud gaming. Check whether login has expired and log in again. For cloud games, make sure you have XGPU. For non-XGPU games, make sure you own the game.',
     homeNoAllow:
       'Streaming permission check failed. Check whether login has expired and try logging in again.',
-    Horizon: 'Horizontal',
-    Vertical: 'Vertikal',
     BasesSettings: 'Basis',
     DisplaySettings: 'Anzeige',
     GamepadSettings: 'Gamepad und Vibration',

@@ -191,9 +191,12 @@ export default {
     'Show performance': 'Tampilkan performa',
     'Always display the performance panel':
       'Selalu tampilkan overlay panel statistik performa',
-    'Performance show style': 'Gaya tampilan performa',
-    'Setting performance show style':
-      'Atur tata letak overlay performa (horizontal atau vertikal)',
+    Screen_position_title: 'Posisi layar',
+    Screen_position_desc:
+      'Posisi tampilan streaming. Panel performa muncul di sisi berlawanan; saat di tengah, panel ditampilkan horizontal di atas.',
+    Left: 'Kiri',
+    Right: 'Kanan',
+    Center: 'Tengah',
     Performance_opacity_title: 'Opasitas panel performa',
     Performance_opacity_desc: 'Sesuaikan opasitas panel performa',
     'It has been detected that you are using the wired connection mode with the Overwrite Android driver. If the USB connection is disconnected during the game, please exit the game and reconnect the controller; otherwise, the controller buttons will become unresponsive':
@@ -212,8 +215,6 @@ export default {
       'Anda tidak memiliki izin untuk memulai sesi cloud gaming. Periksa apakah sesi login telah kedaluwarsa dan coba masuk kembali. Untuk game cloud, pastikan Anda memiliki langganan XGPU aktif. Untuk game non-katalog, pastikan akun Anda telah membeli game tersebut.',
     homeNoAllow:
       'Pemeriksaan izin streaming konsol gagal. Periksa apakah sesi login telah kedaluwarsa dan coba masuk kembali.',
-    Horizon: 'Horizontal',
-    Vertical: 'Vertikal',
     BasesSettings: 'Umum',
     DisplaySettings: 'Tampilan',
     GamepadSettings: 'Kontroler & Getaran',

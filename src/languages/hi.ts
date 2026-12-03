@@ -167,9 +167,12 @@ export default {
     Rename: 'नाम बदलें',
     'Show performance': 'प्रदर्शन दिखाएं',
     'Always display the performance panel': 'हमेशा प्रदर्शन पैनल दिखाएं',
-    'Performance show style': 'प्रदर्शन की शैली',
-    'Setting performance show style':
-      'प्रदर्शन की शैली सेट करें (क्षैतिज/लंबवत)',
+    Screen_position_title: 'स्क्रीन की स्थिति',
+    Screen_position_desc:
+      'स्ट्रीम दृश्य की स्थिति। परफ़ॉर्मेंस पैनल विपरीत दिशा में दिखता है; केंद्र में होने पर यह ऊपर क्षैतिज रूप में दिखता है।',
+    Left: 'बाएँ',
+    Right: 'दाएँ',
+    Center: 'केंद्र',
     Performance_opacity_title: 'प्रदर्शन पैनल की पारदर्शिता',
     Performance_opacity_desc: 'प्रदर्शन पैनल की पारदर्शिता समायोजित करें',
     'It has been detected that you are using the wired connection mode with the Overwrite Android driver. If the USB connection is disconnected during the game, please exit the game and reconnect the controller; otherwise, the controller buttons will become unresponsive':
@@ -186,8 +189,6 @@ export default {
     noAllow:
       'गेम शुरू करने की अनुमति नहीं है। कृपया लॉगिन और सदस्यता की जाँच करें।',
     homeNoAllow: 'अनुमति जाँच विफल रही। फिर से लॉगिन करें।',
-    Horizon: 'क्षैतिज',
-    Vertical: 'लंबवत',
     BasesSettings: 'बुनियादी सेटिंग्स',
     DisplaySettings: 'डिस्प्ले सेटिंग्स',
     GamepadSettings: 'गेमपै드 सेटिंग्स',
