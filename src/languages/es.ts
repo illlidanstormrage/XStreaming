@@ -76,12 +76,6 @@ export default {
     'Set resolution, support 720P/1080P/1080P(HQ)': 'Configurar resolución (720P/1080P)',
     resolutionTips:
       '\n1. 1080P(HQ) admite una tasa de bits de al menos 15 Mbps para ofrecer una imagen más nítida.\n2. El streaming de consola admite 720P/1080P/1080P(HQ) de forma predeterminada. Para usar 1440P, conecta una pantalla compatible con 1440P y selecciona 1440P en Ajustes > General > Salida de pantalla.\n3. Microsoft está ajustando actualmente las políticas de resolución de xCloud. Algunos juegos solo admiten 720P/1440P para los miembros de Xbox Game Pass Ultimate.\n4. Debido a las restricciones del protocolo de Microsoft, Microsoft Store no se puede usar normalmente durante el streaming de consola en modo 1080P(HQ)/1440P. Cambia a 720P/1080P si necesitas usar la tienda.',
-    'Host stream bitrate': 'Bitrate de consola',
-    'Cloud stream bitrate': 'Bitrate de nube',
-    'Audio bitrate': 'Bitrate de audio',
-    'Set the streaming audio bitrate': 'Configurar bitrate de audio',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)': 'Configurar bitrate de consola (un bitrate mayor no siempre es mejor)',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)': 'Configurar bitrate de nube',
     Codec: 'Códec',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements': 'Los códecs nuevos pueden reducir el consumo de datos.',
     Vibration: 'Vibración',
@@ -265,8 +259,6 @@ export default {
     Text: 'Texto',
     'Send text': 'Enviar texto',
     Volume: 'Volumen',
-    Audio_volume_title: 'Control de volumen',
-    Audio_volume_desc: 'Amplifica el volumen del audio.',
     Audio_stereo_title: 'Salida estéreo',
     Audio_stereo_desc: 'Desactiva si hay retraso.',
     Audio_rumble_title: 'Vibración por audio',
@@ -405,5 +397,9 @@ export default {
     RestartStreamRequiredMessage:
       'Este ajuste se aplica al reiniciar la transmisión. ¿Guardar ahora? La transmisión actual continúa.',
     SavedRestartStreamLater: 'Guardado, se aplicará al reiniciar la transmisión',
+    RestartAppRequired: 'Se requiere reiniciar la app',
+    RestartAppRequiredMessage:
+      'Este ajuste se aplica tras reiniciar la app. ¿Guardar ahora? La transmisión actual continúa.',
+    SavedRestartAppLater: 'Guardado, se aplica al reiniciar la app',
   },
 };

@@ -13,6 +13,7 @@ const gamepad = [
   {
     name: 'coop',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('coop_title'),
     description: t('coop_desc'),
     data: [
@@ -23,6 +24,7 @@ const gamepad = [
   {
     name: 'gamepad_kernal',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Gamepad kernal'),
     description: t(
       'Select gamepad kernal, you can not use virtual gamepad in Web kernal',
@@ -36,6 +38,7 @@ const gamepad = [
   {
     name: 'polling_rate',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Polling rate'),
     description: t('Modify controller response rate'),
     data: [
@@ -70,6 +73,7 @@ const gamepad = [
   {
     name: 'bind_usb_device',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Override native Xbox gamepad support'),
     description: t('bind_usb_device_description'),
     tips: t('bind_usb_device_tips'),
@@ -94,6 +98,7 @@ const gamepad = [
   {
     name: 'dead_zone',
     type: 'slider',
+    requiresStreamRestart: true,
     min: 0,
     max: 0.9,
     step: 0.01,
@@ -104,6 +109,7 @@ const gamepad = [
   {
     name: 'edge_compensation',
     type: 'slider',
+    requiresStreamRestart: true,
     min: 0,
     max: 20,
     step: 1,
@@ -116,6 +122,7 @@ const gamepad = [
   {
     name: 'short_trigger',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Short Trigger'),
     description: t('ShortTriggerDesc'),
     data: [

@@ -88,15 +88,6 @@ export default {
       'Definir resolução. Compatível com 720p/1080p/1080p (HQ)',
     resolutionTips:
       '\n1. 1080p (HQ) suporta taxas de bits de pelo menos 15 Mbps para uma imagem mais nítida.\n2. O streaming do console oferece suporte a 720p/1080p/1080p (HQ) por padrão. Para usar 1440p, conecte uma tela compatível com 1440p e selecione 1440p em Configurações > Geral > Saída de vídeo.\n3. A Microsoft está ajustando atualmente as políticas de resolução do xCloud. Alguns jogos oferecem suporte apenas a 720p/1440p para membros do Xbox Game Pass Ultimate.\n4. Devido a restrições do protocolo da Microsoft, a Microsoft Store não pode ser usada normalmente durante o streaming do console nos modos 1080p (HQ)/1440p. Mude para 720p/1080p se precisar usar a loja.',
-    'Host stream bitrate': 'Qualidade do streaming do console',
-    'Cloud stream bitrate': 'Qualidade dos jogos na nuvem',
-    'Audio bitrate': 'Qualidade do áudio',
-    'Set the streaming audio bitrate':
-      'Definir a qualidade do áudio',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Definir a qualidade do streaming do console (Observação: uma qualidade maior nem sempre é melhor. O valor final será ajustado automaticamente de acordo com a conexão.)',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Definir a qualidade do streaming na nuvem (Observação: uma qualidade maior nem sempre é melhor. O valor final será ajustado automaticamente de acordo com a conexão.)',
     Codec: 'Formato de compressão do vídeo',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       'Formatos de vídeo mais modernos podem reduzir o uso da internet e melhorar a transmissão.',
@@ -317,9 +308,6 @@ export default {
     Text: 'Texto',
     'Send text': 'Enviar texto',
     Volume: 'Volume',
-    Audio_volume_title: 'Controle de volume',
-    Audio_volume_desc:
-      'Se o volume máximo padrão não for suficiente, aumente o volume do áudio aqui. Um volume excessivo pode prejudicar a audição.',
     Audio_stereo_title: 'Som estéreo',
     Audio_stereo_desc:
       'Se houver atraso no áudio do dispositivo, desative esta opção.',
@@ -489,5 +477,9 @@ export default {
     RestartStreamRequiredMessage:
       'Esta definição só entra em vigor depois de reiniciar a transmissão. Guardar agora? A transmissão atual continua.',
     SavedRestartStreamLater: 'Guardado, entra em vigor ao reiniciar a transmissão',
+    RestartAppRequired: 'É necessário reiniciar o app',
+    RestartAppRequiredMessage:
+      'Esta configuração entra em vigor após reiniciar o app. Salvar agora? A transmissão atual continua.',
+    SavedRestartAppLater: 'Salvo, entra em vigor ao reiniciar o app',
   },
 };

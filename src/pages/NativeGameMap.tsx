@@ -1,8 +1,16 @@
 import React from 'react';
-import {View, StyleSheet, FlatList, Platform} from 'react-native';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Platform,
+  ToastAndroid,
+  useWindowDimensions,
+} from 'react-native';
 import {Button, useTheme} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
 import {getSettings, saveSettings} from '../store/settingStore';
+import {isStreamSessionActive} from '../store/streamSessionStore';
 import {debugFactory} from '../utils/debug';
 import MapItem from '../components/MapItem';
 import {GAMEPAD_MAPING} from '../common';
@@ -39,6 +47,9 @@ const buttonLabels = [
 function NativeGameMap({navigation, route}) {
   const {t} = useTranslation();
   const theme = useTheme();
+  const {width: windowWidth, height: windowHeight} = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
+  const columns = isLandscape ? 6 : 2;
 
   const [maping, setMaping] = React.useState(
     JSON.parse(JSON.stringify(defaultMaping)),
@@ -113,6 +124,9 @@ function NativeGameMap({navigation, route}) {
     settings.native_gamepad_maping = maping;
     setSettings(settings);
     saveSettings(settings);
+    if (isStreamSessionActive()) {
+      ToastAndroid.show(t('SavedRestartStreamLater'), ToastAndroid.SHORT);
+    }
     navigation.goBack();
   };
 
@@ -127,7 +141,12 @@ function NativeGameMap({navigation, route}) {
       setIsGamepadActive(true);
       if (focusedIndex === resetIndex) {
         setFocusedIndex(saveIndex);
-      } else if (focusedIndex < renderDatas.length && focusedIndex % 2 === 1) {
+      } else if (focusedIndex === backIndex && isLandscape) {
+        setFocusedIndex(resetIndex);
+      } else if (
+        focusedIndex < renderDatas.length &&
+        focusedIndex % columns !== 0
+      ) {
         setFocusedIndex(prev => prev - 1);
       }
     },
@@ -135,9 +154,11 @@ function NativeGameMap({navigation, route}) {
       setIsGamepadActive(true);
       if (focusedIndex === saveIndex) {
         setFocusedIndex(resetIndex);
+      } else if (focusedIndex === resetIndex && isLandscape) {
+        setFocusedIndex(backIndex);
       } else if (
         focusedIndex < renderDatas.length &&
-        focusedIndex % 2 === 0 &&
+        focusedIndex % columns !== columns - 1 &&
         focusedIndex + 1 < renderDatas.length
       ) {
         setFocusedIndex(prev => prev + 1);
@@ -145,21 +166,23 @@ function NativeGameMap({navigation, route}) {
     },
     onUp: () => {
       setIsGamepadActive(true);
-      if (focusedIndex === backIndex) {
+      if (focusedIndex === backIndex && !isLandscape) {
         setFocusedIndex(saveIndex);
-      } else if (focusedIndex === saveIndex || focusedIndex === resetIndex) {
+      } else if (focusedIndex >= renderDatas.length) {
         setFocusedIndex(Math.max(0, renderDatas.length - 1));
-      } else if (focusedIndex >= 2) {
-        setFocusedIndex(prev => prev - 2);
+      } else if (focusedIndex >= columns) {
+        setFocusedIndex(prev => prev - columns);
       }
     },
     onDown: () => {
       setIsGamepadActive(true);
-      if (focusedIndex + 2 < renderDatas.length) {
-        setFocusedIndex(prev => prev + 2);
-      } else if (focusedIndex < renderDatas.length) {
-        setFocusedIndex(saveIndex);
-      } else if (focusedIndex === saveIndex || focusedIndex === resetIndex) {
+      if (focusedIndex < renderDatas.length) {
+        if (focusedIndex + columns < renderDatas.length) {
+          setFocusedIndex(prev => prev + columns);
+        } else {
+          setFocusedIndex(saveIndex);
+        }
+      } else if (!isLandscape) {
         setFocusedIndex(backIndex);
       }
     },
@@ -180,6 +203,71 @@ function NativeGameMap({navigation, route}) {
     },
   });
 
+  const isFocusable = isGamepadActive || Platform.isTV;
+
+  const saveButton = (
+    <Button
+      mode="contained"
+      buttonColor={
+        isFocusable && focusedIndex === saveIndex
+          ? theme.colors.primary
+          : undefined
+      }
+      textColor={
+        isFocusable && focusedIndex === saveIndex ? '#FFFFFF' : undefined
+      }
+      style={[
+        styles.buttonFlex,
+        isFocusable && focusedIndex === saveIndex && styles.tvButtonFocused,
+      ]}
+      onPress={handleSave}>
+      {t('Save Maping')}
+    </Button>
+  );
+
+  const resetButton = (
+    <Button
+      mode={
+        isFocusable && focusedIndex === resetIndex ? 'contained' : 'outlined'
+      }
+      buttonColor={
+        isFocusable && focusedIndex === resetIndex
+          ? theme.colors.primary
+          : undefined
+      }
+      textColor={
+        isFocusable && focusedIndex === resetIndex ? '#FFFFFF' : undefined
+      }
+      style={[
+        styles.buttonFlex,
+        isFocusable && focusedIndex === resetIndex && styles.tvButtonFocused,
+      ]}
+      onPress={handleReset}>
+      {t('Reset')}
+    </Button>
+  );
+
+  const backButton = (
+    <Button
+      mode={isFocusable && focusedIndex === backIndex ? 'contained' : 'text'}
+      buttonColor={
+        isFocusable && focusedIndex === backIndex
+          ? theme.colors.primary
+          : undefined
+      }
+      textColor={
+        isFocusable && focusedIndex === backIndex ? '#FFFFFF' : undefined
+      }
+      style={[
+        styles.button,
+        isLandscape && styles.buttonInRow,
+        isFocusable && focusedIndex === backIndex && styles.tvButtonFocused,
+      ]}
+      onPress={() => navigation.goBack()}>
+      {t('Back')}
+    </Button>
+  );
+
   return (
     <View
       style={styles.container}
@@ -188,18 +276,23 @@ function NativeGameMap({navigation, route}) {
       }}>
       <FlatList
         ref={flatListRef}
-        style={styles.scrollView}
+        key={columns}
+        style={[styles.scrollView, isLandscape && styles.scrollViewLandscape]}
         data={renderDatas}
-        numColumns={2}
+        numColumns={columns}
         onScrollToIndexFailed={() => {}}
         renderItem={({item, index}) => {
-          const isFocused =
-            (isGamepadActive || Platform.isTV) && focusedIndex === index;
+          const isFocused = isFocusable && focusedIndex === index;
           return (
-            <View style={styles.listItem}>
+            <View
+              style={[
+                styles.listItem,
+                isLandscape && styles.listItemLandscape,
+              ]}>
               <MapItem
                 mapItem={item}
                 isFocused={isFocused}
+                compact={isLandscape}
                 onPress={handleItemPress}
               />
             </View>
@@ -207,85 +300,18 @@ function NativeGameMap({navigation, route}) {
         }}
       />
 
-      <View style={styles.buttonWrap}>
+      <View
+        style={[
+          styles.buttonWrap,
+          isLandscape && styles.buttonWrapLandscape,
+          isLandscape && isFocusable && styles.buttonWrapLandscapeHints,
+        ]}>
         <View style={styles.buttonRow}>
-          <Button
-            mode={
-              (isGamepadActive || Platform.isTV) && focusedIndex === saveIndex
-                ? 'contained'
-                : 'contained'
-            }
-            buttonColor={
-              (isGamepadActive || Platform.isTV) && focusedIndex === saveIndex
-                ? theme.colors.primary
-                : undefined
-            }
-            textColor={
-              (isGamepadActive || Platform.isTV) && focusedIndex === saveIndex
-                ? '#FFFFFF'
-                : undefined
-            }
-            style={[
-              styles.buttonFlex,
-              (isGamepadActive || Platform.isTV) &&
-                focusedIndex === saveIndex &&
-                styles.tvButtonFocused,
-            ]}
-            onPress={handleSave}>
-            {t('Save Maping')}
-          </Button>
-          <Button
-            mode={
-              (isGamepadActive || Platform.isTV) && focusedIndex === resetIndex
-                ? 'contained'
-                : 'outlined'
-            }
-            buttonColor={
-              (isGamepadActive || Platform.isTV) && focusedIndex === resetIndex
-                ? theme.colors.primary
-                : undefined
-            }
-            textColor={
-              (isGamepadActive || Platform.isTV) && focusedIndex === resetIndex
-                ? '#FFFFFF'
-                : undefined
-            }
-            style={[
-              styles.buttonFlex,
-              (isGamepadActive || Platform.isTV) &&
-                focusedIndex === resetIndex &&
-                styles.tvButtonFocused,
-            ]}
-            onPress={handleReset}>
-            {t('Reset')}
-          </Button>
+          {saveButton}
+          {resetButton}
+          {isLandscape && backButton}
         </View>
-
-        <Button
-          mode={
-            (isGamepadActive || Platform.isTV) && focusedIndex === backIndex
-              ? 'contained'
-              : 'text'
-          }
-          buttonColor={
-            (isGamepadActive || Platform.isTV) && focusedIndex === backIndex
-              ? theme.colors.primary
-              : undefined
-          }
-          textColor={
-            (isGamepadActive || Platform.isTV) && focusedIndex === backIndex
-              ? '#FFFFFF'
-              : undefined
-          }
-          style={[
-            styles.button,
-            (isGamepadActive || Platform.isTV) &&
-              focusedIndex === backIndex &&
-              styles.tvButtonFocused,
-          ]}
-          onPress={() => navigation.goBack()}>
-          {t('Back')}
-        </Button>
+        {!isLandscape && backButton}
       </View>
 
       <GamepadFooterHints
@@ -306,9 +332,15 @@ const styles = StyleSheet.create({
   scrollView: {
     marginBottom: 170,
   },
+  scrollViewLandscape: {
+    marginBottom: 56,
+  },
   listItem: {
     width: '50%',
     justifyContent: 'center',
+  },
+  listItemLandscape: {
+    width: '16.6667%',
   },
   buttonWrap: {
     position: 'absolute',
@@ -317,6 +349,12 @@ const styles = StyleSheet.create({
     bottom: 30,
     paddingLeft: 10,
     paddingRight: 10,
+  },
+  buttonWrapLandscape: {
+    bottom: 8,
+  },
+  buttonWrapLandscapeHints: {
+    paddingRight: 130,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -327,6 +365,10 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 10,
+  },
+  buttonInRow: {
+    marginTop: 0,
+    flex: 1,
   },
   tvButtonFocused: {
     borderWidth: 2,

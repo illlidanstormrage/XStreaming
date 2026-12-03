@@ -6,6 +6,7 @@ import {
   NativeModules,
   NativeEventEmitter,
   BackHandler,
+  useWindowDimensions,
 } from 'react-native';
 import {Text} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
@@ -19,6 +20,8 @@ const {GamepadManager} = NativeModules;
 
 function GameMapDetail({navigation, route}) {
   const {t} = useTranslation();
+  const {width: windowWidth, height: windowHeight} = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
 
   React.useEffect(() => {
     const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -88,13 +91,16 @@ function GameMapDetail({navigation, route}) {
 
   return (
     <View style={styles.container}>
-      <ScrollView>
+      <ScrollView
+        contentContainerStyle={
+          isLandscape ? styles.landscapeContent : undefined
+        }>
         <Text style={styles.text}>
           {t(
             'Please press the button on the controller, which will be mapped to:',
           )}
         </Text>
-        <View style={styles.flex}>
+        <View style={isLandscape ? styles.flexLandscape : styles.flex}>
           <SvgXml xml={maping[current]} width="50" height="50" />
         </View>
         <Text style={styles.text}>
@@ -118,6 +124,13 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+    alignItems: 'center',
+  },
+  landscapeContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  flexLandscape: {
     alignItems: 'center',
   },
 });

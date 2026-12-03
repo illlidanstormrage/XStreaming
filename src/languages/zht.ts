@@ -85,14 +85,6 @@ export default {
       '設置串流分辨率，支持720P/1080P切換',
     resolutionTips:
       '\n1. 1080P（高品質）支援至少 15Mbps 的碼率，可呈現更清晰的畫面。\n2. 主機串流預設支援 720P/1080P/1080P（高品質）。如需使用 1440P，請連接支援 1440P 的輸出裝置，並在「設定 > 一般 > 顯示輸出」中選擇 1440P。\n3. 微軟目前正在調整 xCloud 分辨率政策，部分遊戲對 Xbox Game Pass Ultimate 會員目前僅支援 720P/1440P。\n4. 因微軟協議限制，主機串流在 1080P（高品質）/1440P 模式下無法正常使用 Microsoft Store。如需使用商店，請切換至 720P/1080P。',
-    'Host stream bitrate': '主機串流碼率',
-    'Cloud stream bitrate': '雲遊戲碼率',
-    'Audio bitrate': '声音碼率',
-    'Set the streaming audio bitrate': '設置主機串流声音碼率',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      '設置主機串流碼率（注意：並不是碼率越高越好，最終碼率以串流協商為準）',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      '設置主機串流碼率（注意：並不是碼率越高越好，最終碼率以串流協商為準）',
     Codec: '解碼器',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       '如果您的設備支持較新的解碼器，則可以降低視頻帶寬要求。',
@@ -301,9 +293,6 @@ export default {
     Text: '文字',
     'Send text': '發送文字',
     Volume: '音量',
-    Audio_volume_title: '音量控制',
-    Audio_volume_desc:
-      '如果預設音量最大值達不到預期，可以在此處選擇放大音源（注意過大的音量會影響聽力！）',
     Audio_stereo_title: '立體聲輸出',
     Audio_stereo_desc: '如你的設備出現聲音延遲，請關閉此選項',
     Audio_rumble_title: '音訊振動(實驗性)',
@@ -489,5 +478,9 @@ export default {
     RestartStreamRequiredMessage:
       '此設定需要重新開始串流後才會生效，是否現在儲存？目前串流不會中斷。',
     SavedRestartStreamLater: '已儲存，重新開始串流後生效',
+    RestartAppRequired: '需要重啟應用',
+    RestartAppRequiredMessage:
+      '該設定需要重啟應用後才會生效，是否現在儲存？目前串流不會中斷。',
+    SavedRestartAppLater: '已儲存，重啟應用後生效',
   },
 };

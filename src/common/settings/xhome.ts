@@ -27,6 +27,7 @@ const xhome = [
   {
     name: 'signaling_home',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Signal server') + '(xHome)',
     description: t(
       'The signaling server is a server for stream negotiation. If the host cannot connect, please try modifying this option',

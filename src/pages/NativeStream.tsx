@@ -289,7 +289,9 @@ export function NativeStreamScreenBase({
   const [audioHapticsConnectEpoch, setAudioHapticsConnectEpoch] =
     React.useState(0);
   const [performance, setPerformance] = React.useState<any>({});
-  const [showPerformance, setShowPerformance] = React.useState(false);
+  const [showPerformance, setShowPerformance] = React.useState(
+    () => !!getSettings().show_performance,
+  );
   const [messageSending, setMessageSending] = React.useState(false);
   const [showGamepadEditor, setShowGamepadEditor] = React.useState(false);
   const [editorProfile, setEditorProfile] = React.useState('');

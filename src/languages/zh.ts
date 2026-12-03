@@ -105,14 +105,6 @@ export default {
 2. 主机串流默认支持720P/1080P/1080P(HQ)，如需支持1440P，需要在连接支持1440P的输出设备后，在设置-通用-显示输出选项中选择1440P
 3. xCloud目前微软调整分辨率策略，部分游戏Xbox Game Pass Ultimate级别会员目前只支持720P/1440P分辨率
 4. 因为微软的协议限制，1080P(HQ)/1440P模式下主机串流无法正常使用微软商店，如需使用商店，请切换到720P/1080P`,
-    'Host stream bitrate': '主机串流码率',
-    'Cloud stream bitrate': '云游戏码率',
-    'Audio bitrate': '声音',
-    'Set the streaming audio bitrate': '设置声音码率',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      '设置主机串流码率(注意：并不是码率越高越好，最终码率以串流协商为准)',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      '设置主机串流码率(注意：并不是码率越高越好，最终码率以串流协商为准)',
     Codec: '解码器',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       '如果您的设备支持较新的解码器，则可以降低视频带宽要求。',
@@ -318,9 +310,6 @@ export default {
     Text: '文字',
     'Send text': '发送文字',
     Volume: '音量',
-    Audio_volume_title: '音量控制',
-    Audio_volume_desc:
-      '如果默认音量最大值达不到预期，可以在此处选择放大音源(注意过大的音量会影响听力！)',
     Audio_stereo_title: '立体声输出',
     Audio_stereo_desc: '如你的设备出现声音延迟，请关闭此选项',
     Audio_rumble_title: '音频振动(实验性)',
@@ -543,5 +532,9 @@ export default {
     RestartStreamRequiredMessage:
       '该设置需要重新开始串流后才会生效，是否现在保存？当前串流不会中断。',
     SavedRestartStreamLater: '已保存，重新开始串流后生效',
+    RestartAppRequired: '需要重启应用',
+    RestartAppRequiredMessage:
+      '该设置需要重启应用后才会生效，是否现在保存？当前串流不会中断。',
+    SavedRestartAppLater: '已保存，重启应用后生效',
   },
 };

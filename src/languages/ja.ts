@@ -86,14 +86,6 @@ export default {
       '解像度設定 (720P/1080P対応)',
     resolutionTips:
       '\n1. 1080P(HQ)は15Mbps以上のビットレートに対応し、より鮮明な映像を楽しめます。\n2. コンソールストリーミングは標準で720P/1080P/1080P(HQ)に対応しています。1440Pを利用するには、1440P対応ディスプレイを接続し、設定 > 一般 > ディスプレイ出力で1440Pを選択してください。\n3. Microsoftは現在xCloudの解像度ポリシーを調整しています。一部のゲームはXbox Game Pass Ultimate会員でも現在720P/1440Pのみ対応しています。\n4. Microsoftのプロトコル制限により、1080P(HQ)/1440PモードのコンソールストリーミングではMicrosoft Storeを正常に利用できません。Storeを利用する場合は720P/1080Pに切り替えてください。',
-    'Host stream bitrate': 'ホストビットレート',
-    'Cloud stream bitrate': 'クラウドビットレート',
-    'Audio bitrate': 'オーディオビットレート',
-    'Set the streaming audio bitrate': 'オーディオビットレート設定',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'ホストビットレート設定',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'クラウドビットレート設定',
     Codec: 'コーデック',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       '新しいコーデックはデータ消費を抑えられます।',
@@ -295,8 +287,6 @@ export default {
     Text: 'テキスト',
     'Send text': 'テキスト送信',
     Volume: '音量',
-    Audio_volume_title: '音量調整',
-    Audio_volume_desc: 'オーディオ増幅',
     Audio_stereo_title: 'ステレオ出力',
     Audio_stereo_desc: '遅延時はオフに設定',
     Audio_rumble_title: 'オーディオ振動',
@@ -441,5 +431,9 @@ export default {
     RestartStreamRequiredMessage:
       'この設定はストリームを再起動すると反映されます。今すぐ保存しますか？現在のストリームは継続します。',
     SavedRestartStreamLater: '保存しました。ストリームを再起動すると反映されます',
+    RestartAppRequired: 'アプリの再起動が必要です',
+    RestartAppRequiredMessage:
+      'この設定はアプリの再起動後に反映されます。今すぐ保存しますか？現在のストリームは継続します。',
+    SavedRestartAppLater: '保存しました。アプリの再起動後に反映されます',
   },
 };

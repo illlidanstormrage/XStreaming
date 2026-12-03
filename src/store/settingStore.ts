@@ -29,14 +29,7 @@ export type Settings = {
   locale: string;
   locale_follow_system: boolean;
   resolution: number;
-  xhome_bitrate_mode: string;
-  xhome_bitrate: number | string;
-  xcloud_bitrate_mode: string;
-  xcloud_bitrate: number | string;
-  audio_bitrate_mode: string;
-  audio_bitrate: number | string;
   enable_stereo_audio: boolean;
-  enable_audio_control: boolean;
   enable_audio_rumble: boolean;
   audio_rumble_threshold: number;
   preferred_game_language: string;
@@ -92,14 +85,7 @@ const defaultSettings: Settings = {
   locale: 'en',
   locale_follow_system: true,
   resolution: 720,
-  xhome_bitrate_mode: 'auto',
-  xhome_bitrate: 20,
-  xcloud_bitrate_mode: 'auto',
-  xcloud_bitrate: 20,
-  audio_bitrate_mode: 'auto',
-  audio_bitrate: 20,
   enable_stereo_audio: true,
-  enable_audio_control: false,
   enable_audio_rumble: false,
   audio_rumble_threshold: 20,
   preferred_game_language: 'en-US',

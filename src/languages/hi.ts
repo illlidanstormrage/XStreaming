@@ -87,14 +87,6 @@ export default {
       'रिज़ॉल्यूशन सेट करें (720P/1080P समर्थित)',
     resolutionTips:
       '\n1. बेहतर स्पष्टता के लिए 1080P(HQ) कम से कम 15 Mbps बिटरेट का समर्थन करता है।\n2. कंसोल स्ट्रीमिंग डिफ़ॉल्ट रूप से 720P/1080P/1080P(HQ) का समर्थन करती है। 1440P के लिए, 1440P-सक्षम डिस्प्ले कनेक्ट करें और सेटिंग्स > सामान्य > डिस्प्ले आउटपुट में 1440P चुनें।\n3. Microsoft वर्तमान में xCloud रिज़ॉल्यूशन नीति में बदलाव कर रहा है। कुछ गेम Xbox Game Pass Ultimate सदस्यों के लिए फिलहाल केवल 720P/1440P का समर्थन करते हैं।\n4. Microsoft प्रोटोकॉल प्रतिबंधों के कारण, 1080P(HQ)/1440P मोड में कंसोल स्ट्रीमिंग के दौरान Microsoft Store सामान्य रूप से उपयोग नहीं किया जा सकता। Store का उपयोग करने के लिए 720P/1080P पर स्विच करें।',
-    'Host stream bitrate': 'होस्ट बिटरेट',
-    'Cloud stream bitrate': 'क्लाउड बिटरेट',
-    'Audio bitrate': 'ऑडियो बिटरेट',
-    'Set the streaming audio bitrate': 'ऑडियो बिटरेट सेट करें',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'होस्ट स्ट्रीमिंग बिटरेट सेट करें',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'क्लाउड स्ट्रीमिंग बिटरेट सेट करें',
     Codec: 'कोडेक',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       'नए कोडेक डेटा की खपत कम कर सकते हैं।',
@@ -302,8 +294,6 @@ export default {
     Text: 'टेक्स्ट',
     'Send text': 'टेक्स्ट भेजें',
     Volume: 'वॉल्यूम',
-    Audio_volume_title: 'वॉल्यूम नियंत्रण',
-    Audio_volume_desc: 'आवाज़ को तेज़ करें।',
     Audio_stereo_title: 'स्टीरियो आउटपुट',
     Audio_stereo_desc: 'देरी होने पर इसे बंद करें।',
     Audio_rumble_title: 'ऑडियो कंपन',
@@ -454,5 +444,9 @@ export default {
     RestartStreamRequiredMessage:
       'यह सेटिंग स्ट्रीम फिर से शुरू करने पर लागू होगी। अभी सहेजें? मौजूदा स्ट्रीम चलती रहेगी।',
     SavedRestartStreamLater: 'सहेजा गया, स्ट्रीम फिर से शुरू करने पर लागू होगा',
+    RestartAppRequired: 'ऐप पुनः आरंभ आवश्यक',
+    RestartAppRequiredMessage:
+      'यह सेटिंग ऐप पुनः आरंभ होने के बाद लागू होगी। अभी सहेजें? मौजूदा स्ट्रीम चलती रहेगी।',
+    SavedRestartAppLater: 'सहेजा गया, ऐप पुनः आरंभ करने पर लागू होगा',
   },
 };

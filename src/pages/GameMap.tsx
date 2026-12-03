@@ -1,6 +1,9 @@
 import React from 'react';
+import {ToastAndroid} from 'react-native';
 import {WebView} from 'react-native-webview';
+import {useTranslation} from 'react-i18next';
 import {getSettings, saveSettings} from '../store/settingStore';
+import {isStreamSessionActive} from '../store/streamSessionStore';
 import {debugFactory} from '../utils/debug';
 import {useGamepadNavigation} from '../utils/useGamepadNavigation';
 
@@ -32,6 +35,7 @@ const gpState = {
 };
 
 function GameMap({navigation}) {
+  const {t} = useTranslation();
   const webViewRef = React.useRef(null);
   const [settings, setSettings] = React.useState<any>({});
 
@@ -57,6 +61,9 @@ function GameMap({navigation}) {
     if (type === 'saveMaping') {
       settings.gamepad_maping = message;
       saveSettings(settings);
+      if (isStreamSessionActive()) {
+        ToastAndroid.show(t('SavedRestartStreamLater'), ToastAndroid.SHORT);
+      }
     }
   };
 

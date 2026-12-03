@@ -6,6 +6,7 @@ const others = [
   {
     name: 'native_touch',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Native touch'),
     description: t('Enable native touch input'),
     data: [

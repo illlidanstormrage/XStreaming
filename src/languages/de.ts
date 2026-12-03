@@ -86,14 +86,6 @@ export default {
       'Auflösung festlegen, unterstützt 720P/1080P/1080P(HQ)',
     resolutionTips:
       '\n1. 1080P(HQ) unterstützt Bitraten von mindestens 15 Mbps und sorgt so für ein schärferes Bild.\n2. Konsolenstreaming unterstützt standardmäßig 720P/1080P/1080P(HQ). Für 1440P muss ein 1440P-fähiges Ausgabegerät angeschlossen und unter Einstellungen > Allgemein > Bildausgabe 1440P ausgewählt werden.\n3. Microsoft passt derzeit die xCloud-Auflösungsrichtlinien an. Einige Spiele unterstützen für Xbox Game Pass Ultimate-Mitglieder derzeit nur 720P/1440P.\n4. Aufgrund von Microsoft-Protokollbeschränkungen kann der Microsoft Store beim Konsolenstreaming in den Modi 1080P(HQ)/1440P nicht normal verwendet werden. Wechsle zu 720P/1080P, wenn du den Store nutzen möchtest.',
-    'Host stream bitrate': 'Bitrate für Konsolenstreaming',
-    'Cloud stream bitrate': 'Bitrate für Cloud-Gaming',
-    'Audio bitrate': 'Audio-Bitrate',
-    'Set the streaming audio bitrate': 'Audio-Bitrate für Streaming festlegen',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Set the console streaming bitrate (Note: higher bitrate is not always better; the final bitrate is determined by streaming negotiation)',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Set the cloud streaming bitrate (Note: higher bitrate is not always better; the final bitrate is determined by streaming negotiation)',
     Codec: 'Codec',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       'Wenn dein Gerät neuere Codecs unterstützt, kann dies die benötigte Videobandbreite reduzieren.',
@@ -312,9 +304,6 @@ export default {
     Text: 'Text',
     'Send text': 'Text senden',
     Volume: 'Lautstärke',
-    Audio_volume_title: 'Volume control',
-    Audio_volume_desc:
-      'If the default maximum volume is not enough, amplify the audio source here. Excessive volume may damage hearing.',
     Audio_stereo_title: 'Stereo output',
     Audio_stereo_desc: 'If your device has audio latency, turn this off.',
     Audio_rumble_title: 'Audio rumble (experimental)',
@@ -477,5 +466,9 @@ export default {
     RestartStreamRequiredMessage:
       'Diese Einstellung wird erst nach einem Neustart des Streams wirksam. Jetzt speichern? Der aktuelle Stream läuft weiter.',
     SavedRestartStreamLater: 'Gespeichert, wirkt nach dem Neustart des Streams',
+    RestartAppRequired: 'App-Neustart erforderlich',
+    RestartAppRequiredMessage:
+      'Diese Einstellung wird erst nach einem Neustart der App wirksam. Jetzt speichern? Der aktuelle Stream läuft weiter.',
+    SavedRestartAppLater: 'Gespeichert, wirksam nach Neustart der App',
   },
 };

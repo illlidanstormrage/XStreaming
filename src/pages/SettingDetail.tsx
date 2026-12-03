@@ -56,6 +56,8 @@ import {
 const {UsbRumbleManager} = NativeModules;
 const {FrameGenAssetModule} = NativeModules;
 
+const APP_RESTART_SETTINGS = ['locale', 'force_region_ip', 'use_msal_login'];
+
 function SettingDetailScreen({navigation, route}) {
   const {t} = useTranslation();
   const theme = useTheme();
@@ -64,7 +66,6 @@ function SettingDetailScreen({navigation, route}) {
 
   const [current, setCurrent] = React.useState<any>('');
   const [value, setValue] = React.useState<any>('');
-  const [value2, setValue2] = React.useState<any>('');
   const [currentMetas, setCurrentMetas] = React.useState<any>(null);
   const [settings, setSettings] = React.useState<any>({});
   const [losslessDllImported, setLosslessDllImported] = React.useState(false);
@@ -135,16 +136,6 @@ function SettingDetailScreen({navigation, route}) {
           metas = item;
         }
       });
-
-      if (name === 'xhome_bitrate_mode') {
-        setValue2(_settings.xhome_bitrate);
-      }
-      if (name === 'xcloud_bitrate_mode') {
-        setValue2(_settings.xcloud_bitrate);
-      }
-      if (name === 'audio_bitrate_mode') {
-        setValue2(_settings.audio_bitrate);
-      }
 
       if (name === 'signaling_home' || name === 'signaling_cloud') {
         const rs =
@@ -240,26 +231,34 @@ function SettingDetailScreen({navigation, route}) {
     let shouldRestart = false;
     if (current === 'locale') {
       handleSaveSettings();
-      restart();
+      if (!skipRestart) {
+        restart();
+      }
     } else if (current === 'force_region_ip') {
-      clearStreamToken();
-      clearWebToken();
-      clearXcloudData();
-      clearConsolesData();
+      if (!skipRestart) {
+        clearStreamToken();
+        clearWebToken();
+        clearXcloudData();
+        clearConsolesData();
+      }
       handleSaveSettings();
-      setTimeout(() => {
-        restart();
-      }, 500);
+      if (!skipRestart) {
+        setTimeout(() => {
+          restart();
+        }, 500);
+      }
     } else if (current === 'use_msal_login') {
-      clearStreamToken();
-      clearWebToken();
-      clearXcloudData();
-      clearConsolesData();
-      authentication._tokenStore.clear();
-      CookieManager.clearAll();
-      setTimeout(() => {
-        restart();
-      }, 500);
+      if (!skipRestart) {
+        clearStreamToken();
+        clearWebToken();
+        clearXcloudData();
+        clearConsolesData();
+        authentication._tokenStore.clear();
+        CookieManager.clearAll();
+        setTimeout(() => {
+          restart();
+        }, 500);
+      }
     } else if (current === 'preferred_game_language') {
       clearXcloudData();
     } else if (
@@ -267,15 +266,6 @@ function SettingDetailScreen({navigation, route}) {
       current === 'native_low_latency_decoder'
     ) {
       shouldRestart = true;
-    } else if (current === 'xhome_bitrate_mode') {
-      settings.xhome_bitrate_mode = value;
-      settings.xhome_bitrate = value2;
-    } else if (current === 'xcloud_bitrate_mode') {
-      settings.xcloud_bitrate_mode = value;
-      settings.xcloud_bitrate = value2;
-    } else if (current === 'audio_bitrate_mode') {
-      settings.audio_bitrate_mode = value;
-      settings.audio_bitrate = value2;
     } else if (currentMetas.name === 'signaling_home') {
       regions.current.forEach(region => {
         if (region.name === value) {
@@ -303,7 +293,11 @@ function SettingDetailScreen({navigation, route}) {
     }
     handleSaveSettings();
     ToastAndroid.show(
-      skipRestart ? t('SavedRestartStreamLater') : t('Saved'),
+      skipRestart
+        ? APP_RESTART_SETTINGS.includes(current)
+          ? t('SavedRestartAppLater')
+          : t('SavedRestartStreamLater')
+        : t('Saved'),
       ToastAndroid.SHORT,
     );
     navigation.goBack();
@@ -345,6 +339,21 @@ function SettingDetailScreen({navigation, route}) {
       return;
     }
 
+    if (APP_RESTART_SETTINGS.includes(current) && isStreamSessionActive()) {
+      Alert.alert(t('RestartAppRequired'), t('RestartAppRequiredMessage'), [
+        {
+          text: t('Cancel'),
+          style: 'cancel',
+        },
+        {
+          text: t('Confirm'),
+          style: 'default',
+          onPress: () => applySetting(true),
+        },
+      ]);
+      return;
+    }
+
     if (currentMetas?.requiresStreamRestart && isStreamSessionActive()) {
       Alert.alert(
         t('RestartStreamRequired'),
@@ -378,24 +387,9 @@ function SettingDetailScreen({navigation, route}) {
   const scrollViewRef = React.useRef<ScrollView>(null);
 
   const isSliderType = currentMetas?.type === 'slider';
-  const hasCustomBitrateSlider =
-    (currentMetas?.name === 'xhome_bitrate_mode' ||
-      currentMetas?.name === 'xcloud_bitrate_mode' ||
-      currentMetas?.name === 'audio_bitrate_mode') &&
-    value === 'custom';
 
   const optionsList = React.useMemo(() => {
     if (!currentMetas) return [];
-    if (
-      currentMetas.name === 'xhome_bitrate_mode' ||
-      currentMetas.name === 'xcloud_bitrate_mode' ||
-      currentMetas.name === 'audio_bitrate_mode'
-    ) {
-      return (currentMetas.data || []).map((item: any) => ({
-        label: item.text,
-        value: item.value,
-      }));
-    }
     if (
       currentMetas.name === 'signaling_home' ||
       currentMetas.name === 'signaling_cloud'
@@ -438,12 +432,7 @@ function SettingDetailScreen({navigation, route}) {
     currentMetas?.name === 'smart_frame_generation' &&
     item.value === true &&
     !losslessDllImported;
-  const customSliderIndex = hasCustomBitrateSlider ? numOptions : -1;
-  const saveButtonIndex = isSliderType
-    ? 1
-    : hasCustomBitrateSlider
-    ? numOptions + 1
-    : numOptions;
+  const saveButtonIndex = isSliderType ? 1 : numOptions;
   const backButtonIndex = saveButtonIndex + 1;
   const totalTargets = backButtonIndex + 1;
 
@@ -461,8 +450,6 @@ function SettingDetailScreen({navigation, route}) {
         setValue((prev: number) =>
           parseFloat(Math.max(min, Number(prev) - step).toFixed(2)),
         );
-      } else if (hasCustomBitrateSlider && focusedIndex === customSliderIndex) {
-        setValue2((prev: number) => Math.max(1, Number(prev) - 1));
       } else if (focusedIndex === backButtonIndex) {
         setFocusedIndex(saveButtonIndex);
       }
@@ -474,8 +461,6 @@ function SettingDetailScreen({navigation, route}) {
         setValue((prev: number) =>
           parseFloat(Math.min(max, Number(prev) + step).toFixed(2)),
         );
-      } else if (hasCustomBitrateSlider && focusedIndex === customSliderIndex) {
-        setValue2((prev: number) => Math.min(50, Number(prev) + 1));
       } else if (focusedIndex === saveButtonIndex) {
         setFocusedIndex(backButtonIndex);
       }
@@ -544,53 +529,6 @@ function SettingDetailScreen({navigation, route}) {
             ? t('LosslessDllImported')
             : t('LosslessDllNotImported')}
         </Text>
-      );
-    }
-    if (
-      currentMetas.name === 'xhome_bitrate_mode' ||
-      currentMetas.name === 'xcloud_bitrate_mode' ||
-      currentMetas.name === 'audio_bitrate_mode'
-    ) {
-      const isCustomSliderFocused =
-        (isGamepadActive || Platform.isTV) &&
-        focusedIndex === customSliderIndex;
-      return (
-        <>
-          <RadioButton.Group onValueChange={val => setValue(val)} value={value}>
-            {optionsList.map((item, idx) => renderRadioItem(item, idx))}
-          </RadioButton.Group>
-          {value === 'custom' && (
-            <View
-              style={[
-                styles.sliderBox,
-                isCustomSliderFocused && styles.sliderBoxFocused,
-              ]}>
-              <Text
-                style={[
-                  styles.sliderTitle,
-                  isCustomSliderFocused && {
-                    color: theme.colors.primary,
-                    fontWeight: '700',
-                  },
-                ]}>
-                {t('Current')}: {value2} Mbps
-              </Text>
-              <Slider
-                style={styles.slider}
-                value={value2}
-                minimumValue={1}
-                maximumValue={50}
-                step={1}
-                lowerLimit={1}
-                onValueChange={val => {
-                  setValue2(val);
-                }}
-                minimumTrackTintColor={primaryColor}
-                maximumTrackTintColor="grey"
-              />
-            </View>
-          )}
-        </>
       );
     }
     if (

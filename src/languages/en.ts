@@ -104,14 +104,6 @@ export default {
       'Set resolution, support 720P/1080P/1080P(HQ)',
     resolutionTips:
       '\n1. 1080P(HQ) supports bitrates of at least 15 Mbps for a sharper image.\n2. Console streaming supports 720P/1080P/1080P(HQ) by default. To use 1440P, connect a 1440P-capable display, then select 1440P under Settings > General > Display Output.\n3. Microsoft is currently adjusting xCloud resolution policies. Some games currently support only 720P/1440P for Xbox Game Pass Ultimate members.\n4. Due to Microsoft protocol restrictions, the Microsoft Store cannot be used normally during console streaming in 1080P(HQ)/1440P mode. Switch to 720P/1080P if you need to use the Store.',
-    'Host stream bitrate': 'Host stream bitrate',
-    'Cloud stream bitrate': 'Cloud stream bitrate',
-    'Audio bitrate': 'Audio bitrate',
-    'Set the streaming audio bitrate': 'Set the streaming audio bitrate',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Set the console streaming bitrate (Note: higher bitrate is not always better; the final bitrate is determined by streaming negotiation)',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Set the cloud streaming bitrate (Note: higher bitrate is not always better; the final bitrate is determined by streaming negotiation)',
     Codec: 'Codec',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       'If your device supports newer codecs, it can reduce the video bandwidth requirements',
@@ -331,9 +323,6 @@ export default {
     Text: 'Text',
     'Send text': 'Send text',
     Volume: 'Volume',
-    Audio_volume_title: 'Volume control',
-    Audio_volume_desc:
-      'If the default maximum volume is not enough, amplify the audio source here. Excessive volume may damage hearing.',
     Audio_stereo_title: 'Stereo output',
     Audio_stereo_desc: 'If your device has audio latency, turn this off.',
     Audio_rumble_title: 'Audio rumble (experimental)',
@@ -597,5 +586,9 @@ export default {
     RestartStreamRequiredMessage:
       'This setting takes effect after the stream restarts. Save it now? The current stream keeps running.',
     SavedRestartStreamLater: 'Saved, it takes effect after restarting the stream',
+    RestartAppRequired: 'App restart required',
+    RestartAppRequiredMessage:
+      'This setting takes effect after the app restarts. Save it now? The current stream keeps running.',
+    SavedRestartAppLater: 'Saved, it takes effect after restarting the app',
   },
 };

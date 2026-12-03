@@ -105,14 +105,6 @@ export default {
       'Pilih resolusi streaming, mendukung 720P/1080P/1080P(HQ)',
     resolutionTips:
       '\n1. 1080P(HQ) mendukung bitrate minimal 15 Mbps untuk gambar yang lebih tajam.\n2. Streaming konsol secara default mendukung 720P/1080P/1080P(HQ). Untuk menggunakan 1440P, sambungkan layar yang mendukung 1440P, lalu pilih 1440P di Pengaturan > Umum > Output Tampilan.\n3. Microsoft sedang menyesuaikan kebijakan resolusi xCloud. Saat ini, beberapa game untuk anggota Xbox Game Pass Ultimate hanya mendukung 720P/1440P.\n4. Karena batasan protokol Microsoft, Microsoft Store tidak dapat digunakan secara normal saat streaming konsol dalam mode 1080P(HQ)/1440P. Beralihlah ke 720P/1080P jika perlu menggunakan Store.',
-    'Host stream bitrate': 'Bitrate streaming konsol',
-    'Cloud stream bitrate': 'Bitrate cloud gaming',
-    'Audio bitrate': 'Bitrate audio',
-    'Set the streaming audio bitrate': 'Atur bitrate audio streaming',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Atur bitrate streaming konsol (Catatan: Bitrate lebih tinggi tidak selalu lebih baik; nilai akhir akan ditentukan oleh negosiasi streaming)',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      'Atur bitrate cloud streaming (Catatan: Bitrate lebih tinggi tidak selalu lebih baik; nilai akhir akan ditentukan oleh negosiasi streaming)',
     Codec: 'Codec video',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       'Jika perangkat Anda mendukung codec yang lebih baru, kebutuhan bandwidth video dapat berkurang dengan kualitas tetap terjaga',
@@ -333,9 +325,6 @@ export default {
     Text: 'Teks',
     'Send text': 'Kirim teks',
     Volume: 'Volume',
-    Audio_volume_title: 'Penguat volume audio',
-    Audio_volume_desc:
-      'Jika volume suara bawaan terasa kurang kencang, perkuat sumber audio di sini. Perhatian: Volume berlebih dapat mengganggu pendengaran.',
     Audio_stereo_title: 'Output audio stereo',
     Audio_stereo_desc:
       'Aktifkan keluaran audio stereo. Jika perangkat Anda mengalami kendala latensi suara, coba matikan opsi ini.',
@@ -593,5 +582,9 @@ export default {
     RestartStreamRequiredMessage:
       'Pengaturan ini berlaku setelah streaming dimulai ulang. Simpan sekarang? Streaming saat ini tetap berjalan.',
     SavedRestartStreamLater: 'Tersimpan, berlaku setelah streaming dimulai ulang',
+    RestartAppRequired: 'Perlu memulai ulang aplikasi',
+    RestartAppRequiredMessage:
+      'Pengaturan ini berlaku setelah aplikasi dimulai ulang. Simpan sekarang? Streaming saat ini tetap berjalan.',
+    SavedRestartAppLater: 'Tersimpan, berlaku setelah aplikasi dimulai ulang',
   },
 };

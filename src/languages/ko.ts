@@ -85,14 +85,6 @@ export default {
       '해상도 설정 (720P/1080P 지원)',
     resolutionTips:
       '\n1. 1080P(HQ)는 더 선명한 화질을 위해 15Mbps 이상의 비트레이트를 지원합니다.\n2. 콘솔 스트리밍은 기본적으로 720P/1080P/1080P(HQ)를 지원합니다. 1440P를 사용하려면 1440P를 지원하는 디스플레이를 연결한 뒤 설정 > 일반 > 디스플레이 출력에서 1440P를 선택하세요.\n3. Microsoft는 현재 xCloud 해상도 정책을 조정하고 있습니다. 일부 게임은 현재 Xbox Game Pass Ultimate 회원도 720P/1440P만 지원합니다.\n4. Microsoft 프로토콜 제한으로 인해 1080P(HQ)/1440P 모드의 콘솔 스트리밍 중에는 Microsoft Store를 정상적으로 사용할 수 없습니다. Store를 사용하려면 720P/1080P로 전환하세요.',
-    'Host stream bitrate': '호스트 비트레이트',
-    'Cloud stream bitrate': '클라우드 비트레이트',
-    'Audio bitrate': '오디오 비트레이트',
-    'Set the streaming audio bitrate': '오디오 비트레이트 설정',
-    'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      '호스트 스트리밍 비트레이트 설정',
-    'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)':
-      '클라우드 스트리밍 비트레이트 설정',
     Codec: '코덱',
     'If your device supports newer codecs, it can reduce the video bandwidth requirements':
       '최신 코덱은 데이터 사용량을 줄일 수 있습니다.',
@@ -294,8 +286,6 @@ export default {
     Text: '텍스트',
     'Send text': '텍스트 전송',
     Volume: '볼륨',
-    Audio_volume_title: '볼륨 조절',
-    Audio_volume_desc: '오디오 증폭 설정',
     Audio_stereo_title: '스테레오 출력',
     Audio_stereo_desc: '지연 발생 시 끄기',
     Audio_rumble_title: '오디오 진동',
@@ -439,5 +429,9 @@ export default {
     RestartStreamRequiredMessage:
       '이 설정은 스트리밍을 다시 시작해야 적용됩니다. 지금 저장할까요? 현재 스트리밍은 계속됩니다.',
     SavedRestartStreamLater: '저장되었습니다. 스트리밍을 다시 시작하면 적용됩니다',
+    RestartAppRequired: '앱 재시작 필요',
+    RestartAppRequiredMessage:
+      '이 설정은 앱을 다시 시작해야 적용됩니다. 지금 저장할까요? 현재 스트리밍은 계속됩니다.',
+    SavedRestartAppLater: '저장됨, 앱을 다시 시작하면 적용됩니다',
   },
 };

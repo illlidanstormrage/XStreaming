@@ -12,9 +12,10 @@ type Props = {
   mapItem: any;
   onPress: (titleItem: any) => any;
   isFocused?: boolean;
+  compact?: boolean;
 };
 
-const MapItem: React.FC<Props> = ({mapItem, onPress, isFocused}) => {
+const MapItem: React.FC<Props> = ({mapItem, onPress, isFocused, compact}) => {
   const colorScheme = useColorScheme();
   const settings = getSettings();
 
@@ -31,18 +32,31 @@ const MapItem: React.FC<Props> = ({mapItem, onPress, isFocused}) => {
     <Card
       onPress={handlePress}
       style={[
-        {margin: 10, backgroundColor: theme === 'dark' ? 'white' : ''},
+        {
+          margin: compact ? 5 : 10,
+          backgroundColor: theme === 'dark' ? 'white' : '',
+        },
         isFocused && styles.focusedCard,
       ]}>
-      <Card.Content style={styles.mapItem}>
+      <Card.Content style={[styles.mapItem, compact && styles.mapItemCompact]}>
         <View style={styles.flex}>
-          <SvgXml xml={maping[mapItem.name]} width="30" height="30" />
+          <SvgXml
+            xml={maping[mapItem.name]}
+            width={compact ? 24 : 30}
+            height={compact ? 24 : 30}
+          />
         </View>
         <View style={styles.flex}>
-          <SvgXml xml={arrow} width="30" height="30" />
+          <SvgXml
+            xml={arrow}
+            width={compact ? 22 : 30}
+            height={compact ? 22 : 30}
+          />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.text}>{mapItem.value}</Text>
+          <Text style={[styles.text, compact && styles.textCompact]}>
+            {mapItem.value}
+          </Text>
         </View>
       </Card.Content>
     </Card>
@@ -56,6 +70,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderRadius: 10,
+  },
+  mapItemCompact: {
+    height: 42,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   focusedCard: {
     borderWidth: 3,
@@ -72,6 +91,9 @@ const styles = StyleSheet.create({
   },
   text: {
     color: '#666',
+  },
+  textCompact: {
+    fontSize: 12,
   },
 });
 
