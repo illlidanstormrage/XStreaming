@@ -473,5 +473,9 @@ export default {
     'Estimated wait: ~{{min}} min': 'Geschätzte Wartezeit: ~{{min}} Min.',
     'Estimated wait: < 1 min': 'Geschätzte Wartezeit: < 1 Min.',
     'No queue': 'Keine Warteschlange',
+    RestartStreamRequired: 'Stream-Neustart erforderlich',
+    RestartStreamRequiredMessage:
+      'Diese Einstellung wird erst nach einem Neustart des Streams wirksam. Jetzt speichern? Der aktuelle Stream läuft weiter.',
+    SavedRestartStreamLater: 'Gespeichert, wirkt nach dem Neustart des Streams',
   },
 };

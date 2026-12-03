@@ -589,5 +589,9 @@ export default {
     'Direct Play': 'Mainkan',
     Sort: 'Sortir',
     Clear: 'Hapus',
+    RestartStreamRequired: 'Perlu memulai ulang streaming',
+    RestartStreamRequiredMessage:
+      'Pengaturan ini berlaku setelah streaming dimulai ulang. Simpan sekarang? Streaming saat ini tetap berjalan.',
+    SavedRestartStreamLater: 'Tersimpan, berlaku setelah streaming dimulai ulang',
   },
 };

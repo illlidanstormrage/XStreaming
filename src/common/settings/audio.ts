@@ -6,6 +6,7 @@ const audio = [
   {
     name: 'audio_bitrate_mode',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Audio bitrate'),
     description: t('Set the streaming audio bitrate'),
     data: [
@@ -16,6 +17,7 @@ const audio = [
   {
     name: 'enable_stereo_audio',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Audio_stereo_title'),
     description: t('Audio_stereo_desc'),
     data: [

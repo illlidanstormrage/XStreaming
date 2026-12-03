@@ -450,5 +450,9 @@ export default {
     'Estimated wait: ~{{min}} min': 'अनुमानित प्रतीक्षा: ~{{min}} मिनट',
     'Estimated wait: < 1 min': 'अनुमानित प्रतीक्षा: < 1 मिनट',
     'No queue': 'कोई कतार नहीं',
+    RestartStreamRequired: 'स्ट्रीम रीस्टार्ट आवश्यक है',
+    RestartStreamRequiredMessage:
+      'यह सेटिंग स्ट्रीम फिर से शुरू करने पर लागू होगी। अभी सहेजें? मौजूदा स्ट्रीम चलती रहेगी।',
+    SavedRestartStreamLater: 'सहेजा गया, स्ट्रीम फिर से शुरू करने पर लागू होगा',
   },
 };

@@ -437,5 +437,9 @@ export default {
     'Estimated wait: ~{{min}} min': '推定待ち時間: ~{{min}} 分',
     'Estimated wait: < 1 min': '推定待ち時間: 1 分未満',
     'No queue': '待ち時間なし',
+    RestartStreamRequired: 'ストリームの再起動が必要です',
+    RestartStreamRequiredMessage:
+      'この設定はストリームを再起動すると反映されます。今すぐ保存しますか？現在のストリームは継続します。',
+    SavedRestartStreamLater: '保存しました。ストリームを再起動すると反映されます',
   },
 };

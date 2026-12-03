@@ -6,6 +6,7 @@ const display = [
   {
     name: 'resolution',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Resolution'),
     description: t('Set resolution, support 720P/1080P/1080P(HQ)'),
     tips: t('resolutionTips'),
@@ -72,6 +73,7 @@ const display = [
   {
     name: 'native_low_latency_decoder',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Ultra low latency decoding'),
     description: t('UltraLowLatencyDecoderDesc'),
     data: [
@@ -82,6 +84,7 @@ const display = [
   {
     name: 'xhome_bitrate_mode',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Host stream bitrate'),
     description: t(
       'Set the host streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)',
@@ -94,6 +97,7 @@ const display = [
   {
     name: 'xcloud_bitrate_mode',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Cloud stream bitrate'),
     description: t(
       'Set the cloud streaming bitrate (Note: Higher bitrate is not always better; the final bitrate will be determined by streaming negotiation)',
@@ -106,6 +110,7 @@ const display = [
   {
     name: 'codec',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Codec'),
     description: t(
       'If your device supports newer codecs, it can reduce the video bandwidth requirements',

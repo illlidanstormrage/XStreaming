@@ -435,5 +435,9 @@ export default {
     'Estimated wait: ~{{min}} min': '예상 대기 시간: ~{{min}}분',
     'Estimated wait: < 1 min': '예상 대기 시간: 1분 미만',
     'No queue': '대기열 없음',
+    RestartStreamRequired: '스트리밍 재시작 필요',
+    RestartStreamRequiredMessage:
+      '이 설정은 스트리밍을 다시 시작해야 적용됩니다. 지금 저장할까요? 현재 스트리밍은 계속됩니다.',
+    SavedRestartStreamLater: '저장되었습니다. 스트리밍을 다시 시작하면 적용됩니다',
   },
 };

@@ -485,5 +485,9 @@ export default {
     'Estimated wait: ~{{min}} min': 'Espera estimada: ~{{min}} min',
     'Estimated wait: < 1 min': 'Espera estimada: < 1 min',
     'No queue': 'Sem fila',
+    RestartStreamRequired: 'É necessário reiniciar a transmissão',
+    RestartStreamRequiredMessage:
+      'Esta definição só entra em vigor depois de reiniciar a transmissão. Guardar agora? A transmissão atual continua.',
+    SavedRestartStreamLater: 'Guardado, entra em vigor ao reiniciar a transmissão',
   },
 };

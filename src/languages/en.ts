@@ -593,5 +593,9 @@ export default {
       'No video on this phone. The game keeps playing on your TV and this phone works as one more controller',
     Sort: 'Sort',
     Clear: 'Clear',
+    RestartStreamRequired: 'Stream restart required',
+    RestartStreamRequiredMessage:
+      'This setting takes effect after the stream restarts. Save it now? The current stream keeps running.',
+    SavedRestartStreamLater: 'Saved, it takes effect after restarting the stream',
   },
 };

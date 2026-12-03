@@ -485,5 +485,9 @@ export default {
     'Pad only': '純手柄',
     'No video on this phone. The game keeps playing on your TV and this phone works as one more controller':
       '手機不顯示畫面，遊戲繼續在電視上播放，這台手機變成額外的 Xbox 手柄',
+    RestartStreamRequired: '需要重啟串流',
+    RestartStreamRequiredMessage:
+      '此設定需要重新開始串流後才會生效，是否現在儲存？目前串流不會中斷。',
+    SavedRestartStreamLater: '已儲存，重新開始串流後生效',
   },
 };

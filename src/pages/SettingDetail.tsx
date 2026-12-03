@@ -5,6 +5,7 @@ import {
   ScrollView,
   Alert,
   NativeModules,
+  Pressable,
   ToastAndroid,
   Platform,
   useWindowDimensions,
@@ -19,6 +20,7 @@ import {
 } from 'react-native-paper';
 import CookieManager from '@react-native-cookies/cookies';
 import {useTranslation} from 'react-i18next';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import RNRestart from 'react-native-restart';
 import Slider from '@react-native-community/slider';
 import {useSelector} from 'react-redux';
@@ -27,6 +29,7 @@ import {clearStreamToken} from '../store/streamTokenStore';
 import {clearWebToken} from '../store/webTokenStore';
 import {clearXcloudData} from '../store/xcloudStore';
 import {clearConsolesData} from '../store/consolesStore';
+import {isStreamSessionActive} from '../store/streamSessionStore';
 import {
   useGamepadNavigation,
   useGamepadActiveState,
@@ -65,8 +68,13 @@ function SettingDetailScreen({navigation, route}) {
   const [currentMetas, setCurrentMetas] = React.useState<any>(null);
   const [settings, setSettings] = React.useState<any>({});
   const [losslessDllImported, setLosslessDllImported] = React.useState(false);
+  const [descExpanded, setDescExpanded] = React.useState(!isLandscape);
   const regions = React.useRef<any>([]);
   const xgpuRegions = React.useRef<any>([]);
+
+  React.useEffect(() => {
+    setDescExpanded(!isLandscape);
+  }, [isLandscape]);
 
   const authentication = useSelector((state: any) => state.authentication);
   const streamingTokens = useSelector((state: any) => state.streamingTokens);
@@ -228,37 +236,7 @@ function SettingDetailScreen({navigation, route}) {
     saveSettings(settings);
   };
 
-  const handleSave = () => {
-    if (
-      currentMetas?.name === 'smart_frame_generation' &&
-      (value === true || value === 'true') &&
-      !losslessDllImported
-    ) {
-      Alert.alert(t('Warning'), t('LosslessDllNotImported'));
-      return;
-    }
-
-    if (currentMetas?.name === 'smart_frame_generation_dll') {
-      if (!FrameGenAssetModule?.importLosslessDll) {
-        Alert.alert(t('Warning'), t('LosslessDllImportUnavailable'));
-        return;
-      }
-      FrameGenAssetModule.importLosslessDll()
-        .then(() => {
-          setLosslessDllImported(true);
-          Alert.alert(t('Warning'), t('LosslessDllImportSuccess'));
-        })
-        .catch((error: any) => {
-          if (error?.code !== 'USER_CANCEL') {
-            Alert.alert(
-              t('Warning'),
-              `${t('LosslessDllImportFailed')}: ${error?.message || ''}`,
-            );
-          }
-        });
-      return;
-    }
-
+  const applySetting = (skipRestart: boolean) => {
     let shouldRestart = false;
     if (current === 'locale') {
       handleSaveSettings();
@@ -324,13 +302,69 @@ function SettingDetailScreen({navigation, route}) {
       settings.native_gamepad_maping = null;
     }
     handleSaveSettings();
-    ToastAndroid.show(t('Saved'), ToastAndroid.SHORT);
+    ToastAndroid.show(
+      skipRestart ? t('SavedRestartStreamLater') : t('Saved'),
+      ToastAndroid.SHORT,
+    );
     navigation.goBack();
-    if (shouldRestart) {
+    if (shouldRestart && !skipRestart) {
       setTimeout(() => {
         restart();
       }, 500);
     }
+  };
+
+  const handleSave = () => {
+    if (
+      currentMetas?.name === 'smart_frame_generation' &&
+      (value === true || value === 'true') &&
+      !losslessDllImported
+    ) {
+      Alert.alert(t('Warning'), t('LosslessDllNotImported'));
+      return;
+    }
+
+    if (currentMetas?.name === 'smart_frame_generation_dll') {
+      if (!FrameGenAssetModule?.importLosslessDll) {
+        Alert.alert(t('Warning'), t('LosslessDllImportUnavailable'));
+        return;
+      }
+      FrameGenAssetModule.importLosslessDll()
+        .then(() => {
+          setLosslessDllImported(true);
+          Alert.alert(t('Warning'), t('LosslessDllImportSuccess'));
+        })
+        .catch((error: any) => {
+          if (error?.code !== 'USER_CANCEL') {
+            Alert.alert(
+              t('Warning'),
+              `${t('LosslessDllImportFailed')}: ${error?.message || ''}`,
+            );
+          }
+        });
+      return;
+    }
+
+    if (currentMetas?.requiresStreamRestart && isStreamSessionActive()) {
+      Alert.alert(
+        t('RestartStreamRequired'),
+        t('RestartStreamRequiredMessage'),
+        [
+          {
+            text: t('Cancel'),
+            style: 'cancel',
+          },
+          {
+            text: t('Confirm'),
+            style: 'default',
+            onPress: () => applySetting(true),
+          },
+        ],
+      );
+      return;
+    }
+
+    applySetting(false);
   };
 
   const restart = () => {
@@ -666,14 +700,30 @@ function SettingDetailScreen({navigation, route}) {
         contentContainerStyle={
           isGamepadActive || Platform.isTV ? {paddingBottom: 64} : undefined
         }>
-        <Card style={heroCardStyle}>
-          <Card.Content>
-            <Text style={heroDescStyle}>{currentMetas?.description || ''}</Text>
-            {!!currentMetas?.tips && (
-              <Text style={heroHintStyle}>{currentMetas.tips}</Text>
-            )}
-          </Card.Content>
-        </Card>
+        <Pressable
+          onPress={() => setDescExpanded(prev => !prev)}
+          accessibilityRole="button"
+          accessibilityState={{expanded: descExpanded}}>
+          <Card style={heroCardStyle}>
+            <Card.Content>
+              <View style={styles.heroHeaderRow}>
+                <Text
+                  numberOfLines={descExpanded ? undefined : 1}
+                  style={[heroDescStyle, styles.heroDescHeader]}>
+                  {currentMetas?.description || ''}
+                </Text>
+                <Ionicons
+                  name={descExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={18}
+                  color={theme.colors.onPrimaryContainer}
+                />
+              </View>
+              {descExpanded && !!currentMetas?.tips && (
+                <Text style={heroHintStyle}>{currentMetas.tips}</Text>
+              )}
+            </Card.Content>
+          </Card>
+        </Pressable>
 
         <Divider />
 
@@ -763,6 +813,14 @@ const styles = StyleSheet.create({
   },
   heroCardLandscape: {
     margin: 6,
+  },
+  heroHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  heroDescHeader: {
+    flex: 1,
   },
   heroDesc: {
     color: '#C0D8BF',

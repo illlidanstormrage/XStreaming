@@ -43,6 +43,7 @@ import {
   saveSettings as saveGamepadLayout,
   getSettings as getGamepadLayouts,
 } from '../store/gamepadStore';
+import {setStreamSessionActive} from '../store/streamSessionStore';
 import {useTranslation} from 'react-i18next';
 import webRTCClient from '../webrtc';
 import {debugFactory} from '../utils/debug';
@@ -317,6 +318,34 @@ export function NativeStreamScreenBase({
     );
     return () => subscription.remove();
   }, []);
+
+  React.useEffect(() => {
+    if (connectState === CONNECTED) {
+      setStreamSessionActive(true);
+    }
+  }, [connectState]);
+
+  React.useEffect(() => {
+    return () => {
+      setStreamSessionActive(false);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const focusSubscription = navigation.addListener('focus', () => {
+      GamepadManager.setCurrentScreen('stream');
+      suspendGamepadNavigation();
+    });
+    const blurSubscription = navigation.addListener('blur', () => {
+      GamepadManager.setCurrentScreen('');
+      resumeGamepadNavigation();
+    });
+
+    return () => {
+      focusSubscription();
+      blurSubscription();
+    };
+  }, [navigation]);
   const xHomeApiRef = React.useRef<any>(undefined);
   const xCloudApiRef = React.useRef<any>(undefined);
   const isRumbling = React.useRef(false);
@@ -3000,6 +3029,11 @@ export function NativeStreamScreenBase({
           ? `${t('Select Layout')} · ${settings.custom_virtual_gamepad}`
           : t('Select Layout'),
       });
+      items.push({
+        id: 'openSettings',
+        category: 'tool',
+        title: t('Settings'),
+      });
       if (!padOnlyRef.current) {
         items.push({
           id: 'toggleRecording',
@@ -3152,6 +3186,9 @@ export function NativeStreamScreenBase({
         setShowLayoutPicker(true);
         break;
       }
+      case 'openSettings':
+        navigation.navigate('Settings');
+        break;
       case 'toggleMicrophone':
         await handleToggleMic();
         break;
@@ -3191,6 +3228,7 @@ export function NativeStreamScreenBase({
     handleOpenGamepadEditor,
     handleToggleMic,
     isInPictureInPicture,
+    navigation,
     openMicro,
     openSendTextDialog,
     requestExit,

@@ -16,6 +16,7 @@ const xhome = [
   {
     name: 'ipv6',
     type: 'radio',
+    requiresStreamRestart: true,
     title: t('Ipv6'),
     description: t('Prioritize using IPv6 connection'),
     data: [

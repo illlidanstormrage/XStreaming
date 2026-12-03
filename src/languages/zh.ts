@@ -539,5 +539,9 @@ export default {
     'No video on this phone. The game keeps playing on your TV and this phone works as one more controller':
       '手机不显示画面，游戏继续在电视上播放，这台手机变成额外的 Xbox 手柄',
     Sort: '排序',
+    RestartStreamRequired: '需要重启串流',
+    RestartStreamRequiredMessage:
+      '该设置需要重新开始串流后才会生效，是否现在保存？当前串流不会中断。',
+    SavedRestartStreamLater: '已保存，重新开始串流后生效',
   },
 };
