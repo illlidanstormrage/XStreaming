@@ -72,6 +72,7 @@ import XboxSymbolBackground from './components/XboxSymbolBackground';
 import {useTranslation} from 'react-i18next';
 
 import {SystemBars} from 'react-native-edge-to-edge';
+import {useAutoLandscapeOnGamepad} from './utils/useAutoLandscapeOnGamepad';
 
 import './i18n';
 import SearchScreen from './pages/Search';
@@ -81,6 +82,7 @@ const navigationRef = createNavigationContainerRef<any>();
 
 const {UsbRumbleManager, ShortcutManager} = NativeModules;
 const TITLE_SHORTCUT_EVENT = 'onTitleShortcutOpen';
+const SELF_MANAGED_ORIENTATION_ROUTES = ['NativeStream', 'CustomGamepad'];
 
 const {LightTheme, DarkTheme} = adaptNavigationTheme({
   reactNavigationLight: NavigationDefaultTheme,
@@ -212,7 +214,21 @@ function App() {
   const {t} = useTranslation();
   const colorScheme = useColorScheme();
   const [settings, setSettings] = React.useState<Settings>(() => getSettings());
+  const [activeRoute, setActiveRoute] = React.useState<string>('Home');
   const pendingTitleShortcutRef = React.useRef<any>(null);
+
+  const syncActiveRoute = React.useCallback(() => {
+    const name = navigationRef.isReady()
+      ? navigationRef.getCurrentRoute()?.name
+      : undefined;
+    if (name) {
+      setActiveRoute(name);
+    }
+  }, []);
+
+  useAutoLandscapeOnGamepad(
+    SELF_MANAGED_ORIENTATION_ROUTES.includes(activeRoute),
+  );
 
   React.useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
@@ -327,7 +343,9 @@ function App() {
           <NavigationContainer
             ref={navigationRef}
             theme={navigationTheme}
+            onStateChange={syncActiveRoute}
             onReady={() => {
+              syncActiveRoute();
               if (pendingTitleShortcutRef.current) {
                 const shortcut = pendingTitleShortcutRef.current;
                 pendingTitleShortcutRef.current = null;

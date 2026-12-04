@@ -1,7 +1,19 @@
 import Orientation from 'react-native-orientation-locker';
 
+let autoLandscapeLocked = false;
+
+export const setAutoLandscapeLocked = (locked: boolean) => {
+  autoLandscapeLocked = locked;
+};
+
+export const isAutoLandscapeLocked = () => autoLandscapeLocked;
+
 /** Let Android decide rotation and show its rotation suggestion when applicable. */
 export const enableSystemRotationSuggestions = () => {
+  if (autoLandscapeLocked) {
+    Orientation.lockToLandscape();
+    return;
+  }
   Orientation.unlockAllOrientations();
 };
 

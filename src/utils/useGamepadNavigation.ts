@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {
+  AppState,
   BackHandler,
   DeviceEventEmitter,
   NativeModules,
@@ -167,15 +168,19 @@ export function useGamepadConnectedState() {
   useEffect(() => {
     if (Platform.isTV) return;
 
-    if (NativeModules.GamepadManager?.hasGameController) {
-      NativeModules.GamepadManager.hasGameController()
-        .then((connected: boolean) => {
-          if (typeof connected === 'boolean') {
-            setHasGamepad(connected);
-          }
-        })
-        .catch(() => {});
-    }
+    const refresh = () => {
+      if (NativeModules.GamepadManager?.hasGameController) {
+        NativeModules.GamepadManager.hasGameController()
+          .then((connected: boolean) => {
+            if (typeof connected === 'boolean') {
+              setHasGamepad(connected);
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
+    refresh();
 
     const devSub = DeviceEventEmitter.addListener(
       'onGamepadConnectionChange',
@@ -186,8 +191,15 @@ export function useGamepadConnectedState() {
       },
     );
 
+    const appStateSub = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        refresh();
+      }
+    });
+
     return () => {
       devSub.remove();
+      appStateSub.remove();
     };
   }, []);
 
