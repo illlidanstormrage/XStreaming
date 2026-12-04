@@ -114,7 +114,6 @@ export default {
     'Aspect ratio': 'Keep aspect ratio (16:9)',
     Stretch: 'Stretch',
     Zoom: 'Zoom',
-    'Gamepad kernal': 'Gamepad kernel',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'If your controller supports vibration, you can set whether it vibrates during the game',
     'Vibration intensity': 'Vibration intensity',
@@ -147,8 +146,6 @@ export default {
     'Choose from preset palette for best readability':
       'Choose from the preset palette for best readability',
     'Signal server': 'Signal server',
-    'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
-      'Select the gamepad kernel. The virtual gamepad is unavailable with the Web kernel.',
     'Display settings': 'Display settings',
     'Override native Xbox gamepad support':
       'Override native Xbox gamepad support',
@@ -252,11 +249,9 @@ export default {
     NoData: 'Nothing here yet',
     score: 'Score',
     Default: 'Default',
-    SDL: 'SDL',
     GamepadTestTitle: 'Gamepad test',
     GamepadTestDescription:
       'Test the current gamepad buttons, sticks, triggers, and rumble',
-    GamepadKernelTitle: 'Current kernel',
     GamepadTestRumble: 'Test rumble',
     GamepadTestButtons: 'Buttons',
     GamepadTestSticks: 'Sticks',
@@ -496,7 +491,6 @@ export default {
     'Stream your own game': 'Stream your own game',
     'Leaving soon': 'Leaving soon',
     'Show all': 'Show all',
-    'Tampilkan semua': 'Show all',
     'Find games': 'Find games',
     'Session report': 'Session report',
     'Show session report after exiting game stream':
@@ -569,5 +563,15 @@ export default {
     RestartAppRequiredMessage:
       'This setting takes effect after the app restarts. Save it now? The current stream keeps running.',
     SavedRestartAppLater: 'Saved, it takes effect after restarting the app',
+    Error: 'Error',
+    Toggle: 'Toggle',
+    FSR: 'FSR',
+    Ipv6: 'IPv6',
+    'Please press the button on the controller, which will be mapped to:':
+      'Press the button on the controller to map:',
+    'After successful mapping, this pop-up will automatically close':
+      'This pop-up closes automatically once mapping succeeds',
+    'Start cloud game with ads': 'Start cloud game with ads',
+    Peak: 'Peak',
   },
 };

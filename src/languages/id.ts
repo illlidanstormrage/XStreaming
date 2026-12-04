@@ -115,7 +115,6 @@ export default {
     'Aspect ratio': 'Pertahankan rasio aspek (16:9)',
     Stretch: 'Rentangkan (Stretch)',
     Zoom: 'Perbesar (Zoom)',
-    'Gamepad kernal': 'Kernel kontroler',
     'If your controller supports vibration, you can set whether it vibrates during the game':
       'Jika kontroler Anda mendukung fitur getar, Anda dapat mengatur apakah getaran aktif saat bermain game',
     'Vibration intensity': 'Intensitas getaran',
@@ -149,8 +148,6 @@ export default {
     'Choose from preset palette for best readability':
       'Pilih dari palet warna siap pakai untuk keterbacaan terbaik',
     'Signal server': 'Server sinyal',
-    'Select gamepad kernal, you can not use virtual gamepad in Web kernal':
-      'Pilih kernel kontroler. Kontroler virtual tidak dapat digunakan pada kernel Web.',
     'Display settings': 'Pengaturan tampilan',
     'Override native Xbox gamepad support':
       'Gantikan driver kontroler bawaan Android',
@@ -225,7 +222,6 @@ export default {
     Light: 'Terang',
     Dark: 'Gelap',
     Standby: 'Siaga',
-    Friends: 'Teman',
     Auto: 'Otomatis',
     bitrate: 'bitrate',
     Language: 'Bahasa',
@@ -255,11 +251,9 @@ export default {
     NoData: 'Belum ada data',
     score: 'Skor',
     Default: 'Default',
-    SDL: 'SDL',
     GamepadTestTitle: 'Uji Kontroler',
     GamepadTestDescription:
       'Uji responsivitas tombol, stick analog, pemicu (trigger), dan motor getaran kontroler',
-    GamepadKernelTitle: 'Kernel kontroler aktif',
     GamepadTestRumble: 'Uji getaran',
     GamepadTestButtons: 'Tombol',
     GamepadTestSticks: 'Stick analog',
@@ -504,7 +498,6 @@ export default {
     'Stream your own game': 'Stream game milik Anda',
     'Leaving soon': 'Segera berakhir',
     'Show all': 'Lihat semua',
-    'Tampilkan semua': 'Lihat semua',
     'Find games': 'Cari game',
     'Session report': 'Laporan sesi',
     'Show session report after exiting game stream':
@@ -566,5 +559,25 @@ export default {
     RestartAppRequiredMessage:
       'Pengaturan ini berlaku setelah aplikasi dimulai ulang. Simpan sekarang? Streaming saat ini tetap berjalan.',
     SavedRestartAppLater: 'Tersimpan, berlaku setelah aplikasi dimulai ulang',
+    Network: 'Jaringan',
+    'Pad mode': 'Mode pad',
+    'Start mode': 'Mode mulai',
+    'Choose how this session starts. It only applies this time.':
+      'Pilih cara sesi ini dimulai. Hanya berlaku kali ini.',
+    'Stream video': 'Streaming video',
+    'Show the game on this device, like a normal session':
+      'Tampilkan game di perangkat ini, seperti sesi biasa',
+    'Pad only': 'Hanya pad',
+    'No video on this phone. The game keeps playing on your TV and this phone works as one more controller':
+      'Tidak ada video di ponsel ini. Game tetap berjalan di TV dan ponsel ini menjadi satu controller tambahan',
+    Error: 'Kesalahan',
+    Toggle: 'Alihkan',
+    FSR: 'FSR',
+    Ipv6: 'IPv6',
+    'Please press the button on the controller, which will be mapped to:':
+      'Tekan tombol pada kontroler yang akan dipetakan:',
+    'After successful mapping, this pop-up will automatically close':
+      'Jendela ini tertutup otomatis setelah pemetaan berhasil',
+    Peak: 'Puncak',
   },
 };

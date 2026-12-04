@@ -268,7 +268,7 @@ const SessionReportModal: React.FC<SessionReportModalProps> = ({
             </Text>
             <Text
               style={[styles.metricSubInfoText, {color: colors.subInfoColor}]}>
-              {`Peak ${report.latencyPeak} ms`}
+              {`${t('Peak')} ${report.latencyPeak} ms`}
             </Text>
           </View>
           <Svg width={32} height={14} viewBox="0 0 36 16">
@@ -302,7 +302,7 @@ const SessionReportModal: React.FC<SessionReportModalProps> = ({
             </Text>
             <Text
               style={[styles.metricSubInfoText, {color: colors.subInfoColor}]}>
-              {`Peak ${report.bitratePeak} Mbps`}
+              {`${t('Peak')} ${report.bitratePeak} Mbps`}
             </Text>
           </View>
           <Svg width={24} height={16} viewBox="0 0 28 18">
