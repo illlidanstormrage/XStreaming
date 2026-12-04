@@ -1681,10 +1681,22 @@ export function NativeStreamScreenBase({
         // console.log('rumbleData:', rumbleData);
         if (isUsbMode) {
           // console.log('isUsbMode:', isUsbMode);
-          let weakMagnitude = rumbleData.weakMagnitude * 32767;
-          let strongMagnitude = rumbleData.strongMagnitude * 32767;
-          let leftTrigger = rumbleData.leftTrigger * 32767;
-          let rightTrigger = rumbleData.rightTrigger * 32767;
+          const intensityFactor =
+            (
+              {
+                1: 0.2,
+                2: 0.5,
+                3: 1,
+                4: 2,
+                5: 3,
+              } as Record<number, number>
+            )[_settings.rumble_intensity || 3] || 1;
+          let weakMagnitude =
+            rumbleData.weakMagnitude * 32767 * intensityFactor;
+          let strongMagnitude =
+            rumbleData.strongMagnitude * 32767 * intensityFactor;
+          let leftTrigger = rumbleData.leftTrigger * 32767 * intensityFactor;
+          let rightTrigger = rumbleData.rightTrigger * 32767 * intensityFactor;
           if (weakMagnitude > 32767) {
             weakMagnitude = 32767;
           }

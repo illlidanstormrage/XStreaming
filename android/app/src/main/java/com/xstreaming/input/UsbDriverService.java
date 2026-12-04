@@ -14,20 +14,27 @@ import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.widget.Toast;
 
 import com.xstreaming.UsbRumbleManager;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class UsbDriverService extends Service implements UsbDriverListener {
     private static final String ACTION_USB_PERMISSION =
             "com.xstreaming.USB_PERMISSION";
+    private static final long DETACH_SETTLE_MS = 4000;
+
     private UsbManager usbManager;
     private boolean started;
+    private long lastDetachUptime;
 
     private final UsbEventReceiver receiver = new UsbEventReceiver();
     private final UsbDriverBinder binder = new UsbDriverBinder();
@@ -50,23 +57,27 @@ public class UsbDriverService extends Service implements UsbDriverListener {
     @Override
     public void deviceRemoved(AbstractController controller) {
         Log.d("UsbDriverService", "deviceRemoved");
+        UsbEventLog.append(this, "deviceRemoved id=" + controller.getControllerId());
         // Remove the the controller from our list (if not removed already)
         controllers.remove(controller);
+
+        UsbRumbleManager.setHasValidUsbDevice(!controllers.isEmpty());
 
         // Call through to the client's listener
         if (listener != null) {
             listener.deviceRemoved(controller);
-            UsbRumbleManager.setHasValidUsbDevice(false);
         }
     }
 
     @Override
     public void deviceAdded(AbstractController controller) {
         Log.d("UsbDriverService", "deviceAdded");
+        UsbEventLog.append(this, "deviceAdded id=" + controller.getControllerId());
+        UsbRumbleManager.setHasValidUsbDevice(true);
+
         // Call through to the client's listener
         if (listener != null) {
             listener.deviceAdded(controller);
-            UsbRumbleManager.setHasValidUsbDevice(true);
         }
     }
 
@@ -86,13 +97,27 @@ public class UsbDriverService extends Service implements UsbDriverListener {
                 // kernel is capable of running the device. Let's post a delayed
                 // message to process this state change to allow the kernel
                 // some time to bring up the stack.
+                long elapsed = SystemClock.uptimeMillis() - lastDetachUptime;
+                long delay = elapsed < DETACH_SETTLE_MS ? DETACH_SETTLE_MS - elapsed + 500 : 1000;
+                UsbEventLog.append(UsbDriverService.this,
+                        "ACTION_USB_DEVICE_ATTACHED delay=" + delay + " " + describe(device));
+
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         // Continue the state machine
                         handleUsbDeviceState(device);
                     }
-                }, 1000);
+                }, delay);
+            }
+            // Device unplugged or re-enumerated (e.g. the controller switching
+            // input mode). Release our claim right away instead of waiting for
+            // the blocking read to time out.
+            else if (action.equals(UsbManager.ACTION_USB_DEVICE_DETACHED)) {
+                UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                lastDetachUptime = SystemClock.uptimeMillis();
+                UsbEventLog.append(UsbDriverService.this, "ACTION_USB_DEVICE_DETACHED " + describe(device));
+                stopControllerForDevice(device);
             }
             // Subsequent permission dialog completion intent
             else if (action.equals(ACTION_USB_PERMISSION)) {
@@ -134,6 +159,59 @@ public class UsbDriverService extends Service implements UsbDriverListener {
         public void stop() {
             UsbDriverService.this.stop();
         }
+
+        public void applyBindSetting() {
+            boolean bind = UsbRumbleManager.getBindUsbDevice();
+            UsbEventLog.append(UsbDriverService.this, "applyBindSetting bind=" + bind);
+            if (bind) {
+                UsbDriverService.this.rescan();
+            } else {
+                UsbDriverService.this.releaseAll();
+                // Devices the kernel cannot drive still need us, even with the
+                // override switched off. Give the released handles a moment to
+                // close, then take back only what nothing else is handling.
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        rescan();
+                    }
+                }, 1000);
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        rescan();
+                    }
+                }, 3000);
+            }
+        }
+    }
+
+    private static String describe(UsbDevice device) {
+        if (device == null) {
+            return "null";
+        }
+
+        return String.format(Locale.US, "%04x:%04x %s", device.getVendorId(), device.getProductId(),
+                device.getDeviceName());
+    }
+
+    private void stopControllerForDevice(UsbDevice device) {
+        if (device == null) {
+            return;
+        }
+
+        for (AbstractController controller : new ArrayList<>(controllers)) {
+            if (!(controller instanceof AbstractXboxController)) {
+                continue;
+            }
+
+            if (!device.getDeviceName().equals(((AbstractXboxController) controller).getDeviceName())) {
+                continue;
+            }
+
+            UsbEventLog.append(this, "release claimed device " + describe(device));
+            ((AbstractXboxController) controller).stop(true);
+        }
     }
 
     private void handleUsbDeviceState(UsbDevice device) {
@@ -144,6 +222,12 @@ public class UsbDriverService extends Service implements UsbDriverListener {
 
         Log.d("UsbDriverService", "shouldClaimDevice: " + shouldClaimDevice(device, bindAllUsb));
         if (shouldClaimDevice(device, bindAllUsb)) {
+            if (isDeviceClaimed(device)) {
+                UsbEventLog.append(this, "skip already claimed " + describe(device));
+                return;
+            }
+
+            UsbEventLog.append(this, "claim begin " + describe(device));
             // Do we have permission yet?
             if (!usbManager.hasPermission(device)) {
                 // Let's ask for permission
@@ -183,6 +267,7 @@ public class UsbDriverService extends Service implements UsbDriverListener {
             // Open the device
             UsbDeviceConnection connection = usbManager.openDevice(device);
             if (connection == null) {
+                UsbEventLog.append(UsbDriverService.this, "open failed " + describe(device));
                 Log.d("UsbDriverService", "Unable to open USB device: "+device.getDeviceName());
                 return;
             }
@@ -211,12 +296,17 @@ public class UsbDriverService extends Service implements UsbDriverListener {
             }
 
             // Start the controller
+            UsbEventLog.append(UsbDriverService.this,
+                    "start " + controller.getClass().getSimpleName() + " " + describe(device));
             if (!controller.start()) {
+                UsbEventLog.append(UsbDriverService.this, "claim failed " + describe(device));
                 connection.close();
                 return;
             }
 
             // Add this controller to the list
+            UsbEventLog.append(UsbDriverService.this,
+                    "claim ok " + controller.getClass().getSimpleName() + " " + describe(device));
             UsbRumbleManager.setHasValidUsbDevice(true);
             controllers.add(controller);
         }
@@ -232,13 +322,66 @@ public class UsbDriverService extends Service implements UsbDriverListener {
                 continue;
             }
 
-            if (inputDev.getVendorId() == device.getVendorId() &&
-                    inputDev.getProductId() == device.getProductId()) {
-                return true;
+            if (inputDev.getVendorId() != device.getVendorId() ||
+                    inputDev.getProductId() != device.getProductId()) {
+                continue;
             }
+
+            // A matching VID/PID is not enough: some controllers expose only their
+            // keyboard or consumer-control interface to the kernel and never get a
+            // gamepad node, which means the kernel cannot drive them.
+            if ((inputDev.getSources() & (InputDevice.SOURCE_GAMEPAD | InputDevice.SOURCE_JOYSTICK)) == 0) {
+                continue;
+            }
+
+            // The source flags alone can lie. Controllers faking XInput often only
+            // hand the kernel a keyboard plus a consumer-control interface, and
+            // Android still tags that node with JOYSTICK because of its keycodes.
+            // Such a node carries no stick axes and no gamepad buttons at all, so
+            // the kernel still cannot drive it. Only trust nodes with real input.
+            if (!hasGamepadInput(inputDev)) {
+                continue;
+            }
+
+            return true;
         }
 
         return false;
+    }
+
+    private static boolean hasGamepadInput(InputDevice inputDev) {
+        boolean axisX = false;
+        boolean axisY = false;
+        boolean axisZ = false;
+        boolean axisRz = false;
+
+        for (InputDevice.MotionRange range : inputDev.getMotionRanges()) {
+            switch (range.getAxis()) {
+                case MotionEvent.AXIS_X:
+                    axisX = true;
+                    break;
+                case MotionEvent.AXIS_Y:
+                    axisY = true;
+                    break;
+                case MotionEvent.AXIS_Z:
+                    axisZ = true;
+                    break;
+                case MotionEvent.AXIS_RZ:
+                    axisRz = true;
+                    break;
+                case MotionEvent.AXIS_HAT_X:
+                case MotionEvent.AXIS_HAT_Y:
+                    return true;
+                default:
+                    break;
+            }
+        }
+
+        if ((axisX && axisY) || (axisZ && axisRz)) {
+            return true;
+        }
+
+        return inputDev.hasKeys(KeyEvent.KEYCODE_BUTTON_A)[0];
     }
 
     public static boolean kernelSupportsXboxOne() {
@@ -305,6 +448,7 @@ public class UsbDriverService extends Service implements UsbDriverListener {
         // Register for USB attach broadcasts and permission completions
         IntentFilter filter = new IntentFilter();
         filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+        filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
         filter.addAction(ACTION_USB_PERMISSION);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED);
@@ -314,8 +458,8 @@ public class UsbDriverService extends Service implements UsbDriverListener {
         }
 
         // Open usb gamepad
-//        boolean bindAllUsb = false;
-        boolean bindAllUsb = true;
+        boolean bindAllUsb = UsbRumbleManager.getBindUsbDevice();
+        UsbEventLog.append(this, "service start bindAll=" + bindAllUsb);
 
         // Enumerate existing devices
         for (UsbDevice dev : usbManager.getDeviceList().values()) {
@@ -327,12 +471,51 @@ public class UsbDriverService extends Service implements UsbDriverListener {
         }
     }
 
+    private void rescan() {
+        if (!started || usbManager == null) {
+            return;
+        }
+
+        boolean claimAllUsb = UsbRumbleManager.getBindUsbDevice();
+        for (UsbDevice device : usbManager.getDeviceList().values()) {
+            if (isDeviceClaimed(device)) {
+                continue;
+            }
+
+            if (shouldClaimDevice(device, claimAllUsb)) {
+                Log.d("UsbDriverService", "rescan claiming: " + device.getDeviceName());
+                handleUsbDeviceState(device);
+            }
+        }
+    }
+
+    private void releaseAll() {
+        while (controllers.size() > 0) {
+            controllers.remove(0).stop();
+        }
+
+        UsbRumbleManager.setHasValidUsbDevice(false);
+    }
+
+    private boolean isDeviceClaimed(UsbDevice device) {
+        for (AbstractController controller : controllers) {
+            if (controller instanceof AbstractXboxController &&
+                    device.getDeviceName().equals(((AbstractXboxController) controller).getDeviceName())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void stop() {
         if (!started) {
             return;
         }
 
         started = false;
+
+        UsbEventLog.append(this, "service stop");
 
         // Stop the attachment receiver
         unregisterReceiver(receiver);
@@ -342,12 +525,15 @@ public class UsbDriverService extends Service implements UsbDriverListener {
             // Stop and remove the controller
             controllers.remove(0).stop();
         }
+
+        UsbRumbleManager.setHasValidUsbDevice(false);
     }
 
     @Override
     public void onCreate() {
         Log.d("UsbDriverService", "UsbDriverService onCreate");
         this.usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
+        UsbEventLog.init(this);
 //        this.prefConfig = PreferenceConfiguration.readPreferences(this);
     }
 

@@ -40,6 +40,7 @@ import android.content.ServiceConnection;
 import android.view.WindowManager;
 import android.os.SystemClock;
 
+import com.xstreaming.input.ControllerPacket;
 import com.xstreaming.input.UsbDriverService;
 import com.xstreaming.input.ControllerHandler;
 
@@ -140,6 +141,11 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
   private String lastMenuNavAction = null;
   private long lastMenuNavTime = 0;
   private boolean isMenuNavInInitialRepeat = false;
+
+  private String usbMenuNavAction = null;
+  private long usbMenuNavNextTime = 0;
+  private int usbMenuNavButtons = 0;
+  private boolean usbNavProbeLogged = false;
 
   private final BroadcastReceiver menuNavReceiver = new BroadcastReceiver() {
     @Override
@@ -285,6 +291,9 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
 
   private int handleRemapping(int keyCode, KeyEvent event, String type) {
     InputDevice inputDevice = event.getDevice();
+    if (inputDevice == null) {
+      return keyCode;
+    }
     // Joycon left
     if (inputDevice.getVendorId() == 0x057e && inputDevice.getProductId() == 0x2006) {
       switch (event.getScanCode())
@@ -428,6 +437,73 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
     }
   }
 
+  public void handleUsbMenuNavigation(int buttonFlags, float leftStickX, float leftStickY) {
+    if (!usbNavProbeLogged) {
+      usbNavProbeLogged = true;
+      Log.d("UsbMenuNav", "usb report loop active flags=0x" + Integer.toHexString(buttonFlags));
+    }
+
+    String currentScreen = GamepadManager.getCurrentScreen();
+    if (currentScreen.equals("stream") || currentScreen.equals("login")) {
+      usbMenuNavAction = null;
+      usbMenuNavButtons = 0;
+      return;
+    }
+
+    String action = null;
+    if ((buttonFlags & ControllerPacket.LEFT_FLAG) != 0) {
+      action = "left";
+    } else if ((buttonFlags & ControllerPacket.RIGHT_FLAG) != 0) {
+      action = "right";
+    } else if ((buttonFlags & ControllerPacket.UP_FLAG) != 0) {
+      action = "up";
+    } else if ((buttonFlags & ControllerPacket.DOWN_FLAG) != 0) {
+      action = "down";
+    } else if (Math.abs(leftStickX) > 0.5f || Math.abs(leftStickY) > 0.5f) {
+      if (Math.abs(leftStickX) > Math.abs(leftStickY)) {
+        action = leftStickX > 0 ? "right" : "left";
+      } else {
+        action = leftStickY > 0 ? "down" : "up";
+      }
+    }
+
+    long now = SystemClock.uptimeMillis();
+    if (action == null) {
+      usbMenuNavAction = null;
+    } else if (!action.equals(usbMenuNavAction)) {
+      usbMenuNavAction = action;
+      usbMenuNavNextTime = now + 350;
+      emitUsbMenuNavigation(action, buttonFlags);
+    } else if (now >= usbMenuNavNextTime) {
+      usbMenuNavNextTime = now + 200;
+      emitUsbMenuNavigation(action, buttonFlags);
+    }
+
+    int pressedButtons = buttonFlags
+        & (ControllerPacket.A_FLAG | ControllerPacket.B_FLAG
+        | ControllerPacket.X_FLAG | ControllerPacket.Y_FLAG);
+    int risingButtons = pressedButtons & ~usbMenuNavButtons;
+    usbMenuNavButtons = pressedButtons;
+
+    if ((risingButtons & ControllerPacket.A_FLAG) != 0) {
+      emitUsbMenuNavigation("select", buttonFlags);
+    }
+    if ((risingButtons & ControllerPacket.B_FLAG) != 0) {
+      emitUsbMenuNavigation("back", buttonFlags);
+    }
+    if ((risingButtons & ControllerPacket.X_FLAG) != 0) {
+      emitUsbMenuNavigation("x", buttonFlags);
+    }
+    if ((risingButtons & ControllerPacket.Y_FLAG) != 0) {
+      emitUsbMenuNavigation("y", buttonFlags);
+    }
+  }
+
+  private void emitUsbMenuNavigation(String action, int buttonFlags) {
+    Log.d("UsbMenuNav", action + " flags=0x" + Integer.toHexString(buttonFlags));
+    emitMenuNavigation(action);
+  }
+
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
     String currentScreen = GamepadManager.getCurrentScreen();
@@ -552,6 +628,9 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
   @Override
   public boolean onGenericMotionEvent(MotionEvent event) {
     InputDevice inputDevice = event.getDevice();
+    if (inputDevice == null) {
+      return super.onGenericMotionEvent(event);
+    }
 
     String currentScreen = GamepadManager.getCurrentScreen();
 
@@ -837,22 +916,41 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
   }
 
   private boolean connectedToUsbDriverService = false;
+  private boolean pendingBindUsbSetting = false;
+  private UsbDriverService.UsbDriverBinder usbDriverBinder;
   private ControllerHandler controllerHandler;
   private final ServiceConnection usbDriverServiceConnection = new ServiceConnection() {
     @Override
     public void onServiceConnected(ComponentName componentName, IBinder iBinder) {
       UsbDriverService.UsbDriverBinder binder = (UsbDriverService.UsbDriverBinder) iBinder;
+      usbDriverBinder = binder;
       binder.setListener(controllerHandler);
       binder.setStateListener(MainActivity.this);
       binder.start();
       connectedToUsbDriverService = true;
+
+      if (pendingBindUsbSetting) {
+        pendingBindUsbSetting = false;
+        binder.applyBindSetting();
+      }
     }
 
     @Override
     public void onServiceDisconnected(ComponentName componentName) {
+      usbDriverBinder = null;
       connectedToUsbDriverService = false;
     }
   };
+
+  public void onBindUsbDeviceChanged() {
+    if (usbDriverBinder == null) {
+      pendingBindUsbSetting = true;
+      return;
+    }
+
+    usbDriverBinder.applyBindSetting();
+    refreshGamepadConnectionState();
+  }
 
   @Override
   public void onUsbPermissionPromptStarting() {
@@ -940,7 +1038,7 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
   }
 
   private void checkAndEmitGamepadConnection() {
-    boolean hasGamepad = false;
+    boolean hasGamepad = UsbRumbleManager.hasValidUsbDevice();
     try {
       int[] ids = InputDevice.getDeviceIds();
       for (int id : ids) {
@@ -953,7 +1051,12 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
     } catch (Exception ignored) {}
     WritableMap params = Arguments.createMap();
     params.putBoolean("hasGamepad", hasGamepad);
+    Log.d("GamepadState", "hasGamepad=" + hasGamepad + " usb=" + UsbRumbleManager.hasValidUsbDevice());
     sendEvent("onGamepadConnectionChange", params);
+  }
+
+  public void refreshGamepadConnectionState() {
+    checkAndEmitGamepadConnection();
   }
 
   @Override

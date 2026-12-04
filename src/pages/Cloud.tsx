@@ -1691,7 +1691,7 @@ function CloudScreen({navigation, route}: any) {
   };
 
   const executeLaunchStream = React.useCallback(
-    (titleItem: any) => {
+    async (titleItem: any) => {
       const settings = getSettings();
       const titleId = titleItem.titleId || titleItem.XCloudTitleId;
       if (!titleId) return;
@@ -1703,8 +1703,9 @@ function CloudScreen({navigation, route}: any) {
         FullScreenManager.immersiveModeOn();
       }
 
-      const isUsbMode = settings.bind_usb_device;
-      const usbController = isUsbMode ? 1 : 0;
+      const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
+      const usbController = await UsbRumbleManager.getUsbController();
+      const isUsbMode = hasValidUsbDevice;
       const postUrl = `${
         activeToken.getDefaultRegion().baseUri
       }/v5/sessions/cloud/play`;
@@ -1738,7 +1739,7 @@ function CloudScreen({navigation, route}: any) {
       if (!titleItem) return;
       const settings = getSettings();
       const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
-      const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
+      const isUsbMode = hasValidUsbDevice;
 
       if (isUsbMode) {
         setPendingLaunchTitle(titleItem);

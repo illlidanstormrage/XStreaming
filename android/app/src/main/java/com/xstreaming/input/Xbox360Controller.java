@@ -148,6 +148,11 @@ public class Xbox360Controller extends AbstractXboxController {
     }
 
     @Override
+    protected boolean deferInitUntilFirstReport() {
+        return true;
+    }
+
+    @Override
     public void rumble(short lowFreqMotor, short highFreqMotor) {
         byte[] data = {
                 0x00, 0x08, 0x00,

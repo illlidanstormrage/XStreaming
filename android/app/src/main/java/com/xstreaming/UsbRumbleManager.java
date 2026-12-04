@@ -35,7 +35,16 @@ public class UsbRumbleManager extends ReactContextBaseJavaModule {
 
     @ReactMethod
     public void setBindUsbDevice(boolean value) {
+        if (bindUsbDevice == value) {
+            return;
+        }
+
         bindUsbDevice = value;
+
+        MainActivity mainActivity = (MainActivity) getCurrentActivity();
+        if (mainActivity != null) {
+            mainActivity.onBindUsbDeviceChanged();
+        }
     }
 
     public static boolean getBindUsbDevice() {
@@ -44,6 +53,10 @@ public class UsbRumbleManager extends ReactContextBaseJavaModule {
 
     public static void setHasValidUsbDevice(boolean value) {
         hasValidUsbDevice = value;
+    }
+
+    public static boolean hasValidUsbDevice() {
+        return hasValidUsbDevice;
     }
 
     @ReactMethod

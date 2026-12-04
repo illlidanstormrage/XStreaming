@@ -510,7 +510,7 @@ function HomeScreen({navigation, route}) {
   const handleStartStream = async sessionId => {
     const settings = getSettings();
     const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
-    const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
+    const isUsbMode = hasValidUsbDevice;
 
     setCurrentConsoleId(sessionId);
     if (isUsbMode && !Platform.isTV) {
@@ -524,7 +524,7 @@ function HomeScreen({navigation, route}) {
     const settings = getSettings();
     const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
     const usbController = await UsbRumbleManager.getUsbController();
-    const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
+    const isUsbMode = hasValidUsbDevice;
 
     const padOnly = pendingPadOnlyRef.current === true;
 

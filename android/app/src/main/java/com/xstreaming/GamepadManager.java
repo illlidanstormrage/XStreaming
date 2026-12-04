@@ -257,6 +257,10 @@ public class GamepadManager extends ReactContextBaseJavaModule {
     @ReactMethod
     public void hasGameController(Promise promise) {
         try {
+            if (UsbRumbleManager.hasValidUsbDevice()) {
+                promise.resolve(true);
+                return;
+            }
             int[] ids = InputDevice.getDeviceIds();
             for (int id : ids) {
                 InputDevice dev = InputDevice.getDevice(id);
@@ -303,6 +307,38 @@ public class GamepadManager extends ReactContextBaseJavaModule {
         }
     }
 
+    private void dispatchUsbRumble(short lowFreqMotor, short highFreqMotor, short leftTrigger, short rightTrigger, int intensity) {
+        MainActivity mainActivity = (MainActivity) getCurrentActivity();
+        if (mainActivity == null) {
+            Log.d("GamepadManager", "dispatchUsbRumble: no activity");
+            return;
+        }
+
+        float intensityFactor = 1f;
+        switch (intensity) {
+            case 1: intensityFactor = 0.2f; break;
+            case 2: intensityFactor = 0.5f; break;
+            case 4: intensityFactor = 2f; break;
+            case 5: intensityFactor = 3f; break;
+            default: break;
+        }
+
+        short low = scaleToUsbAmplitude(lowFreqMotor, intensityFactor);
+        short high = scaleToUsbAmplitude(highFreqMotor, intensityFactor);
+
+        Log.d("GamepadManager", "dispatchUsbRumble low=" + low + " high=" + high);
+
+        mainActivity.handleRumble(low, high);
+        mainActivity.handleRumbleTrigger(
+                scaleToUsbAmplitude(leftTrigger, intensityFactor),
+                scaleToUsbAmplitude(rightTrigger, intensityFactor));
+    }
+
+    private short scaleToUsbAmplitude(short value, float intensityFactor) {
+        int scaled = (int) (value * 32767f / 100f * intensityFactor);
+        return (short) Math.max(0, Math.min(32767, scaled));
+    }
+
     private void dispatchRumble(RumbleMixer.Output output) {
         int duration = output.durationMs;
         int lowFreqMotor = output.low;
@@ -314,6 +350,11 @@ public class GamepadManager extends ReactContextBaseJavaModule {
         short _highFreqMotor = (short) highFreqMotor;
         short _leftTrigger = (short) leftTrigger;
         short _rightTrigger = (short) rightTrigger;
+
+        if (UsbRumbleManager.hasValidUsbDevice()) {
+            dispatchUsbRumble(_lowFreqMotor, _highFreqMotor, _leftTrigger, _rightTrigger, intensity);
+            return;
+        }
 
         boolean isZero = (_lowFreqMotor == 0 && _highFreqMotor == 0 && _leftTrigger == 0 && _rightTrigger == 0);
         if (isZero) {

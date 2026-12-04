@@ -17,6 +17,8 @@ public abstract class AbstractXboxController extends AbstractController {
 
     private Thread inputThread;
     private boolean stopped;
+    private boolean closed;
+    private boolean removedNotified;
 
     protected UsbEndpoint inEndpt, outEndpt;
 
@@ -33,75 +35,113 @@ public abstract class AbstractXboxController extends AbstractController {
                         ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG | ControllerPacket.SPECIAL_BUTTON_FLAG;
     }
 
+    public String getDeviceName() {
+        return device.getDeviceName();
+    }
+
     private Thread createInputThread() {
         return new Thread() {
             public void run() {
                 try {
-                    // Delay for a moment before reporting the new gamepad and
-                    // accepting new input. This allows time for the old InputDevice
-                    // to go away before we reclaim its spot. If the old device is still
-                    // around when we call notifyDeviceAdded(), we won't be able to claim
-                    // the controller number used by the original InputDevice.
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    return;
-                }
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
 
-                // Report that we're added _before_ reporting input
-                notifyDeviceAdded();
+                    notifyDeviceAdded();
 
-                while (!isInterrupted() && !stopped) {
-                    byte[] buffer = new byte[64];
+                    boolean initialized = false;
 
-                    int res;
+                    while (!isInterrupted() && !stopped) {
+                        byte[] buffer = new byte[64];
 
-                    //
-                    // There's no way that I can tell to determine if a device has failed
-                    // or if the timeout has simply expired. We'll check how long the transfer
-                    // took to fail and assume the device failed if it happened before the timeout
-                    // expired.
-                    //
+                        int res;
 
-                    do {
-                        // Read the next input state packet
-                        long lastMillis = SystemClock.uptimeMillis();
-                        res = connection.bulkTransfer(inEndpt, buffer, buffer.length, 3000);
-//                        Log.d("UsbDriverService AbstractXboxController.java", "bulkTransfer result:" + res);
+                        do {
+                            long lastMillis = SystemClock.uptimeMillis();
+                            res = connection.bulkTransfer(inEndpt, buffer, buffer.length, 3000);
 
-                        // If we get a zero length response, treat it as an error
-                        if (res == 0) {
-                            res = -1;
-                        }
+                            if (res == 0) {
+                                res = -1;
+                            }
 
-                        if (res == -1 && SystemClock.uptimeMillis() - lastMillis < 1000) {
-                            Log.d("UsbDriverService AbstractXboxController.java", "Detected device I/O error");
-                            AbstractXboxController.this.stop();
+                            if (res == -1 && SystemClock.uptimeMillis() - lastMillis < 1000) {
+                                Log.d("UsbDriverService AbstractXboxController.java", "Detected device I/O error");
+                                AbstractXboxController.this.stop();
+                                break;
+                            }
+                        } while (res == -1 && !isInterrupted() && !stopped);
+
+                        if (res == -1 || stopped) {
                             break;
                         }
-                    } while (res == -1 && !isInterrupted() && !stopped);
 
-                    if (res == -1 || stopped) {
-                        break;
-                    }
+                        if (!initialized) {
+                            initialized = true;
+                            if (deferInitUntilFirstReport()) {
+                                UsbEventLog.append("first report len=" + res + " doInit begin");
+                                doInit();
+                                UsbEventLog.append("first report doInit done");
+                            }
+                        }
 
-                    if (handleRead(ByteBuffer.wrap(buffer, 0, res).order(ByteOrder.LITTLE_ENDIAN))) {
-                        // Report input if handleRead() returns true
-                        reportInput();
+                        if (handleRead(ByteBuffer.wrap(buffer, 0, res).order(ByteOrder.LITTLE_ENDIAN))) {
+                            reportInput();
+                        }
                     }
+                } finally {
+                    closeConnectionOnce();
+                    notifyRemovedOnce();
                 }
             }
         };
     }
 
+    public synchronized boolean isStopped() {
+        return stopped;
+    }
+
+    private void closeConnectionOnce() {
+        synchronized (this) {
+            if (closed) {
+                return;
+            }
+            closed = true;
+        }
+
+        try {
+            connection.close();
+        } catch (Exception e) {
+            Log.d("UsbDriverService AbstractXboxController.java", "close failed: " + e);
+        }
+    }
+
+    private void notifyRemovedOnce() {
+        synchronized (this) {
+            if (removedNotified) {
+                return;
+            }
+            removedNotified = true;
+        }
+
+        notifyDeviceRemoved();
+    }
+
     public boolean start() {
+        UsbEventLog.append("start ifaces=" + device.getInterfaceCount());
+
         // Force claim all interfaces
         for (int i = 0; i < device.getInterfaceCount(); i++) {
             UsbInterface iface = device.getInterface(i);
 
+            UsbEventLog.append("claim iface " + i + " class=" + iface.getInterfaceClass() + " begin");
             if (!connection.claimInterface(iface, true)) {
+                UsbEventLog.append("claim iface " + i + " failed");
                 Log.d("UsbDriverService AbstractXboxController.java", "Failed to claim interfaces");
                 return false;
             }
+            UsbEventLog.append("claim iface " + i + " ok");
         }
 
         // Find the endpoints
@@ -130,43 +170,55 @@ public abstract class AbstractXboxController extends AbstractController {
             return false;
         }
 
-        // Run the init function
-        if (!doInit()) {
-            return false;
+        // Start listening for controller input. Controllers that don't need a
+        // handshake run their init last-instant; the others are initialized from
+        // the input thread once the device has actually delivered a report.
+        if (!deferInitUntilFirstReport()) {
+            UsbEventLog.append("doInit begin");
+            if (!doInit()) {
+                UsbEventLog.append("doInit failed");
+                return false;
+            }
+            UsbEventLog.append("doInit done");
         }
 
-        // Start listening for controller input
         inputThread = createInputThread();
         inputThread.start();
-
-//        rumble((short)65535, (short)65535);
+        UsbEventLog.append("input thread started");
 
         return true;
     }
 
     public void stop() {
-        if (stopped) {
+        stop(false);
+    }
+
+    public void stop(boolean deviceGone) {
+        synchronized (this) {
+            if (stopped) {
+                return;
+            }
+            stopped = true;
+        }
+
+        if (!deviceGone) {
+            rumble((short)0, (short)0);
+        }
+
+        Thread thread = inputThread;
+        if (thread != null) {
+            thread.interrupt();
             return;
         }
 
-        stopped = true;
-
-        // Cancel any rumble effects
-        rumble((short)0, (short)0);
-
-        // Stop the input thread
-        if (inputThread != null) {
-            inputThread.interrupt();
-            inputThread = null;
-        }
-
-        // Close the USB connection
-        connection.close();
-
-        // Report the device removed
-        notifyDeviceRemoved();
+        closeConnectionOnce();
+        notifyRemovedOnce();
     }
 
     protected abstract boolean handleRead(ByteBuffer buffer);
     protected abstract boolean doInit();
+
+    protected boolean deferInitUntilFirstReport() {
+        return false;
+    }
 }

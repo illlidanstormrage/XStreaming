@@ -401,7 +401,7 @@ function TitleDetail({ navigation, route }) {
     const titleId = titleItem.titleId || titleItem.XCloudTitleId;
     log.info('HandleStartCloudGame titleId:', titleId);
     const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
-    const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
+    const isUsbMode = hasValidUsbDevice;
 
     if (isUsbMode) {
       setShowUsbWarnShowModal(true);
@@ -414,7 +414,7 @@ function TitleDetail({ navigation, route }) {
     const titleId = titleItem.titleId || titleItem.XCloudTitleId;
     const hasValidUsbDevice = await UsbRumbleManager.getHasValidUsbDevice();
     const usbController = await UsbRumbleManager.getUsbController();
-    const isUsbMode = settings.bind_usb_device && hasValidUsbDevice;
+    const isUsbMode = hasValidUsbDevice;
 
     let postUrl = '';
     if (titleItem.Image_Poster && titleItem.Image_Poster.URL) {

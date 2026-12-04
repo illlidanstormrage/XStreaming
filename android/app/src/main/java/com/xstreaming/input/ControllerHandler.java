@@ -382,8 +382,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         context.vendorId = device.getVendorId();
         context.productId = device.getProductId();
 
-        context.triggerDeadzone = 0.13f;
-
         return context;
     }
 
@@ -580,26 +578,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.hatYAxis = MotionEvent.AXIS_HAT_Y;
         }
 
-        if (context.leftTriggerAxis != -1 && context.rightTriggerAxis != -1) {
-            InputDevice.MotionRange ltRange = getMotionRangeForJoystickAxis(dev, context.leftTriggerAxis);
-            InputDevice.MotionRange rtRange = getMotionRangeForJoystickAxis(dev, context.rightTriggerAxis);
-
-            // It's important to have a valid deadzone so controller packet batching works properly
-            context.triggerDeadzone = Math.max(Math.abs(ltRange.getFlat()), Math.abs(rtRange.getFlat()));
-
-            // For triggers without (valid) deadzones, we'll use 13% (around XInput's default)
-            if (context.triggerDeadzone < 0.13f ||
-                context.triggerDeadzone > 0.30f)
-            {
-                context.triggerDeadzone = 0.13f;
-            }
-        }
-
         // The ADT-1 controller needs a similar fixup to the ASUS Gamepad
         if (dev.getVendorId() == 0x18d1 && dev.getProductId() == 0x2c40) {
             context.backIsStart = true;
             context.modeIsSelect = true;
-            context.triggerDeadzone = 0.30f;
             context.hasSelect = true;
             context.hasMode = false;
         }
@@ -661,59 +643,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         return context;
     }
 
-    private byte maxByMagnitude(byte a, byte b) {
-        int absA = Math.abs(a);
-        int absB = Math.abs(b);
-        if (absA > absB) {
-            return a;
-        }
-        else {
-            return b;
-        }
-    }
-
-    private short maxByMagnitude(short a, short b) {
-        int absA = Math.abs(a);
-        int absB = Math.abs(b);
-        if (absA > absB) {
-            return a;
-        }
-        else {
-            return b;
-        }
-    }
-
-    private short getActiveControllerMask() {
-        return 1;
-    }
-
-    private static boolean areBatteryCapacitiesEqual(float first, float second) {
-        // With no NaNs involved, it is a simple equality comparison.
-        if (!Float.isNaN(first) && !Float.isNaN(second)) {
-            return first == second;
-        }
-        else {
-            // If we have a NaN in one or both positions, compare NaN-ness instead.
-            // Equality comparisons will always return false for NaN.
-            return Float.isNaN(first) == Float.isNaN(second);
-        }
-    }
-
     private Vector2d populateCachedVector(float x, float y) {
         // Reinitialize our cached Vector2d object
         inputVector.initialize(x, y);
         return inputVector;
-    }
-
-    private void handleDeadZone(Vector2d stickVector, float deadzoneRadius) {
-        if (stickVector.getMagnitude() <= deadzoneRadius) {
-            // Deadzone
-            stickVector.initialize(0, 0);
-        }
-
-        // We're not normalizing here because we let the computer handle the deadzones.
-        // Normalizing can make the deadzones larger than they should be after the computer also
-        // evaluates the deadzone.
     }
 
     @Override
@@ -736,9 +669,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         context.leftStickY = (short) (-leftStickVector.getY() * 0x7FFE);
 
         Vector2d rightStickVector = populateCachedVector(rightStickX, rightStickY);
-
-        context.rightStickX = (short) (rightStickVector.getX());
-        context.rightStickY = (short) (-rightStickVector.getY());
 
         context.rightStickX = (short) (rightStickVector.getX() * 0x7FFE);
         context.rightStickY = (short) (-rightStickVector.getY() * 0x7FFE);
@@ -786,6 +716,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         if(this.activityContext != null) {
             this.activityContext.sendEvent("onGamepadReport", params);
+            this.activityContext.handleUsbMenuNavigation(buttonFlags, _leftStickX, _leftStickY);
         }
 
     }
@@ -799,6 +730,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.destroy();
             usbDeviceContexts.remove(controller.getControllerId());
         }
+        if (activityContext != null) {
+            activityContext.refreshGamepadConnectionState();
+        }
     }
 
     @Override
@@ -809,6 +743,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         UsbDeviceContext context = createUsbDeviceContextForDevice(controller);
         usbDeviceContexts.put(controller.getControllerId(), context);
+        if (activityContext != null) {
+            activityContext.refreshGamepadConnectionState();
+        }
     }
 
     class GenericControllerContext {
@@ -817,10 +754,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         public int vendorId;
         public int productId;
-
-        public float leftStickDeadzoneRadius;
-        public float rightStickDeadzoneRadius;
-        public float triggerDeadzone;
 
         public boolean assignedControllerNumber;
         public boolean reservedControllerNumber;
