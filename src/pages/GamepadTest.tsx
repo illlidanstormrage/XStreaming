@@ -1,12 +1,20 @@
 import React from 'react';
-import {BackHandler, NativeModules, ScrollView, StyleSheet, View} from 'react-native';
+import {
+  BackHandler,
+  DeviceEventEmitter,
+  NativeModules,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import {Button, Text, useTheme} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
 import GamepadTestView from '../components/GamepadTestView';
 
 const {GamepadManager} = NativeModules;
 
-const BUTTONS = [
+const BUTTONS: Array<[string, number]> = [
   ['A', 1],
   ['B', 2],
   ['X', 4],
@@ -24,6 +32,34 @@ const BUTTONS = [
   ['Nexus', 32768],
 ];
 
+const USB_BUTTON_MASK: Array<[number, number]> = [
+  [4096, 1],
+  [8192, 2],
+  [16384, 4],
+  [32768, 8],
+  [4, 16],
+  [8, 32],
+  [1, 64],
+  [2, 128],
+  [256, 256],
+  [512, 512],
+  [64, 1024],
+  [128, 2048],
+  [16, 4096],
+  [32, 8192],
+  [1024, 32768],
+];
+
+function usbButtonsToTestMask(keyCode: number) {
+  let mask = 0;
+  for (const [from, to] of USB_BUTTON_MASK) {
+    if ((keyCode & from) !== 0) {
+      mask |= to;
+    }
+  }
+  return mask;
+}
+
 const initialState = {
   active: false,
   status: 'idle',
@@ -40,6 +76,14 @@ const initialState = {
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
+function chunk<T>(list: T[], size: number) {
+  const rows: T[][] = [];
+  for (let i = 0; i < list.length; i += size) {
+    rows.push(list.slice(i, i + size));
+  }
+  return rows;
+}
+
 function normalizeNativeEvent(nativeEvent: any) {
   return {
     active: true,
@@ -55,15 +99,25 @@ function normalizeNativeEvent(nativeEvent: any) {
   };
 }
 
-function AxisRow({label, value}: {label: string; value: number}) {
+function AxisRow({
+  label,
+  value,
+  compact,
+}: {
+  label: string;
+  value: number;
+  compact?: boolean;
+}) {
   const theme = useTheme();
   const percent = ((clamp(value, -1, 1) + 1) / 2) * 100;
   return (
-    <View style={styles.axisRow}>
-      <Text style={styles.axisLabel}>{label}</Text>
+    <View style={compact ? styles.axisRowCompact : styles.axisRow}>
+      <Text style={compact ? styles.axisLabelCompact : styles.axisLabel}>
+        {label}
+      </Text>
       <View
         style={[
-          styles.axisTrack,
+          compact ? styles.axisTrackCompact : styles.axisTrack,
           {backgroundColor: theme.colors.surfaceVariant},
         ]}>
         <View
@@ -76,19 +130,31 @@ function AxisRow({label, value}: {label: string; value: number}) {
           ]}
         />
       </View>
-      <Text style={styles.axisValue}>{value.toFixed(2)}</Text>
+      <Text style={compact ? styles.axisValueCompact : styles.axisValue}>
+        {value.toFixed(2)}
+      </Text>
     </View>
   );
 }
 
-function TriggerRow({label, value}: {label: string; value: number}) {
+function TriggerRow({
+  label,
+  value,
+  compact,
+}: {
+  label: string;
+  value: number;
+  compact?: boolean;
+}) {
   const theme = useTheme();
   return (
-    <View style={styles.triggerRow}>
-      <Text style={styles.axisLabel}>{label}</Text>
+    <View style={compact ? styles.axisRowCompact : styles.axisRow}>
+      <Text style={compact ? styles.axisLabelCompact : styles.axisLabel}>
+        {label}
+      </Text>
       <View
         style={[
-          styles.triggerTrack,
+          compact ? styles.axisTrackCompact : styles.axisTrack,
           {backgroundColor: theme.colors.surfaceVariant},
         ]}>
         <View
@@ -101,7 +167,9 @@ function TriggerRow({label, value}: {label: string; value: number}) {
           ]}
         />
       </View>
-      <Text style={styles.axisValue}>{value.toFixed(2)}</Text>
+      <Text style={compact ? styles.axisValueCompact : styles.axisValue}>
+        {value.toFixed(2)}
+      </Text>
     </View>
   );
 }
@@ -109,6 +177,8 @@ function TriggerRow({label, value}: {label: string; value: number}) {
 function GamepadTestScreen({navigation}: any) {
   const {t} = useTranslation();
   const theme = useTheme();
+  const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
   const [state, setState] = React.useState(initialState);
 
   React.useEffect(() => {
@@ -121,6 +191,48 @@ function GamepadTestScreen({navigation}: any) {
     );
     return () => subscription.remove();
   }, [navigation]);
+
+  React.useEffect(() => {
+    let pending: any = null;
+    let timer: any = null;
+
+    const flush = () => {
+      timer = null;
+      if (pending) {
+        setState(pending);
+        pending = null;
+      }
+    };
+
+    const subscription = DeviceEventEmitter.addListener(
+      'onGamepadReport',
+      params => {
+        pending = {
+          active: true,
+          status: 'usb',
+          name: '',
+          buttons: usbButtonsToTestMask(Number(params?.keyCode) || 0),
+          leftX: clamp(Number(params?.leftStickX) || 0, -1, 1),
+          leftY: clamp(Number(params?.leftStickY) || 0, -1, 1),
+          rightX: clamp(Number(params?.rightStickX) || 0, -1, 1),
+          rightY: clamp(Number(params?.rightStickY) || 0, -1, 1),
+          l2: clamp(Number(params?.leftTrigger) || 0, 0, 1),
+          r2: clamp(Number(params?.rightTrigger) || 0, 0, 1),
+        };
+
+        if (!timer) {
+          timer = setTimeout(flush, 33);
+        }
+      },
+    );
+
+    return () => {
+      subscription.remove();
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, []);
 
   const handleState = React.useCallback((event: any) => {
     setState(normalizeNativeEvent(event.nativeEvent));
@@ -135,6 +247,69 @@ function GamepadTestScreen({navigation}: any) {
 
   const pressed = (mask: number) => Math.floor(state.buttons / mask) % 2 === 1;
 
+  const renderPill = ([label, mask]: [string, number]) => (
+    <View
+      key={label}
+      style={[
+        styles.buttonPill,
+        isLandscape && styles.buttonPillWide,
+        {
+          backgroundColor: pressed(mask)
+            ? theme.colors.primary
+            : theme.colors.surfaceVariant,
+        },
+      ]}>
+      <Text
+        numberOfLines={1}
+        style={{
+          color: pressed(mask)
+            ? theme.colors.onPrimary
+            : theme.colors.onSurface,
+        }}>
+        {label}
+      </Text>
+    </View>
+  );
+
+  const buttonsSection = (
+    <View style={[styles.section, isLandscape && styles.sectionCompact]}>
+      <Text variant="titleSmall" style={styles.sectionTitle}>
+        {t('GamepadTestButtons')}
+      </Text>
+      {isLandscape ? (
+        chunk(BUTTONS, 5).map((row, index) => (
+          <View key={index} style={styles.buttonRow}>
+            {row.map(renderPill)}
+          </View>
+        ))
+      ) : (
+        <View style={styles.buttonGrid}>{BUTTONS.map(renderPill)}</View>
+      )}
+    </View>
+  );
+
+  const sticksSection = (
+    <View style={[styles.section, isLandscape && styles.sectionCompact]}>
+      <Text variant="titleSmall" style={styles.sectionTitle}>
+        {t('GamepadTestSticks')}
+      </Text>
+      <AxisRow label="LX" value={state.leftX} compact={isLandscape} />
+      <AxisRow label="LY" value={state.leftY} compact={isLandscape} />
+      <AxisRow label="RX" value={state.rightX} compact={isLandscape} />
+      <AxisRow label="RY" value={state.rightY} compact={isLandscape} />
+    </View>
+  );
+
+  const triggersSection = (
+    <View style={[styles.section, isLandscape && styles.sectionCompact]}>
+      <Text variant="titleSmall" style={styles.sectionTitle}>
+        {t('GamepadTestTriggers')}
+      </Text>
+      <TriggerRow label="LT" value={state.l2} compact={isLandscape} />
+      <TriggerRow label="RT" value={state.r2} compact={isLandscape} />
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <GamepadTestView
@@ -143,61 +318,42 @@ function GamepadTestScreen({navigation}: any) {
         onState={handleState}
       />
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.headerRow}>
-          <View>
-            <Text variant="titleMedium">{t('GamepadTestTitle')}</Text>
-          </View>
-          <View style={{flexDirection: 'row', gap: 8}}>
-            <Button mode="contained" onPress={rumble}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          isLandscape && styles.contentLandscape,
+        ]}>
+        <View
+          style={[styles.headerRow, isLandscape && styles.headerRowLandscape]}>
+          <Text variant="titleMedium">{t('GamepadTestTitle')}</Text>
+          <View style={styles.headerActions}>
+            <Button mode="contained" compact={isLandscape} onPress={rumble}>
               {t('GamepadTestRumble')}
             </Button>
-            <Button mode="outlined" onPress={() => navigation?.goBack()}>
+            <Button
+              mode="outlined"
+              compact={isLandscape}
+              onPress={() => navigation?.goBack()}>
               {t('Back')}
             </Button>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text variant="titleMedium">{t('GamepadTestButtons')}</Text>
-          <View style={styles.buttonGrid}>
-            {BUTTONS.map(([label, mask]) => (
-              <View
-                key={label as string}
-                style={[
-                  styles.buttonPill,
-                  {
-                    backgroundColor: pressed(mask as number)
-                      ? theme.colors.primary
-                      : theme.colors.surfaceVariant,
-                  },
-                ]}>
-                <Text
-                  style={{
-                    color: pressed(mask as number)
-                      ? theme.colors.onPrimary
-                      : theme.colors.onSurface,
-                  }}>
-                  {label}
-                </Text>
-              </View>
-            ))}
+        {isLandscape ? (
+          <View style={styles.columns}>
+            <View style={styles.columnButtons}>{buttonsSection}</View>
+            <View style={styles.columnBars}>
+              {sticksSection}
+              {triggersSection}
+            </View>
           </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text variant="titleMedium">{t('GamepadTestSticks')}</Text>
-          <AxisRow label="LX" value={state.leftX} />
-          <AxisRow label="LY" value={state.leftY} />
-          <AxisRow label="RX" value={state.rightX} />
-          <AxisRow label="RY" value={state.rightY} />
-        </View>
-
-        <View style={styles.section}>
-          <Text variant="titleMedium">{t('GamepadTestTriggers')}</Text>
-          <TriggerRow label="LT" value={state.l2} />
-          <TriggerRow label="RT" value={state.r2} />
-        </View>
+        ) : (
+          <>
+            {buttonsSection}
+            {sticksSection}
+            {triggersSection}
+          </>
+        )}
       </ScrollView>
     </View>
   );
@@ -216,19 +372,54 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 16,
   },
+  contentLandscape: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    gap: 10,
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
+  headerRowLandscape: {
+    gap: 8,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  columns: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 18,
+  },
+  columnButtons: {
+    flex: 1.6,
+  },
+  columnBars: {
+    flex: 1,
+    gap: 14,
+  },
   section: {
     gap: 10,
+  },
+  sectionCompact: {
+    gap: 8,
+  },
+  sectionTitle: {
+    marginBottom: 2,
   },
   buttonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    gap: 6,
   },
   buttonPill: {
     minWidth: 76,
@@ -238,27 +429,50 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
+  buttonPillWide: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    height: 32,
+    paddingHorizontal: 4,
+  },
   axisRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  triggerRow: {
+  axisRowCompact: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 6,
   },
   axisLabel: {
     width: 34,
   },
+  axisLabelCompact: {
+    width: 26,
+    fontSize: 12,
+  },
   axisValue: {
     width: 48,
+    textAlign: 'right',
+  },
+  axisValueCompact: {
+    width: 38,
+    fontSize: 12,
     textAlign: 'right',
   },
   axisTrack: {
     flex: 1,
     height: 18,
     borderRadius: 4,
+    overflow: 'hidden',
+  },
+  axisTrackCompact: {
+    flex: 1,
+    height: 14,
+    borderRadius: 3,
     overflow: 'hidden',
   },
   axisCenter: {
@@ -272,12 +486,6 @@ const styles = StyleSheet.create({
     width: 4,
     height: '100%',
     marginLeft: -2,
-  },
-  triggerTrack: {
-    flex: 1,
-    height: 18,
-    borderRadius: 4,
-    overflow: 'hidden',
   },
   triggerFill: {
     height: '100%',
