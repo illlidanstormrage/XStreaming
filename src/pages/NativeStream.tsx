@@ -104,7 +104,6 @@ const PICTURE_IN_PICTURE_MODE_CHANGED = 'pictureInPictureModeChanged';
 const {
   FullScreenManager,
   GamepadManager,
-  SdlGamepadManager,
   UsbRumbleManager,
   PipManager,
   NativeInputDialog,
@@ -1043,8 +1042,6 @@ export function NativeStreamScreenBase({
     if (!isUsbMode && _settings.native_gamepad_maping) {
       gpMaping = sweap(_settings.native_gamepad_maping);
     }
-    const isSdlKernel = !isUsbMode && _settings.gamepad_kernal === 'SDL';
-
     FullScreenManager.immersiveModeOn();
 
     const stopVibrate = () => {
@@ -1203,10 +1200,6 @@ export function NativeStreamScreenBase({
         webrtcClient && webrtcClient.setGamepadState(gpState);
       }, 1000 / _settings.polling_rate);
     } else {
-      log.info(isSdlKernel ? 'Entry SDL gamepad mode' : 'Entry normal mode');
-      if (isSdlKernel) {
-        Promise.resolve(SdlGamepadManager?.startController?.()).catch(() => {});
-      }
       gpDownEventListener.current = eventEmitter.addListener(
         'onGamepadKeyDown',
         event => {
@@ -2133,7 +2126,6 @@ export function NativeStreamScreenBase({
       syncLeftThumbButton(gpState);
       GamepadManager.setCurrentScreen('');
       resumeGamepadNavigation();
-      SdlGamepadManager?.stopController?.();
       closeSystemKeyboardModal();
     };
   }, [

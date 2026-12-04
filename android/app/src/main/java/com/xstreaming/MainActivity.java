@@ -42,7 +42,6 @@ import android.os.SystemClock;
 
 import com.xstreaming.input.UsbDriverService;
 import com.xstreaming.input.ControllerHandler;
-import com.xstreaming.utils.Vector2d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -121,7 +120,6 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
   public static MainActivity instance;
   private boolean autoPipEnabled = false;
 
-  private final Vector2d inputVector = new Vector2d();
 
   private final Object controllerIndexLock = new Object();
   private final SparseIntArray controllerIndexByDeviceId = new SparseIntArray();
@@ -504,9 +502,6 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
     if (!currentScreen.equals("stream")) {
       return super.onKeyDown(keyCode, event);
     }
-    if (SdlGamepadManager.isActive() && SdlGamepadManager.handleKeyEvent(event)) {
-      return true;
-    }
     if (((event.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD)
         || ((event.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK)
         || KeyEvent.isGamepadButton(keyCode)) {
@@ -526,9 +521,6 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
 
     if (!currentScreen.equals("stream")) {
       return super.onKeyUp(keyCode, event);
-    }
-    if (SdlGamepadManager.isActive() && SdlGamepadManager.handleKeyEvent(event)) {
-      return true;
     }
     if (((event.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD)
         || ((event.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK)
@@ -557,23 +549,6 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
     return range;
   }
 
-  private Vector2d populateCachedVector(float x, float y) {
-    // Reinitialize our cached Vector2d object
-    inputVector.initialize(x, y);
-    return inputVector;
-  }
-
-  private void handleDeadZone(Vector2d stickVector, float deadzoneRadius) {
-    if (stickVector.getMagnitude() <= deadzoneRadius) {
-      // Deadzone
-      stickVector.initialize(0, 0);
-    }
-
-    // We're not normalizing here because we let the computer handle the deadzones.
-    // Normalizing can make the deadzones larger than they should be after the computer also
-    // evaluates the deadzone.
-  }
-
   @Override
   public boolean onGenericMotionEvent(MotionEvent event) {
     InputDevice inputDevice = event.getDevice();
@@ -589,10 +564,6 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
       }
       return super.onGenericMotionEvent(event);
     }
-    if (SdlGamepadManager.isActive() && SdlGamepadManager.handleMotionEvent(event)) {
-      return true;
-    }
-
     // DPAD
     if (Dpad.isDpadDevice(event) && event instanceof MotionEvent) {
       MotionEvent motionEvent = (MotionEvent) event;
@@ -710,14 +681,10 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
         sendEvent("onTrigger", triggerParams);
       }
 
-      int deadzonePercentage = 10;
       int leftStickXAxis = MotionEvent.AXIS_X;
       int leftStickYAxis = MotionEvent.AXIS_Y;
       int rightStickXAxis = -1;
       int rightStickYAxis = -1;
-      double stickDeadzone = (double)deadzonePercentage / 100.0;
-      float leftStickDeadzoneRadius = (float) stickDeadzone;
-      float rightStickDeadzoneRadius = (float) stickDeadzone;
 
       InputDevice.MotionRange zRange = getMotionRangeForJoystickAxis(inputDevice, MotionEvent.AXIS_Z);
       InputDevice.MotionRange rzRange = getMotionRangeForJoystickAxis(inputDevice, MotionEvent.AXIS_RZ);
@@ -736,56 +703,15 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
         }
       }
 
-      float lsX = 0, lsY = 0, rsX = 0, rsY = 0, rt = 0, lt = 0, hatX = 0, hatY = 0;
-      lsX = event.getAxisValue(leftStickXAxis);
-      lsY = event.getAxisValue(leftStickYAxis);
+      float lsX = event.getAxisValue(leftStickXAxis);
+      float lsY = event.getAxisValue(leftStickYAxis);
+      float rsX = event.getAxisValue(rightStickXAxis);
+      float rsY = event.getAxisValue(rightStickYAxis);
 
-      rsX = event.getAxisValue(rightStickXAxis);
-      rsY = event.getAxisValue(rightStickYAxis);
-
-      // Left stick
-      Vector2d leftStickVector = populateCachedVector(lsX, lsY);
-      handleDeadZone(leftStickVector, leftStickDeadzoneRadius);
-
-      double leftStickX = leftStickVector.getX();
-      double leftStickY = leftStickVector.getY();
-
-      if(leftStickX > 1) {
-        leftStickX = 1;
-      }
-      if(leftStickX < -1) {
-        leftStickX = -1;
-      }
-      if(leftStickY > 1) {
-        leftStickY = 1;
-      }
-      if(leftStickY < -1) {
-        leftStickY = -1;
-      }
-
-//      Log.d("MainActivity1", "left axisX:" + leftStickX);
-//      Log.d("MainActivity1", "left axisY:" + leftStickY);
-
-      // Right stick
-      Vector2d rightStickVector = populateCachedVector(rsX, rsY);
-
-      handleDeadZone(rightStickVector, rightStickDeadzoneRadius);
-
-      double rightStickX = rightStickVector.getX();
-      double rightStickY = rightStickVector.getY();
-
-      if(rightStickX > 1) {
-        rightStickX = 1;
-      }
-      if(rightStickX < -1) {
-        rightStickX = -1;
-      }
-      if(rightStickY > 1) {
-        rightStickY = 1;
-      }
-      if(rightStickY < -1) {
-        rightStickY = -1;
-      }
+      double leftStickX = Math.max(-1, Math.min(1, lsX));
+      double leftStickY = Math.max(-1, Math.min(1, lsY));
+      double rightStickX = Math.max(-1, Math.min(1, rsX));
+      double rightStickY = Math.max(-1, Math.min(1, rsY));
 
       boolean stickChanged =
           Math.abs(leftStickX - motionState.lastLeftStickX) >= 0.005 ||

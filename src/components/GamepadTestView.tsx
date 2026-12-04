@@ -2,10 +2,7 @@ import {requireNativeComponent, ViewProps} from 'react-native';
 
 type NativeStateEvent = {
   nativeEvent: {
-    kernel?: string;
     status?: string;
-    snapshot?: string;
-    sdlStarted?: boolean;
     buttons?: number;
     leftX?: number;
     leftY?: number;
@@ -17,7 +14,6 @@ type NativeStateEvent = {
 };
 
 type Props = ViewProps & {
-  kernel: 'android' | 'sdl';
   swapDpad: boolean;
   onState: (event: NativeStateEvent) => void;
 };

@@ -191,11 +191,7 @@ function SettingsScreen({navigation}) {
           );
           return;
         }
-        if (settings.gamepad_kernal === 'Web') {
-          navigation.navigate('GameMap');
-        } else {
-          navigation.navigate('NativeGameMap');
-        }
+        navigation.navigate('NativeGameMap');
       } else if (id === 'debug') {
         navigation.navigate('Debug');
       } else {

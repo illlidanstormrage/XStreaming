@@ -287,9 +287,6 @@ function SettingDetailScreen({navigation, route}) {
       settings.signaling_cloud_name = value;
     } else if (currentMetas.name === 'bind_usb_device') {
       UsbRumbleManager.setBindUsbDevice(value);
-    } else if (currentMetas.name === 'gamepad_kernal') {
-      settings.gamepad_maping = null;
-      settings.native_gamepad_maping = null;
     }
     handleSaveSettings();
     ToastAndroid.show(

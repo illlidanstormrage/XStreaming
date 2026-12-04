@@ -28,11 +28,7 @@ public class GamepadTestView extends FrameLayout {
     private static final int BUTTON_SHARE = 1 << 13;
     private static final int BUTTON_PS = 1 << 15;
 
-    private static final String KERNEL_ANDROID = "android";
-    private static final String KERNEL_SDL = "sdl";
-
     private final ThemedReactContext reactContext;
-    private String kernel = KERNEL_ANDROID;
     private int buttons = 0;
     private float leftX = 0f;
     private float leftY = 0f;
@@ -46,12 +42,6 @@ public class GamepadTestView extends FrameLayout {
         reactContext = (ThemedReactContext) context;
         setFocusable(true);
         setFocusableInTouchMode(true);
-    }
-
-    public void setKernel(String value) {
-        kernel = KERNEL_SDL.equals(value) ? KERNEL_SDL : KERNEL_ANDROID;
-        resetState("reset");
-        requestFocus();
     }
 
     public void setSwapDpad(boolean value) {}
@@ -107,39 +97,15 @@ public class GamepadTestView extends FrameLayout {
             return;
         }
         WritableMap event = Arguments.createMap();
-        event.putString("kernel", kernel);
-        if (KERNEL_SDL.equals(kernel)) {
-            event.putBoolean("sdlStarted", true);
-            event.putString("snapshot", snapshotJson(status));
-        } else {
-            event.putString("status", status);
-            event.putInt("buttons", buttons);
-            event.putDouble("leftX", leftX);
-            event.putDouble("leftY", leftY);
-            event.putDouble("rightX", rightX);
-            event.putDouble("rightY", rightY);
-            event.putDouble("l2", l2);
-            event.putDouble("r2", r2);
-        }
+        event.putString("status", status);
+        event.putInt("buttons", buttons);
+        event.putDouble("leftX", leftX);
+        event.putDouble("leftY", leftY);
+        event.putDouble("rightX", rightX);
+        event.putDouble("rightY", rightY);
+        event.putDouble("l2", l2);
+        event.putDouble("r2", r2);
         reactContext.getJSModule(RCTEventEmitter.class).receiveEvent(getId(), "topState", event);
-    }
-
-    private String snapshotJson(String status) {
-        return "{\"active\":true,\"status\":\"" + status + "\",\"name\":\"Android Controller\",\"buttons\":" +
-                buttons + ",\"l2\":" + Math.round(l2 * 255f) + ",\"r2\":" + Math.round(r2 * 255f) +
-                ",\"leftX\":" + signedAxis(leftX) + ",\"leftY\":" + signedAxis(leftY) +
-                ",\"rightX\":" + signedAxis(rightX) + ",\"rightY\":" + signedAxis(rightY) + "}";
-    }
-
-    private void resetState(String status) {
-        buttons = 0;
-        leftX = 0f;
-        leftY = 0f;
-        rightX = 0f;
-        rightY = 0f;
-        l2 = 0f;
-        r2 = 0f;
-        emitState(status);
     }
 
     private boolean isControllerKeyEvent(KeyEvent event) {
@@ -212,10 +178,6 @@ public class GamepadTestView extends FrameLayout {
             value = event.getAxisValue(second);
         }
         return Math.max(0f, Math.min(1f, value));
-    }
-
-    private int signedAxis(float value) {
-        return Math.round(Math.max(-1f, Math.min(1f, value)) * 32767f);
     }
 
     private void updateHat(MotionEvent event) {

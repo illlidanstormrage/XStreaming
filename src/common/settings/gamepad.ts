@@ -22,20 +22,6 @@ const gamepad = [
     ],
   },
   {
-    name: 'gamepad_kernal',
-    type: 'radio',
-    requiresStreamRestart: true,
-    title: t('Gamepad kernal'),
-    description: t(
-      'Select gamepad kernal, you can not use virtual gamepad in Web kernal',
-    ),
-    data: [
-      {value: 'Native', text: 'Native'},
-      {value: 'SDL', text: t('SDL')},
-      {value: 'Web', text: 'Web'},
-    ],
-  },
-  {
     name: 'polling_rate',
     type: 'radio',
     requiresStreamRestart: true,

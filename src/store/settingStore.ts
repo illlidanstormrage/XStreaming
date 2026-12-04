@@ -44,7 +44,6 @@ export type Settings = {
   native_touch: boolean;
   bind_usb_device: boolean;
   rumble_intensity: number;
-  gamepad_kernal: string;
   video_format: string;
   picture_in_picture: boolean;
   native_low_latency_decoder: boolean;
@@ -57,7 +56,6 @@ export type Settings = {
   virtual_macro_long_press_ms: number;
   virtual_macro_short_press_steps: any[];
   virtual_macro_long_press_steps: any[];
-  gamepad_maping: Record<string, number> | null;
   native_gamepad_maping: Record<string, number> | null;
   polling_rate: number;
   fsr_display_options: DisplayOptions;
@@ -94,7 +92,6 @@ const defaultSettings: Settings = {
   native_touch: false,
   bind_usb_device: false,
   rumble_intensity: 3,
-  gamepad_kernal: 'Native',
   video_format: '',
   picture_in_picture: defaultPictureInPicture,
   native_low_latency_decoder: false,
@@ -107,7 +104,6 @@ const defaultSettings: Settings = {
   virtual_macro_long_press_ms: DEFAULT_VIRTUAL_MACRO_LONG_PRESS_MS,
   virtual_macro_short_press_steps: DEFAULT_VIRTUAL_MACRO_SHORT_STEPS,
   virtual_macro_long_press_steps: DEFAULT_VIRTUAL_MACRO_LONG_STEPS,
-  gamepad_maping: null,
   native_gamepad_maping: null,
   polling_rate: 62.5,
   ipv6: false,

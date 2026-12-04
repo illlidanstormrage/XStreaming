@@ -1,10 +1,8 @@
 import React from 'react';
 import {BackHandler, NativeModules, ScrollView, StyleSheet, View} from 'react-native';
 import {Button, Text, useTheme} from 'react-native-paper';
-import {useFocusEffect} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 import GamepadTestView from '../components/GamepadTestView';
-import {getSettings} from '../store/settingStore';
 
 const {GamepadManager} = NativeModules;
 
@@ -42,29 +40,7 @@ const initialState = {
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-const axisFromI16 = (value: number) => clamp(value / 32767, -1, 1);
-
 function normalizeNativeEvent(nativeEvent: any) {
-  if (nativeEvent?.kernel === 'sdl') {
-    try {
-      const snapshot = JSON.parse(nativeEvent.snapshot || '{}');
-      return {
-        active: !!snapshot.active,
-        status: snapshot.status || 'unknown',
-        name: snapshot.name || '',
-        buttons: Number(snapshot.buttons) || 0,
-        leftX: axisFromI16(Number(snapshot.leftX) || 0),
-        leftY: axisFromI16(Number(snapshot.leftY) || 0),
-        rightX: axisFromI16(Number(snapshot.rightX) || 0),
-        rightY: axisFromI16(Number(snapshot.rightY) || 0),
-        l2: clamp((Number(snapshot.l2) || 0) / 255, 0, 1),
-        r2: clamp((Number(snapshot.r2) || 0) / 255, 0, 1),
-      };
-    } catch {
-      return {...initialState, status: 'parse_failed'};
-    }
-  }
-
   return {
     active: true,
     status: nativeEvent?.status || 'android',
@@ -133,9 +109,6 @@ function TriggerRow({label, value}: {label: string; value: number}) {
 function GamepadTestScreen({navigation}: any) {
   const {t} = useTranslation();
   const theme = useTheme();
-  const [kernel, setKernel] = React.useState<'android' | 'sdl'>(
-    getSettings().gamepad_kernal === 'SDL' ? 'sdl' : 'android',
-  );
   const [state, setState] = React.useState(initialState);
 
   React.useEffect(() => {
@@ -148,13 +121,6 @@ function GamepadTestScreen({navigation}: any) {
     );
     return () => subscription.remove();
   }, [navigation]);
-
-  useFocusEffect(
-    React.useCallback(() => {
-      const nextSettings = getSettings();
-      setKernel(nextSettings.gamepad_kernal === 'SDL' ? 'sdl' : 'android');
-    }, []),
-  );
 
   const handleState = React.useCallback((event: any) => {
     setState(normalizeNativeEvent(event.nativeEvent));
@@ -173,7 +139,6 @@ function GamepadTestScreen({navigation}: any) {
     <View style={styles.container}>
       <GamepadTestView
         style={styles.nativeInput}
-        kernel={kernel}
         swapDpad={false}
         onState={handleState}
       />
@@ -182,10 +147,6 @@ function GamepadTestScreen({navigation}: any) {
         <View style={styles.headerRow}>
           <View>
             <Text variant="titleMedium">{t('GamepadTestTitle')}</Text>
-            <Text style={styles.kernelText}>
-              {t('GamepadKernelTitle')}:{' '}
-              {kernel === 'sdl' ? t('SDL') : t('Default')}
-            </Text>
           </View>
           <View style={{flexDirection: 'row', gap: 8}}>
             <Button mode="contained" onPress={rumble}>
@@ -254,10 +215,6 @@ const styles = StyleSheet.create({
   content: {
     padding: 16,
     gap: 16,
-  },
-  kernelText: {
-    marginTop: 4,
-    fontSize: 12,
   },
   headerRow: {
     flexDirection: 'row',

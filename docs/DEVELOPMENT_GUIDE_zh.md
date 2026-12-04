@@ -64,7 +64,6 @@ android/app/src/main/java/com/xstreaming/   # 自研原生层
 ├── recording/ screenshot/               # 录屏、截图
 └── webrtc/LowLatencyVideoDecoderFactory # 低延迟硬解工厂
 
-third-party/sdl/        # 预编译 libSDL2.so（只有 arm64-v8a / armeabi-v7a）
 patches/                # patch-package 补丁，改了 node_modules 必须在这里落地
 titles.json             # xCloud 标题白名单，运行时从 jsDelivr 拉取
 
@@ -84,7 +83,7 @@ android/app/src/main/assets/
 
 - **`src/webrtc` 是唯一的串流实现**：4 条数据通道、手柄驱动、按键包格式都在这里，`NativeStream.tsx` 负责 UI 与 JS 侧通道。
 - FSR、帧生成、录屏、截图、竖屏、Pad 模式都挂在这条链路上，改动时只需关注 `NativeStream.tsx` 与 `src/webrtc`。
-- x86_64（模拟器）没有 `libSDL2.so`，SDL 手柄库加载失败会回退到 Android 输入桥，不影响启动。
+- 手柄输入统一走 Android `InputDevice` 事件链，不再依赖 `libSDL2.so`。
 
 ### 串流链路（按调用顺序）
 
@@ -220,7 +219,7 @@ yarn android    # 终端 B：编译 devDebug + 安装 + 启动
 | 目的 | 手段 |
 | --- | --- |
 | 看业务日志 | `adb logcat -s ReactNativeJS`，日志带 namespace |
-| 看原生/解码日志 | `adb logcat` 后过滤 `lsfg` / `SDL2` / `webrtc` 关键字 |
+| 看原生/解码日志 | `adb logcat` 后过滤 `lsfg` / `webrtc` 关键字 |
 | 调试页 | 设置 → 进入调试（token 打印、震动、音频轨、WebView 调试） |
 | 性能面板 | 设置里开 `show_performance`，串流页显示帧率/码率/丢包 |
 | 会话报告 | `SessionReportModal`（`show_session_report`） |
@@ -279,4 +278,4 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 2. 从**设置页**入手（纯 JS、有类型、有现成模板）：加一个开关，体会 i18n + store + 页面三层怎么串。
 3. 再动**一个页面**（如 `History.tsx` / `Search.tsx` 这类小页），熟悉 `withPageBackground` 与导航参数。
 4. 然后才碰**串流链路**：先把 `src/webrtc` 的通道与 `webrtc/Packet` 读懂，再看 `NativeStream.tsx` 与 `NativePortraitStream.tsx`。
-5. 原生改动前，先用 `adb logcat` 确认现有链路在跑（`SDL2 library loaded` / `webrtc` 关键字），避免把"本来就没启用"误判成"我改坏了"。
+5. 原生改动前，先用 `adb logcat` 确认现有链路在跑（`webrtc` 关键字），避免把"本来就没启用"误判成"我改坏了"。

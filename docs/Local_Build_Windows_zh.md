@@ -107,19 +107,10 @@ adb shell am start -n com.dev.xstreaming/com.xstreaming.MainActivity
 2. **`Could not download react-android-0.72.14-debug.aar … Read timed out`**
    这两个 AAR 分别是 ~200MB / ~120MB，直连 Maven Central 很容易超时。已在 `android/build.gradle` 加 `allprojects { repositories { ... } }` 优先走阿里云镜像，并在 `gradle.properties` 放宽 HTTP 超时（`systemProp.org.gradle.internal.http.socketTimeout=180000`）。
 
-3. **模拟器没有 `libSDL2.so`**
-   `third-party/sdl` 只提供了 `arm64-v8a` / `armeabi-v7a`，x86_64 模拟器上没有该库。代码里 `SdlGamepadManager` 对 `System.loadLibrary("SDL2")` 做了 try/catch 回退到 Android 输入事件桥，因此可以正常启动，只是手柄走回退实现。
-
 ## 校验点
 
-编译成功后可确认 APK 内包含两个原生库：
+编译成功后可确认 APK 内包含原生库：
 
 ```bash
-unzip -l app-dev-debug.apk | grep -E "liblsfg-android|libSDL2"
-```
-
-启动后 logcat 里应能看到：
-
-```
-I SDL2 library loaded                # 仅 ARM 设备
+unzip -l app-dev-debug.apk | grep "liblsfg-android"
 ```

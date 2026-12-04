@@ -49,7 +49,6 @@ import SettingsScreen from './pages/Settings';
 import SettingDetailScreen from './pages/SettingDetail';
 import TitleDetailScreen from './pages/TitleDetail';
 import DebugScreen from './pages/Debug';
-import GameMapScreen from './pages/GameMap';
 import NativeGameMapScreen from './pages/NativeGameMap';
 import GameMapDetailScreen from './pages/GameMapDetail';
 import AboutScreen from './pages/About';
@@ -191,7 +190,6 @@ const SettingsBackgroundScreen = withSolidPageBackground(SettingsScreen);
 const SettingDetailBackgroundScreen = withPageBackground(SettingDetailScreen);
 const TitleDetailBackgroundScreen = withPageBackground(TitleDetailScreen);
 const DebugBackgroundScreen = withPageBackground(DebugScreen);
-const GameMapBackgroundScreen = withPageBackground(GameMapScreen);
 const NativeGameMapBackgroundScreen = withPageBackground(NativeGameMapScreen);
 const GameMapDetailBackgroundScreen = withPageBackground(GameMapDetailScreen);
 const AboutBackgroundScreen = withPageBackground(AboutScreen);
@@ -417,11 +415,6 @@ function App() {
                   name="History"
                   component={HistoryBackgroundScreen}
                   options={{title: t('HistoryTitle')}}
-                />
-                <RootStack.Screen
-                  name="GameMap"
-                  component={GameMapBackgroundScreen}
-                  options={{title: t('GameMap')}}
                 />
                 <RootStack.Screen
                   name="SettingDetail"

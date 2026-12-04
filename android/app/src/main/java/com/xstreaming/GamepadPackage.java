@@ -26,7 +26,6 @@ public class GamepadPackage implements ReactPackage {
         GamepadManager gamepadManager = new GamepadManager(reactContext);
         modules.add(gamepadManager);
         modules.add(new AudioHapticsModule(reactContext, gamepadManager));
-        modules.add(new SdlGamepadManager(reactContext));
 
         return modules;
     }

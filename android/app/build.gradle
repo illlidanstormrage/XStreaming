@@ -81,7 +81,7 @@ android {
     namespace "com.xstreaming"
     sourceSets {
         main {
-            jniLibs.srcDirs += ["$buildDir/generated/sdlJniLibs", "$buildDir/generated/hapticsJniLibs"]
+            jniLibs.srcDirs += ["$buildDir/generated/hapticsJniLibs"]
         }
     }
     defaultConfig {
@@ -147,24 +147,6 @@ android {
     externalNativeBuild {
         cmake {
             path "CMakeLists.txt"
-        }
-    }
-}
-
-tasks.register("syncSdl2JniLibs") {
-    def outputDir = file("$buildDir/generated/sdlJniLibs")
-    inputs.files(xstreamingTargetAbis.collect { abi -> file("../../third-party/sdl/${abi}/lib/libSDL2.so") })
-    outputs.dir(outputDir)
-    doLast {
-        delete(outputDir)
-        xstreamingTargetAbis.each { abi ->
-            def source = file("../../third-party/sdl/${abi}/lib/libSDL2.so")
-            if (source.exists()) {
-                copy {
-                    from source
-                    into file("$outputDir/${abi}")
-                }
-            }
         }
     }
 }
@@ -264,7 +246,6 @@ tasks.register("syncHapticsRustJniLibs") {
     }
 }
 
-preBuild.dependsOn("syncSdl2JniLibs")
 preBuild.dependsOn("syncHapticsRustJniLibs")
 
 dependencies {

@@ -26,11 +26,6 @@ public class GamepadTestViewManager extends SimpleViewManager<GamepadTestView> {
         return new GamepadTestView(reactContext);
     }
 
-    @ReactProp(name = "kernel")
-    public void setKernel(GamepadTestView view, @Nullable String kernel) {
-        view.setKernel(kernel == null ? "android" : kernel);
-    }
-
     @ReactProp(name = "swapDpad")
     public void setSwapDpad(GamepadTestView view, boolean value) {
         view.setSwapDpad(value);
