@@ -95,7 +95,7 @@ const display = [
       // {value: 'video/VP9', text: 'VP9'},
       // {value: '', text: 'H265'},
       // {value: 'video/VP8', text: 'VP8'},
-      {value: 'video/H264-4d', text: 'H264-High'},
+      {value: 'video/H264-64', text: 'H264-High'},
       {value: 'video/H264-42e', text: 'H264-Medium'},
       {value: 'video/H264-420', text: 'H264-Low'},
       // {value: 'video/flexfec-03', text: 'flexfec-03'},
