@@ -11,8 +11,14 @@ import {
 import {Button, Text, useTheme} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
 import GamepadTestView from '../components/GamepadTestView';
+import {
+  resumeGamepadNavigation,
+  suspendGamepadNavigation,
+} from '../utils/useGamepadNavigation';
 
 const {GamepadManager} = NativeModules;
+
+const TEST_SCREEN = 'gamepadtest';
 
 const BUTTONS: Array<[string, number]> = [
   ['A', 1],
@@ -180,6 +186,15 @@ function GamepadTestScreen({navigation}: any) {
   const {width, height} = useWindowDimensions();
   const isLandscape = width > height;
   const [state, setState] = React.useState(initialState);
+
+  React.useEffect(() => {
+    GamepadManager?.setCurrentScreen?.(TEST_SCREEN);
+    suspendGamepadNavigation();
+    return () => {
+      GamepadManager?.setCurrentScreen?.('');
+      resumeGamepadNavigation();
+    };
+  }, []);
 
   React.useEffect(() => {
     const subscription = BackHandler.addEventListener(

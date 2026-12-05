@@ -43,6 +43,7 @@ import android.os.SystemClock;
 import com.xstreaming.input.ControllerPacket;
 import com.xstreaming.input.UsbDriverService;
 import com.xstreaming.input.ControllerHandler;
+import com.xstreaming.gamepadtest.GamepadTestView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -444,7 +445,8 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
     }
 
     String currentScreen = GamepadManager.getCurrentScreen();
-    if (currentScreen.equals("stream") || currentScreen.equals("login")) {
+    if (currentScreen.equals("stream") || currentScreen.equals("login")
+        || currentScreen.equals("gamepadtest")) {
       usbMenuNavAction = null;
       usbMenuNavButtons = 0;
       return;
@@ -507,6 +509,18 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
     String currentScreen = GamepadManager.getCurrentScreen();
+    if (currentScreen.equals("gamepadtest")) {
+      int source = event.getSource();
+      boolean fromController = (source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+          || (source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+          || (source & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD
+          || KeyEvent.isGamepadButton(event.getKeyCode());
+      if (fromController) {
+        GamepadTestView.dispatchKeyToActive(event);
+        return true;
+      }
+      return super.dispatchKeyEvent(event);
+    }
     if (!currentScreen.equals("stream")) {
       if (currentScreen.equals("login")) {
         // On login screen (WebView), only handle game controller Back button (BUTTON_B).
@@ -633,6 +647,17 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
     }
 
     String currentScreen = GamepadManager.getCurrentScreen();
+
+    if (currentScreen.equals("gamepadtest")) {
+      int eventSource = event.getSource();
+      boolean fromController = (eventSource & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+          || (eventSource & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+          || (eventSource & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
+      if (fromController && GamepadTestView.dispatchMotionToActive(event)) {
+        return true;
+      }
+      return super.onGenericMotionEvent(event);
+    }
 
     if (!currentScreen.equals("stream")) {
       if (currentScreen.equals("login")) {

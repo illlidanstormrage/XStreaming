@@ -28,6 +28,8 @@ public class GamepadTestView extends FrameLayout {
     private static final int BUTTON_SHARE = 1 << 13;
     private static final int BUTTON_PS = 1 << 15;
 
+    private static GamepadTestView activeInstance;
+
     private final ThemedReactContext reactContext;
     private int buttons = 0;
     private float leftX = 0f;
@@ -46,11 +48,36 @@ public class GamepadTestView extends FrameLayout {
 
     public void setSwapDpad(boolean value) {}
 
+    public static boolean dispatchKeyToActive(KeyEvent event) {
+        GamepadTestView view = activeInstance;
+        if (view == null) {
+            return false;
+        }
+        return view.applyKeyEvent(event);
+    }
+
+    public static boolean dispatchMotionToActive(MotionEvent event) {
+        GamepadTestView view = activeInstance;
+        if (view == null) {
+            return false;
+        }
+        return view.onGenericMotionEvent(event);
+    }
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        activeInstance = this;
         requestFocus();
         emitState("attached");
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (activeInstance == this) {
+            activeInstance = null;
+        }
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -58,13 +85,17 @@ public class GamepadTestView extends FrameLayout {
         if (!isControllerKeyEvent(event)) {
             return super.dispatchKeyEvent(event);
         }
+        return applyKeyEvent(event);
+    }
+
+    private boolean applyKeyEvent(KeyEvent event) {
         if (event.getAction() != KeyEvent.ACTION_DOWN && event.getAction() != KeyEvent.ACTION_UP) {
             return true;
         }
 
         int mask = buttonMask(event.getKeyCode());
         if (mask == 0) {
-            return true;
+            return false;
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             buttons |= mask;
