@@ -735,6 +735,49 @@ class webRTCClient {
     });
   }
 
+  getInboundBytes(): Promise<number> {
+    return new Promise(resolve => {
+      if (!this._webrtcClient) {
+        resolve(0);
+        return;
+      }
+      this._webrtcClient
+        .getStats()
+        .then(stats => {
+          let videoBytes = 0;
+          let totalInboundBytes = 0;
+          let transportBytesReceived = 0;
+          stats.forEach((stat: any) => {
+            if (
+              stat.type === 'inbound-rtp' &&
+              typeof stat.bytesReceived === 'number'
+            ) {
+              totalInboundBytes += stat.bytesReceived;
+              if (stat.kind === 'video' || stat.mediaType === 'video') {
+                videoBytes += stat.bytesReceived;
+              }
+            }
+            if (
+              ((stat.type === 'candidate-pair' && stat.state === 'succeeded') ||
+                stat.type === 'transport') &&
+              typeof stat.bytesReceived === 'number' &&
+              stat.bytesReceived > transportBytesReceived
+            ) {
+              transportBytesReceived = stat.bytesReceived;
+            }
+          });
+          if (videoBytes > 0) {
+            resolve(videoBytes);
+            return;
+          }
+          resolve(
+            totalInboundBytes > 0 ? totalInboundBytes : transportBytesReceived,
+          );
+        })
+        .catch(() => resolve(0));
+    });
+  }
+
   setPollRate(value: number) {
     this._polling_rate = value || 62.5;
   }

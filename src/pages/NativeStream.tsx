@@ -140,6 +140,9 @@ const STOP_STREAM_TIMEOUT_MS = 5000;
 const PROCESSED_FRAME_FEEDBACK_DECODE_MS = 10;
 const RECONNECT_INTERVAL_MS = 1000;
 const MAX_RECONNECT_ATTEMPTS = 20;
+const REMOTE_END_GRACE_MS = 10000;
+const MEDIA_STALL_MS = 6000;
+const MEDIA_WATCH_INTERVAL_MS = 1000;
 const AUDIO_HAPTICS_PROFILE = 'DFO_R2_15_C1';
 
 let nextAudioHapticsGeneration = Date.now();
@@ -369,6 +372,9 @@ export function NativeStreamScreenBase({
   const reconnectPendingRef = React.useRef(false);
   const reconnectAttemptsRef = React.useRef(0);
   const reconnectExhaustedRef = React.useRef(false);
+  const remoteEndTimerRef = React.useRef<any>(null);
+  const remoteEndHandledRef = React.useRef(false);
+  const mediaWatchdogIntervalRef = React.useRef<any>(null);
   const activeWebrtcClientRef = React.useRef<any>(null);
   const audioHapticsGenerationRef = React.useRef(0);
 
@@ -1012,6 +1018,106 @@ export function NativeStreamScreenBase({
   React.useEffect(() => {
     GamepadManager.setCurrentScreen('stream');
     suspendGamepadNavigation();
+    remoteEndHandledRef.current = false;
+
+    const clearRemoteEndTimer = () => {
+      if (remoteEndTimerRef.current) {
+        clearTimeout(remoteEndTimerRef.current);
+        remoteEndTimerRef.current = null;
+      }
+    };
+
+    const stopMediaWatchdog = () => {
+      if (mediaWatchdogIntervalRef.current) {
+        clearInterval(mediaWatchdogIntervalRef.current);
+        mediaWatchdogIntervalRef.current = null;
+      }
+    };
+
+    const handleRemoteEnded = async () => {
+      if (remoteEndHandledRef.current || isRequestExit.current) {
+        return;
+      }
+      remoteEndHandledRef.current = true;
+      clearRemoteEndTimer();
+      stopMediaWatchdog();
+      stopAudioHaptics();
+      isRequestExit.current = true;
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+      reconnectPendingRef.current = false;
+      ToastAndroid.show(t('Streaming is closed'), ToastAndroid.SHORT);
+      webrtcClient && webrtcClient.close();
+      clearActiveStreamStartTime(route.params?.sessionId);
+      setIsExiting(true);
+      setLoading(false);
+      await waitStopStream(streamApi);
+      finishStreamExit();
+    };
+
+    const startMediaWatchdog = () => {
+      if (route.params?.streamType === 'cloud') {
+        return;
+      }
+      if (mediaWatchdogIntervalRef.current) {
+        return;
+      }
+      let lastBytes = -1;
+      let lastProgressAt = Date.now();
+      let stallReported = false;
+      mediaWatchdogIntervalRef.current = setInterval(() => {
+        if (isRequestExit.current || !isConnected.current) {
+          return;
+        }
+        const pending = webrtcClient?.getInboundBytes?.();
+        if (!pending) {
+          return;
+        }
+        pending
+          .then((bytes: number) => {
+            if (isRequestExit.current || !isConnected.current) {
+              return;
+            }
+            if (!bytes || bytes <= 0) {
+              return;
+            }
+            if (lastBytes < 0 || bytes > lastBytes) {
+              lastBytes = bytes;
+              lastProgressAt = Date.now();
+              stallReported = false;
+              return;
+            }
+            if (Date.now() - lastProgressAt < MEDIA_STALL_MS || stallReported) {
+              return;
+            }
+            stallReported = true;
+            handleRemoteEnded();
+          })
+          .catch(() => {});
+      }, MEDIA_WATCH_INTERVAL_MS);
+    };
+
+    const scheduleRemoteEndCheck = () => {
+      if (route.params?.streamType === 'cloud') {
+        return;
+      }
+      if (isRequestExit.current || remoteEndTimerRef.current) {
+        return;
+      }
+      if (!isConnected.current) {
+        return;
+      }
+      remoteEndTimerRef.current = setTimeout(() => {
+        remoteEndTimerRef.current = null;
+        if (isRequestExit.current || connectStateRef.current === CONNECTED) {
+          return;
+        }
+        handleRemoteEnded();
+      }, REMOTE_END_GRACE_MS);
+    };
+
     const isUsbMode = route.params?.isUsbMode || false;
     const usbController = route.params?.usbController || 'Xbox360Controller';
 
@@ -1535,6 +1641,7 @@ export function NativeStreamScreenBase({
         }
 
         if (state === CONNECTED) {
+          clearRemoteEndTimer();
           if (audioHapticsGenerationRef.current <= 0) {
             setAudioHapticsConnectEpoch(epoch => epoch + 1);
           }
@@ -1629,11 +1736,19 @@ export function NativeStreamScreenBase({
                     'Failed to send keepalive. Error details:\n',
                     JSON.stringify(error),
                   );
+                  if (
+                    route.params?.streamType !== 'cloud' &&
+                    streamApi.isSessionEndedError?.(error)
+                  ) {
+                    handleRemoteEnded();
+                  }
                 });
             }, keepaliveIntervalMs);
           }
         } else if (state === DISCONNECTED) {
-          scheduleReconnect();
+          if (!scheduleReconnect()) {
+            scheduleRemoteEndCheck();
+          }
         } else if (state === CLOSED) {
           if (isRequestExit.current) {
             return;
@@ -1643,19 +1758,13 @@ export function NativeStreamScreenBase({
           } else if (connectStateRef.current !== CONNECTED) {
             return;
           } else {
-            Alert.alert(t('Warning'), t('Streaming is closed'), [
-              {
-                text: t('Confirm'),
-                style: 'default',
-                onPress: () => {
-                  exit();
-                },
-              },
-            ]);
+            handleRemoteEnded();
           }
         } else if (state === FAILED) {
           if (isConnected.current) {
-            scheduleReconnect();
+            if (!scheduleReconnect()) {
+              scheduleRemoteEndCheck();
+            }
           } else {
             Alert.alert(t('Warning'), t('NAT failed'), [
               {
@@ -1667,6 +1776,10 @@ export function NativeStreamScreenBase({
               },
             ]);
           }
+        }
+
+        if (state === CONNECTED) {
+          startMediaWatchdog();
         }
 
         // Toggle microphone
@@ -2095,6 +2208,8 @@ export function NativeStreamScreenBase({
         clearTimeout(reconnectTimerRef.current);
         reconnectTimerRef.current = null;
       }
+      clearRemoteEndTimer();
+      stopMediaWatchdog();
       if (activeWebrtcClientRef.current === webrtcClient) {
         activeWebrtcClientRef.current = null;
       }

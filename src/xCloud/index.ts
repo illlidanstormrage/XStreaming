@@ -33,6 +33,8 @@ export type QueueStateInfo = {
   position?: number;
 };
 
+export const SESSION_ENDED_MARKER = 'SESSION_ENDED';
+
 export default class XcloudApi {
   private sessionId = '';
   private sessionPath = '';
@@ -200,6 +202,15 @@ export default class XcloudApi {
     }
 
     return false;
+  }
+
+  isSessionEndedError(error: unknown): boolean {
+    if (this.isInvalidSessionError(error)) {
+      return true;
+    }
+    return (
+      typeof error === 'string' && error.startsWith(SESSION_ENDED_MARKER + ':')
+    );
   }
 
   private async getConfiguration(): Promise<any> {
@@ -513,10 +524,11 @@ export default class XcloudApi {
               : typeof _state.estimatedAllocationTimeInSeconds === 'number'
               ? _state.estimatedAllocationTimeInSeconds +
                 (_state.estimatedProvisioningTimeInSeconds || 0)
-              : typeof _state.waitingDetails?.estimatedWaitInSeconds === 'number'
-              ? _state.waitingDetails.estimatedWaitInSeconds
-              : typeof _state.waitingDetails?.estimatedTotalWaitTimeInSeconds ===
+              : typeof _state.waitingDetails?.estimatedWaitInSeconds ===
                 'number'
+              ? _state.waitingDetails.estimatedWaitInSeconds
+              : typeof _state.waitingDetails
+                  ?.estimatedTotalWaitTimeInSeconds === 'number'
               ? _state.waitingDetails.estimatedTotalWaitTimeInSeconds
               : undefined;
 
@@ -850,6 +862,10 @@ export default class XcloudApi {
           resolve(res.data);
         })
         .catch(e => {
+          if (this.isInvalidSessionError(e)) {
+            reject(`${SESSION_ENDED_MARKER}:[sendKeepalive] error:` + e);
+            return;
+          }
           reject('[sendKeepalive] error:' + e);
         });
     });
