@@ -63,7 +63,6 @@ public class MainApplication extends Application implements ReactApplication {
             packages.add(new RTCFsrVideoViewPackage());
             packages.add(new NativeInputDialogPackage());
             packages.add(new ConfigTransferPackage());
-            packages.add(new FrameGenAssetPackage());
             packages.add(new ShortcutManagerPackage());
             packages.add(new GameRecorderPackage());
             packages.add(new ScreenshotPackage());

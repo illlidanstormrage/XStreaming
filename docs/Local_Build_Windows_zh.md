@@ -10,8 +10,7 @@
 | Yarn | 4.2.2 | 通过 `corepack` 自动启用（`packageManager` 字段），不要用 yarn 1 |
 | JDK | 17 | AGP 8 需要；本机为 `C:\Users\54008\.jdks\corretto-17.0.13` |
 | Android SDK | platform 34 / build-tools 34.0.0 | compileSdk = 34 |
-| Android NDK | 23.1.7779620 | 项目固定版本，CMake 与 Rust 交叉编译都用它 |
-| CMake | 3.22.1 | 编译 `lsfg-android`（帧生成）原生库 |
+| Android NDK | 23.1.7779620 | 项目固定版本，Rust 交叉编译（`haptics-rs`）用 |
 
 ## 一次性准备
 
@@ -20,7 +19,7 @@
 ```bash
 sdkmanager --sdk_root=$ANDROID_HOME \
   "platform-tools" "platforms;android-34" "build-tools;34.0.0" \
-  "cmake;3.22.1" "ndk;23.1.7779620" "emulator"
+  "ndk;23.1.7779620" "emulator"
 ```
 
 `android/local.properties` 需要指向 SDK：
@@ -112,5 +111,5 @@ adb shell am start -n com.dev.xstreaming/com.xstreaming.MainActivity
 编译成功后可确认 APK 内包含原生库：
 
 ```bash
-unzip -l app-dev-debug.apk | grep "liblsfg-android"
+unzip -l app-dev-debug.apk | grep "libhaptics_rs"
 ```

@@ -15,7 +15,7 @@
 | UI | react-native-paper 5.x（MD3）+ react-navigation 6 + react-native-vector-icons |
 | 状态 | redux 5（手写 reducer，**没有** redux-toolkit）+ MMKV 持久化 |
 | 串流 | react-native-webrtc 124 + 自研 GL/FSR 渲染 |
-| 构建 | Gradle 8.0.1 + AGP（由 RN gradle 插件锁版本）、Kotlin 1.8.10、CMake、NDK 23.1.7779620 |
+| 构建 | Gradle 8.0.1 + AGP（由 RN gradle 插件锁版本）、Kotlin 1.8.10、NDK 23.1.7779620 |
 | 系统要求 | minSdk 26 / targetSdk 34 |
 | 协议 | AGPL v3，二次开发/分发必须同样开源 |
 
@@ -59,7 +59,6 @@ android/app/src/main/java/com/xstreaming/   # 自研原生层
 ├── AudioSettingModule                   # 立体声、低延迟解码开关
 ├── gl/VideoProcessingGLSurfaceView      # GL 渲染 + FSR
 ├── fsr/                                 # FSR1 shader 管线
-├── framegen/LsfgRuntime                 # 帧生成（需要正版 Lossless.dll）
 ├── touchcontrols/                       # 虚拟摇杆/按钮的原生 View
 ├── recording/ screenshot/               # 录屏、截图
 └── webrtc/LowLatencyVideoDecoderFactory # 低延迟硬解工厂
@@ -82,7 +81,7 @@ android/app/src/main/assets/
 要点：
 
 - **`src/webrtc` 是唯一的串流实现**：4 条数据通道、手柄驱动、按键包格式都在这里，`NativeStream.tsx` 负责 UI 与 JS 侧通道。
-- FSR、帧生成、录屏、截图、竖屏、Pad 模式都挂在这条链路上，改动时只需关注 `NativeStream.tsx` 与 `src/webrtc`。
+- FSR、录屏、截图、竖屏、Pad 模式都挂在这条链路上，改动时只需关注 `NativeStream.tsx` 与 `src/webrtc`。
 - 手柄输入统一走 Android `InputDevice` 事件链，不再依赖 `libSDL2.so`。
 
 ### 串流链路（按调用顺序）
@@ -179,7 +178,7 @@ packages.add(new FooPackage());
 
 ### 5.2 已有原生能力（避免重复造）
 
-Module：`XalManager`、`FullScreenManager`、`GamepadManager`、`UsbRumbleManager`、`BatteryModule`、`GamepadSensorModule`、`AudioSettingModule`、`UpdateManager`、`NativeInputDialog`、`ConfigTransferModule`、`FrameGenAssetModule`、`ShortcutManager`、`GameRecorder`、`Screenshot`、`SensorPackage`。
+Module：`XalManager`、`FullScreenManager`、`GamepadManager`、`UsbRumbleManager`、`BatteryModule`、`GamepadSensorModule`、`AudioSettingModule`、`UpdateManager`、`NativeInputDialog`、`ConfigTransferModule`、`ShortcutManager`、`GameRecorder`、`Screenshot`、`SensorPackage`。
 ViewManager：`AnalogStick`、`ButtonView`、`RTCFsrVideoView`。
 Service：`UsbDriverService`（USB 手柄权限）。
 
@@ -219,7 +218,7 @@ yarn android    # 终端 B：编译 devDebug + 安装 + 启动
 | 目的 | 手段 |
 | --- | --- |
 | 看业务日志 | `adb logcat -s ReactNativeJS`，日志带 namespace |
-| 看原生/解码日志 | `adb logcat` 后过滤 `lsfg` / `webrtc` 关键字 |
+| 看原生/解码日志 | `adb logcat` 后过滤 `webrtc` 关键字 |
 | 调试页 | 设置 → 进入调试（token 打印、震动、音频轨、WebView 调试） |
 | 性能面板 | 设置里开 `show_performance`，串流页显示帧率/码率/丢包 |
 | 会话报告 | `SessionReportModal`（`show_session_report`） |
@@ -248,7 +247,6 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 | 登录流程 | `pages/Login.tsx`、`Authentication.ts`、`MsalAuthentication.ts`、`xal/*`、`tokens/*` |
 | 串流画面 | `pages/NativeStream.tsx` / `pages/NativePortraitStream.tsx`、`components/RTCFsrView.tsx` |
 | 画面处理（FSR） | `gl/VideoProcessingGLSurfaceView.java`、`fsr/*`、`components/RTCFsrView.tsx` |
-| 帧生成（LSFG） | `framegen/LsfgRuntime.java`、`cpp/lsfg_vendor/*`、`FrameGenAssetModule`、设置项 `smart_frame_generation` |
 | 物理手柄/震动 | `GamepadManager.java`、`UsbRumbleManager`、`input/*`、`common/usbGamepadMaping.ts` |
 | 虚拟手柄 | `components/VirtualGamepad*.tsx`、`touchcontrols/*`、`common/virtualgp.ts`、`store/gamepadStore.ts` |
 | 宏 | `utils/virtualMacro.ts`、`pages/VirtualMacroSettings.tsx` |
@@ -268,7 +266,6 @@ yarn test             # 仅 2 个测试文件，别指望覆盖率
 4. **设置项改了没生效** —— 检查是不是漏了 `defaultSettings`。
 5. **音量/震动/立体声不对** —— `saveSettings` 里同步给原生的那几个调用被绕过了（直接改 MMKV 就会这样）。
 6. **`git pull` 后所有文件显示被修改** —— 换行符被 `core.autocrlf=true` 改写，改回 `false` 再 `git checkout -- .`。
-7. **帧生成没有效果** —— 需要正版 `Lossless.dll`（项目不提供），并且设备需支持 Vulkan。
 
 ---
 

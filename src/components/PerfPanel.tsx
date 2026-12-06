@@ -29,23 +29,7 @@ const PerfPanel: React.FC<Props> = ({
   const rttLabel = `${t('RTT')}${
     xcloudRegionFlag ? `(${xcloudRegionFlag})` : ''
   }`;
-  const framegen = performance.framegen;
-  const hasFrameGenFps =
-    framegen &&
-    (framegen.rawFps !== undefined ||
-      framegen.generatedFps !== undefined ||
-      framegen.totalFps !== undefined);
-  const rawFramegenFps = Number(framegen?.rawFps);
-  const generatedFramegenFps = Number(framegen?.generatedFps);
-  const totalFramegenFps = Number(framegen?.totalFps);
-  const formatFps = (fps: number) =>
-    Number.isFinite(fps) && fps >= 0 ? fps.toFixed(1) : '-1';
-  const fpsText =
-    hasFrameGenFps && Number.isFinite(totalFramegenFps) && totalFramegenFps >= 0
-      ? `${t('FPS')}: ${formatFps(totalFramegenFps)} (${formatFps(
-          rawFramegenFps,
-        )}+${formatFps(generatedFramegenFps)})`
-      : `${t('FPS')}: ${performance.fps || '-1'}`;
+  const fpsText = `${t('FPS')}: ${performance.fps || '-1'}`;
 
   React.useEffect(() => {
     const getBattery = () => {

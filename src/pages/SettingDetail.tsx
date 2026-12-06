@@ -54,7 +54,6 @@ import {
 } from '../utils/regionSync';
 
 const {UsbRumbleManager} = NativeModules;
-const {FrameGenAssetModule} = NativeModules;
 
 const APP_RESTART_SETTINGS = ['locale', 'force_region_ip', 'use_msal_login'];
 
@@ -68,7 +67,6 @@ function SettingDetailScreen({navigation, route}) {
   const [value, setValue] = React.useState<any>('');
   const [currentMetas, setCurrentMetas] = React.useState<any>(null);
   const [settings, setSettings] = React.useState<any>({});
-  const [losslessDllImported, setLosslessDllImported] = React.useState(false);
   const [descExpanded, setDescExpanded] = React.useState(!isLandscape);
   const regions = React.useRef<any>([]);
   const xgpuRegions = React.useRef<any>([]);
@@ -168,18 +166,6 @@ function SettingDetailScreen({navigation, route}) {
       setValue(currentVal);
       setCurrent(name);
       setCurrentMetas(metas);
-      if (
-        name === 'smart_frame_generation' ||
-        name === 'smart_frame_generation_dll'
-      ) {
-        if (typeof FrameGenAssetModule?.isLosslessDllImported === 'function') {
-          FrameGenAssetModule.isLosslessDllImported()
-            .then((imported: boolean) => setLosslessDllImported(!!imported))
-            .catch(() => setLosslessDllImported(false));
-        } else {
-          setLosslessDllImported(false);
-        }
-      }
       navigation.setOptions({
         title: metas.title || '',
       });
@@ -306,36 +292,6 @@ function SettingDetailScreen({navigation, route}) {
   };
 
   const handleSave = () => {
-    if (
-      currentMetas?.name === 'smart_frame_generation' &&
-      (value === true || value === 'true') &&
-      !losslessDllImported
-    ) {
-      Alert.alert(t('Warning'), t('LosslessDllNotImported'));
-      return;
-    }
-
-    if (currentMetas?.name === 'smart_frame_generation_dll') {
-      if (!FrameGenAssetModule?.importLosslessDll) {
-        Alert.alert(t('Warning'), t('LosslessDllImportUnavailable'));
-        return;
-      }
-      FrameGenAssetModule.importLosslessDll()
-        .then(() => {
-          setLosslessDllImported(true);
-          Alert.alert(t('Warning'), t('LosslessDllImportSuccess'));
-        })
-        .catch((error: any) => {
-          if (error?.code !== 'USER_CANCEL') {
-            Alert.alert(
-              t('Warning'),
-              `${t('LosslessDllImportFailed')}: ${error?.message || ''}`,
-            );
-          }
-        });
-      return;
-    }
-
     if (APP_RESTART_SETTINGS.includes(current) && isStreamSessionActive()) {
       Alert.alert(t('RestartAppRequired'), t('RestartAppRequiredMessage'), [
         {
@@ -425,10 +381,6 @@ function SettingDetailScreen({navigation, route}) {
   }, [currentMetas]);
 
   const numOptions = optionsList.length;
-  const isOptionDisabled = (item: {value: any}) =>
-    currentMetas?.name === 'smart_frame_generation' &&
-    item.value === true &&
-    !losslessDllImported;
   const saveButtonIndex = isSliderType ? 1 : numOptions;
   const backButtonIndex = saveButtonIndex + 1;
   const totalTargets = backButtonIndex + 1;
@@ -469,7 +421,7 @@ function SettingDetailScreen({navigation, route}) {
         navigation.goBack();
       } else if (!isSliderType && focusedIndex < numOptions) {
         const opt = optionsList[focusedIndex];
-        if (opt && !isOptionDisabled(opt)) {
+        if (opt) {
           setValue(opt.value);
         }
       }
@@ -502,7 +454,6 @@ function SettingDetailScreen({navigation, route}) {
         <RadioButton.Item
           label={item.label}
           value={item.value}
-          disabled={isOptionDisabled(item)}
           color={item.color}
           uncheckedColor={item.uncheckedColor}
           labelStyle={
@@ -518,15 +469,6 @@ function SettingDetailScreen({navigation, route}) {
   const renderOptions = () => {
     if (!currentMetas) {
       return null;
-    }
-    if (currentMetas.type === 'action') {
-      return (
-        <Text style={styles.actionStatus}>
-          {losslessDllImported
-            ? t('LosslessDllImported')
-            : t('LosslessDllNotImported')}
-        </Text>
-      );
     }
     if (
       currentMetas.name === 'signaling_home' ||
@@ -694,7 +636,7 @@ function SettingDetailScreen({navigation, route}) {
               styles.tvButtonFocused,
           ]}
           onPress={handleSave}>
-          {currentMetas?.type === 'action' ? t('ImportLosslessDll') : t('Save')}
+          {t('Save')}
         </Button>
         <Button
           mode={
@@ -774,10 +716,6 @@ const styles = StyleSheet.create({
   },
   sliderTitle: {
     padding: 10,
-  },
-  actionStatus: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
   },
   slider: {
     width: '100%',

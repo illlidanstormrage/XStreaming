@@ -64,7 +64,6 @@ export type Settings = {
   theme: string;
   theme_primary_color: string;
   fsr: boolean;
-  smart_frame_generation: boolean;
   coop: boolean;
   use_msal_login: boolean;
   enable_microphone: boolean;
@@ -117,7 +116,6 @@ const defaultSettings: Settings = {
   theme: 'dark',
   theme_primary_color: DEFAULT_THEME_PRIMARY_COLOR,
   fsr: false,
-  smart_frame_generation: false,
   coop: false,
   use_msal_login: false,
   enable_microphone: false,
